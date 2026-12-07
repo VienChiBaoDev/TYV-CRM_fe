@@ -15,6 +15,7 @@ import { useClinicStore } from "@/stores/clinic-store"
 import {
   CARE_VIEW_QUERY_KEY,
   CARE_VIEWS,
+  DEFAULT_MEDICAL_RECORD_TAB,
   MEDICAL_RECORD_TABS,
   parseMedicalRecordTab,
   TAB_QUERY_KEY,
@@ -92,7 +93,7 @@ export function useMedicalRecords() {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev)
-          if (tab === MEDICAL_RECORD_TABS.VISITS) next.delete(TAB_QUERY_KEY)
+          if (tab === DEFAULT_MEDICAL_RECORD_TAB) next.delete(TAB_QUERY_KEY)
           else next.set(TAB_QUERY_KEY, tab)
           if (tab !== MEDICAL_RECORD_TABS.CARE) {
             next.delete(CARE_VIEW_QUERY_KEY)

@@ -17,6 +17,10 @@ export const CARE_VIEWS = {
 
 export type CareView = (typeof CARE_VIEWS)[keyof typeof CARE_VIEWS]
 
+/** Tab mở khi URL không có ?tab=. */
+export const DEFAULT_MEDICAL_RECORD_TAB: MedicalRecordTab =
+  MEDICAL_RECORD_TABS.CLINICAL
+
 export const TAB_QUERY_KEY = "tab"
 export const CARE_VIEW_QUERY_KEY = "view"
 
@@ -26,7 +30,7 @@ const CARE_VIEW_VALUES = Object.values(CARE_VIEWS) as string[]
 export function parseMedicalRecordTab(value: string | null): MedicalRecordTab {
   return value && TAB_VALUES.includes(value)
     ? (value as MedicalRecordTab)
-    : MEDICAL_RECORD_TABS.VISITS
+    : DEFAULT_MEDICAL_RECORD_TAB
 }
 
 export function parseCareView(value: string | null): CareView {
