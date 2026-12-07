@@ -1,0 +1,90 @@
+import { useQuery } from "@tanstack/react-query"
+
+import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
+import { visitIntakeQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useAuthStore } from "@/stores/auth-store"
+import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
+
+const selectClass =
+  "h-9 min-w-0 rounded-lg border border-input bg-white px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+
+/** Tab "Lâm sàng": phiếu sàng lọc trước khám của từng lần khám. */
+export function ClinicalTab() {
+  const {
+    patientId,
+    activePatient,
+    activeVisit,
+    selectedVisitIndex,
+    setSelectedVisitIndex,
+  } = useMedicalRecordContext()
+  const role = useAuthStore((state) => state.user?.role)
+  // Lễ tân chỉ xem; BE cũng chặn ghi nếu thiếu quyền visits:write
+  const canEdit = role !== "STAFF"
+
+  const {
+    data: intake,
+    isLoading,
+    isError,
+  } = useQuery(visitIntakeQueryOptions(patientId ?? "", activeVisit?.id ?? ""))
+
+  const visits = activePatient.visits
+
+  if (!activeVisit) {
+    return (
+      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+        <p className="text-sm font-medium text-slate-700">
+          Khách chưa có lần khám nào
+        </p>
+        <p className="mt-1 text-xs text-slate-500">
+          Check-in khách hoặc thêm lần khám để bắt đầu ghi phiếu lâm sàng.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-xs text-slate-500" htmlFor="clinical-visit">
+          Lần khám
+        </label>
+        <select
+          id="clinical-visit"
+          className={selectClass}
+          value={selectedVisitIndex}
+          onChange={(e) => setSelectedVisitIndex(Number(e.target.value))}
+        >
+          {visits.map((visit, index) => (
+            <option key={visit.id} value={index}>
+              {`Lần ${visit.visitNumber} · ${visit.date} · ${visit.title}`}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {isLoading || !patientId ? (
+        <div className="space-y-2">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      ) : isError || intake === undefined ? (
+        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          Không tải được phiếu lâm sàng. Vui lòng thử lại.
+        </p>
+      ) : (
+        <ClinicalIntakeForm
+          key={activeVisit.id}
+          patientId={patientId}
+          visitId={activeVisit.id}
+          intake={intake}
+          patient={{
+            age: activePatient.age,
+            isFemale: activePatient.gender === "Nữ",
+          }}
+          canEdit={canEdit}
+        />
+      )}
+    </div>
+  )
+}

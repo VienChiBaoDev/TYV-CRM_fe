@@ -15,6 +15,7 @@ import Timeline from "@/app/medical-records/components/Timeline"
 import VisitDetails from "@/app/medical-records/components/VisitDetails"
 import { VisitFormModal } from "@/app/medical-records/components/VisitFormModal"
 import { cn } from "@/lib/utils"
+import { ClinicalTab } from "./Clinical/ClinicalTab"
 import PatientPayments from "./Payments/PatientPayments"
 import PatientServices from "./Services/PatientServices"
 import Treatment from "./Treatment/Treatment"
@@ -87,6 +88,9 @@ export function MedicalRecordPage() {
           onValueChange={(value) => setActiveTab(value as typeof activeTab)}
         >
           <TabsList className="h-auto w-full justify-start overflow-x-auto">
+            <TabsTrigger value={MEDICAL_RECORD_TABS.CLINICAL}>
+              Lâm sàng
+            </TabsTrigger>
             <TabsTrigger value={MEDICAL_RECORD_TABS.VISITS}>
               Lần khám
             </TabsTrigger>
@@ -100,6 +104,10 @@ export function MedicalRecordPage() {
               Bệnh án
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value={MEDICAL_RECORD_TABS.CLINICAL}>
+            <ClinicalTab />
+          </TabsContent>
 
           <TabsContent value={MEDICAL_RECORD_TABS.VISITS}>
             <div className="space-y-2">

@@ -1,4 +1,5 @@
 export const MEDICAL_RECORD_TABS = {
+  CLINICAL: "clinical",
   VISITS: "visits",
   CARE: "care",
   PAYMENTS: "payments",
