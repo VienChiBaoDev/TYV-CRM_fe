@@ -1,13 +1,16 @@
 import {
   CalendarClock,
   ExternalLink,
+  LogIn,
   MoreHorizontal,
   Pencil,
+  UserPlus,
 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
 import { DataTablePagination } from "@/components/data-table/data-table-pagination"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +32,9 @@ interface PatientTableProps {
   total: number
   onPageChange: (pageIndex: number) => void
   onEditPatient: (patientId: string) => void
-  /** Có đang tìm kiếm không — để chọn thông điệp khi danh sách rỗng. */
-  hasSearch: boolean
+  /** Từ khóa đang tìm (đã trim) — để chọn thông điệp và gợi ý tạo khách mới khi không có kết quả. */
+  searchText: string
+  onCheckIn: (patient: Patient) => void
   /** User chỉ thấy khách được phân công (không phải ADMIN). */
   restrictedToAssigned: boolean
 }
@@ -46,17 +50,37 @@ function isOverdue(value: string): boolean {
   return value.slice(0, 10) < toIsoDate(new Date())
 }
 
+/** Chuỗi chỉ gồm chữ số/dấu phân cách → coi là SĐT, còn lại là tên. */
+function buildCreatePath(searchText: string): string {
+  const isPhone = /^[\d\s+.-]+$/.test(searchText)
+  const query = new URLSearchParams(
+    isPhone ? { phone: searchText } : { name: searchText }
+  )
+  return `${urlPaths.medicalRecordCreate}?${query.toString()}`
+}
+
 function EmptyState({
-  hasSearch,
+  searchText,
   restrictedToAssigned,
-}: Pick<PatientTableProps, "hasSearch" | "restrictedToAssigned">) {
-  if (hasSearch) {
+  onCreateNew,
+}: Pick<PatientTableProps, "searchText" | "restrictedToAssigned"> & {
+  onCreateNew: (path: string) => void
+}) {
+  if (searchText) {
     return (
       <>
         <p className="font-medium text-slate-600">Không tìm thấy khách hàng</p>
         <p className="mt-1 text-xs">
-          Thử tìm lại bằng tên, số điện thoại hoặc mã khách hàng khác.
+          Kiểm tra lại số điện thoại, tên hoặc mã khách hàng. Nếu là khách mới,
+          tạo hồ sơ và check-in ngay.
         </p>
+        <Button
+          className="mt-3"
+          onClick={() => onCreateNew(buildCreatePath(searchText))}
+        >
+          <UserPlus className="h-4 w-4" />
+          Khách mới: {searchText}
+        </Button>
       </>
     )
   }
@@ -84,7 +108,8 @@ export function PatientTable({
   total,
   onPageChange,
   onEditPatient,
-  hasSearch,
+  searchText,
+  onCheckIn,
   restrictedToAssigned,
 }: PatientTableProps) {
   const navigate = useNavigate()
@@ -106,7 +131,7 @@ export function PatientTable({
               <th className="px-4 py-3">Trạng thái</th>
               <th className="px-4 py-3">Tái khám</th>
               <th className="px-4 py-3">Nguồn / Người giới thiệu</th>
-              <th className="w-14 px-4 py-3" aria-label="Thao tác" />
+              <th className="w-40 px-4 py-3" aria-label="Thao tác" />
             </tr>
           </thead>
           <tbody>
@@ -131,7 +156,8 @@ export function PatientTable({
                   className="px-4 py-12 text-center text-slate-400"
                 >
                   <EmptyState
-                    hasSearch={hasSearch}
+                    searchText={searchText}
+                    onCreateNew={(path) => navigate(path)}
                     restrictedToAssigned={restrictedToAssigned}
                   />
                 </td>
@@ -214,9 +240,18 @@ export function PatientTable({
                       )}
                     </td>
                     <td
-                      className="px-4 py-3 text-center"
+                      className="px-4 py-3 text-right whitespace-nowrap"
                       onClick={(event) => event.stopPropagation()}
                     >
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mr-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                        onClick={() => onCheckIn(row)}
+                      >
+                        <LogIn />
+                        Check-in
+                      </Button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button

@@ -52,7 +52,7 @@ export function ListFilters({ search, onSearchChange }: ListFiltersProps) {
             className="shrink-0"
           >
             <UserPlus className="h-4 w-4" />
-            Tạo hồ sơ
+            Khách mới
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

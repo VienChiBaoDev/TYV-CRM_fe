@@ -56,6 +56,7 @@ export interface Appointment {
   clinicId: string
   status: AppointmentStatus
   note: string | null
+  serviceName?: string | null
   visitId: string | null
   createdAt: string
   updatedAt: string

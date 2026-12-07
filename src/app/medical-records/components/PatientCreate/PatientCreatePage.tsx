@@ -1,13 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
-import {
-  checkInAppointment,
-  createAppointment,
-} from "@/app/appointments/services/appointmentService"
+import { checkInAppointment } from "@/app/appointments/services/appointmentService"
+import { createTodayAppointment } from "@/app/appointments/utils/quick-check-in"
 import { useCreatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 import { patientKeys } from "@/app/medical-records/queries/patient-query"
@@ -28,18 +26,18 @@ import {
   type SetPatientField,
   validatePatientAssignments,
 } from "./patientForm"
-import { toStoredPhone, validatePhone } from "./phone"
+import { sanitizePhone, toStoredPhone, validatePhone } from "./phone"
 
-const APPOINTMENT_MINUTES = 30
-
-/** Hôm nay lúc HH:mm; chuỗi rỗng thì lấy thời điểm hiện tại. */
-function todayAt(time: string): Date {
-  const date = new Date()
-  if (time) {
-    const [hour, minute] = time.split(":").map(Number)
-    date.setHours(hour, minute, 0, 0)
-  }
-  return date
+/** Điền sẵn SĐT/tên khi chuyển từ ô tìm kiếm ở danh sách khách hàng sang tạo mới. */
+function prefillFromSearch(
+  phone: string | null,
+  name: string | null
+): Partial<PatientFormState> {
+  const prefill: Partial<PatientFormState> = {}
+  const digits = sanitizePhone(phone ?? "", "VN")
+  if (digits) prefill.phone = digits
+  if (name?.trim()) prefill.fullName = name.trim()
+  return prefill
 }
 
 export default function PatientCreatePage() {
@@ -48,7 +46,11 @@ export default function PatientCreatePage() {
   const activeClinicId = useClinicStore((state) => state.activeClinicId)
   const createPatientMutation = useCreatePatientMutation()
   const { staffOptions } = useStaffPickerOptions()
-  const [form, setForm] = useState<PatientFormState>(emptyPatientForm)
+  const [searchParams] = useSearchParams()
+  const [form, setForm] = useState<PatientFormState>(() => ({
+    ...emptyPatientForm,
+    ...prefillFromSearch(searchParams.get("phone"), searchParams.get("name")),
+  }))
   const [submitting, setSubmitting] = useState(false)
 
   const setField: SetPatientField = (key, value) =>
@@ -130,16 +132,11 @@ export default function PatientCreatePage() {
 
       if (checkIn || form.appointmentTime) {
         try {
-          const scheduledAt = todayAt(form.appointmentTime)
-          const endedAt = new Date(
-            scheduledAt.getTime() + APPOINTMENT_MINUTES * 60 * 1000
-          )
           const doctorId = form.assignedDoctorIds[0]
           const assistantId = form.assignedAssistantIds[0]
-          const appointment = await createAppointment({
+          const appointment = await createTodayAppointment({
             patientId: created.id,
-            scheduledAt: scheduledAt.toISOString(),
-            endedAt: endedAt.toISOString(),
+            time: form.appointmentTime,
             doctorId,
             assistantId,
             doctorName: staffNameById(staffOptions, doctorId),

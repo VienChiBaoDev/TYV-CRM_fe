@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import ModalCustomer from "@/app/medical-records/components/MedicalRecordList/ModalCustomer"
+import type { Patient } from "@/app/medical-records/data/patientService"
 import { patientListQueryOptions } from "@/app/medical-records/queries/patient-query"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useDebounce } from "@/hooks/useDebounce"
 import { useAuthStore } from "@/stores/auth-store"
 
 import { DEFAULT_LIMIT } from "@/types/pagination"
+import { CheckInDialog } from "./List/CheckInDialog"
 import { ListFilters } from "./List/ListFilters"
 import { PatientTable } from "./List/PatientTable"
 
@@ -18,6 +20,7 @@ export default function MedicalRecordList() {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   const [editingPatientId, setEditingPatientId] = useState<string | null>(null)
+  const [checkInPatient, setCheckInPatient] = useState<Patient | null>(null)
 
   const { activeClinicId } = useActiveClinic()
   const role = useAuthStore((state) => state.user?.role)
@@ -74,13 +77,24 @@ export default function MedicalRecordList() {
           total={meta?.total ?? 0}
           onPageChange={(nextIndex) => setPage(nextIndex + 1)}
           onEditPatient={setEditingPatientId}
-          hasSearch={appliedSearch.length > 0}
-          restrictedToAssigned={role !== undefined && role !== "ADMIN"}
+          searchText={appliedSearch}
+          onCheckIn={setCheckInPatient}
+          restrictedToAssigned={role === "DOCTOR" || role === "ASSISTANT"}
         />
       </div>
 
+      <CheckInDialog
+        key={`check-in-${checkInPatient?.id ?? "closed"}`}
+        patient={checkInPatient}
+        clinicId={activeClinicId}
+        open={checkInPatient !== null}
+        onOpenChange={(open) => {
+          if (!open) setCheckInPatient(null)
+        }}
+      />
+
       <ModalCustomer
-        key={editingPatientId ?? "closed"}
+        key={`edit-${editingPatientId ?? "closed"}`}
         patientId={editingPatientId}
         open={editingPatientId !== null}
         onOpenChange={(open) => {
