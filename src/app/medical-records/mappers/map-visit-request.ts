@@ -1,4 +1,5 @@
 import axios from "axios"
+import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import type {
   TreatmentStatus,
   Visit,
@@ -6,6 +7,7 @@ import type {
   VisitPrescription,
   Herb,
 } from "@/app/medical-records/interfaces/types"
+import { normalizePreparationFee } from "@/app/medical-records/utils/herb-pricing"
 import type { MedicalVisitApiResponse } from "@/app/medical-records/mappers/map-patient-response"
 
 export interface CreateMedicalVisitApiPayload {
@@ -41,6 +43,8 @@ interface VisitPrescriptionApiPayload {
   formula?: string
   dosage?: string
   doseCount?: number
+  usageMethod?: string
+  preparationFee?: number
   herbs?: VisitHerbApiPayload[]
 }
 
@@ -148,11 +152,14 @@ function mapPrescriptionToApi(
 
   const doseCount =
     rx.doseCount != null && rx.doseCount >= 1 ? Math.floor(rx.doseCount) : undefined
+  const preparationFee = normalizePreparationFee(rx.preparationFee)
 
   return {
     formula: formula || undefined,
     dosage: dosage || undefined,
     ...(doseCount != null ? { doseCount } : {}),
+    usageMethod: rx.usageMethod ?? DEFAULT_HERB_USAGE_METHOD,
+    ...(preparationFee > 0 ? { preparationFee } : {}),
     herbs: herbs.length ? herbs : undefined,
   }
 }

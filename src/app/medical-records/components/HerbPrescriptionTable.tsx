@@ -1,10 +1,13 @@
 import type { Herb } from "@/app/medical-records/interfaces/types"
+import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-usage-method"
+import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 import {
   getHerbLineTotal,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
   normalizeDoseCount,
+  normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { cn } from "@/lib/utils"
@@ -12,6 +15,8 @@ import { cn } from "@/lib/utils"
 interface HerbPrescriptionTableProps {
   herbs: Herb[]
   doseCount?: number
+  usageMethod?: HerbUsageMethod
+  preparationFee?: number
   emptyMessage?: string
   className?: string
   compact?: boolean
@@ -20,6 +25,8 @@ interface HerbPrescriptionTableProps {
 export function HerbPrescriptionTable({
   herbs,
   doseCount: doseCountProp,
+  usageMethod,
+  preparationFee: preparationFeeProp,
   emptyMessage = "Chưa có chỉ định bốc thuốc.",
   className,
   compact = false,
@@ -35,7 +42,11 @@ export function HerbPrescriptionTable({
   const showPricing = hasPricedHerbs(herbs)
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(doseCountProp)
-  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, doseCountProp)
+  const preparationFee = normalizePreparationFee(preparationFeeProp)
+  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, {
+    doseCount: doseCountProp,
+    preparationFee: preparationFeeProp,
+  })
 
   if (!showPricing) {
     return (
@@ -139,6 +150,28 @@ export function HerbPrescriptionTable({
             </td>
             <td className="px-2.5 py-2 text-right font-mono text-xs font-semibold text-slate-700">
               {doseCount}
+            </td>
+          </tr>
+          <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
+            <td
+              colSpan={compact ? 4 : 5}
+              className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
+            >
+              Cách sử dụng
+            </td>
+            <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
+              {getHerbUsageMethodLabel(usageMethod)}
+            </td>
+          </tr>
+          <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
+            <td
+              colSpan={compact ? 4 : 5}
+              className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
+            >
+              Phí
+            </td>
+            <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
+              {formatPrice(preparationFee)} đ
             </td>
           </tr>
           <tr className="border-t border-slate-200 bg-emerald-50/60 whitespace-nowrap">

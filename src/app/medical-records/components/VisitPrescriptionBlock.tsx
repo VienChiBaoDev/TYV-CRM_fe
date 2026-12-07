@@ -10,12 +10,18 @@ import {
   type HerbDecoctionOrder,
 } from "@/app/medical-records/constants/herb-decoction"
 import {
+  DEFAULT_HERB_USAGE_METHOD,
+  HERB_USAGE_METHOD_OPTIONS,
+  type HerbUsageMethod,
+} from "@/app/medical-records/constants/herb-usage-method"
+import {
   getHerbLineTotal,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
   buildHerbFromMedicine,
   normalizeDoseCount,
+  normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
@@ -69,7 +75,12 @@ export function VisitPrescriptionBlock({
       : 0
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
-  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, value.doseCount)
+  const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
+  const preparationFee = normalizePreparationFee(value.preparationFee)
+  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, {
+    doseCount: value.doseCount,
+    preparationFee: value.preparationFee,
+  })
   const showPrescriptionTotal = hasPricedHerbs(herbs)
 
   const resetDraft = () => {
@@ -414,6 +425,86 @@ export function VisitPrescriptionBlock({
                           onChange({ ...value, doseCount: next })
                         }}
                         className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                      />
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Cách sử dụng
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Cách dùng
+                    </td>
+                    <td className="px-2.5 py-2 text-right">
+                      <Select
+                        value={usageMethod}
+                        onValueChange={(v) =>
+                          onChange({
+                            ...value,
+                            usageMethod: v as HerbUsageMethod,
+                          })
+                        }
+                      >
+                        <SelectTrigger
+                          id={`herb-usage-method-${index}`}
+                          className="border-slate-250 ml-auto h-8 w-full max-w-[9rem] text-xs shadow-xs"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HERB_USAGE_METHOD_OPTIONS.map((option) => (
+                            <SelectItem
+                              key={option.value}
+                              value={option.value}
+                              className="text-xs"
+                            >
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Phí
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Phí
+                    </td>
+                    <td className="px-2.5 py-2 text-right">
+                      <input
+                        type="number"
+                        min={0}
+                        step={1}
+                        aria-label="Phí chế biến"
+                        value={preparationFee === 0 ? "" : preparationFee}
+                        placeholder="0"
+                        onChange={(e) => {
+                          const raw = e.target.value
+                          if (raw === "") {
+                            onChange({ ...value, preparationFee: 0 })
+                            return
+                          }
+                          const next = Number(raw)
+                          if (!Number.isFinite(next) || next < 0) return
+                          onChange({ ...value, preparationFee: next })
+                        }}
+                        className="border-slate-250 h-8 w-28 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </td>
                     <td />

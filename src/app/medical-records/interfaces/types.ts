@@ -1,4 +1,5 @@
 import type { HerbDecoctionOrder } from "@/app/medical-records/constants/herb-decoction"
+import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 
 export interface Herb {
   name: string
@@ -37,8 +38,10 @@ export interface VisitFollowUpPlan {
 export interface VisitPrescription {
   formula: string
   dosage: string
-  /** Số thang — tổng thanh toán = tổng thành tiền 1 thang × doseCount */
+  /** Số thang — tổng thanh toán = tổng thành tiền 1 thang × doseCount + phí */
   doseCount?: number
+  usageMethod?: HerbUsageMethod
+  preparationFee?: number
   herbs: Herb[]
 }
 

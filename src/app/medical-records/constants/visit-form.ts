@@ -1,3 +1,4 @@
+import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import type {
   TreatmentStatus,
   Visit,
@@ -54,7 +55,14 @@ export function computeAssessmentDateIso(
 export { formatIsoDateToVi } from "@/lib/date-vi"
 
 export function emptyVisitPrescription(): VisitPrescription {
-  return { formula: "", dosage: "", herbs: [], doseCount: 1 }
+  return {
+    formula: "",
+    dosage: "",
+    herbs: [],
+    doseCount: 1,
+    usageMethod: DEFAULT_HERB_USAGE_METHOD,
+    preparationFee: 0,
+  }
 }
 
 export function clonePrescriptions(
@@ -64,6 +72,8 @@ export function clonePrescriptions(
     formula: rx.formula,
     dosage: rx.dosage,
     doseCount: rx.doseCount ?? 1,
+    usageMethod: rx.usageMethod ?? DEFAULT_HERB_USAGE_METHOD,
+    preparationFee: rx.preparationFee ?? 0,
     herbs: rx.herbs.map((herb) => ({ ...herb })),
   }))
 }
@@ -85,6 +95,8 @@ export function getDefaultVisitForm(): Partial<Visit> {
         formula: "TIỂU SÀI HỒ GIA GIẢM",
         dosage: "7 THÁNG x 14 TÚI 150ML",
         doseCount: 1,
+        usageMethod: DEFAULT_HERB_USAGE_METHOD,
+        preparationFee: 0,
         herbs: [],
       },
     ],

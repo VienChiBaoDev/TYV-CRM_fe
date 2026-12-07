@@ -50,11 +50,31 @@ export function normalizeDoseCount(doseCount: number | undefined): number {
   return Math.floor(doseCount)
 }
 
+export function normalizePreparationFee(
+  preparationFee: number | undefined
+): number {
+  if (
+    preparationFee == null ||
+    !Number.isFinite(preparationFee) ||
+    preparationFee < 0
+  ) {
+    return 0
+  }
+  return preparationFee
+}
+
+export interface PrescriptionPricingInput {
+  doseCount?: number
+  preparationFee?: number
+}
+
 export function getPrescriptionGrandTotal(
   herbs: Herb[],
-  doseCount: number | undefined
+  pricing: PrescriptionPricingInput = {}
 ): number {
-  return getPrescriptionHerbsTotal(herbs) * normalizeDoseCount(doseCount)
+  const herbsTotal =
+    getPrescriptionHerbsTotal(herbs) * normalizeDoseCount(pricing.doseCount)
+  return herbsTotal + normalizePreparationFee(pricing.preparationFee)
 }
 
 export function hasPricedHerbs(herbs: Herb[]): boolean {

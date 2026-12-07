@@ -232,6 +232,8 @@ export default function VisitDetails() {
                   <HerbPrescriptionTable
                     herbs={rx.herbs}
                     doseCount={rx.doseCount}
+                    usageMethod={rx.usageMethod}
+                    preparationFee={rx.preparationFee}
                     emptyMessage="Không có đơn thuốc kê cho bài này."
                   />
                 </div>
