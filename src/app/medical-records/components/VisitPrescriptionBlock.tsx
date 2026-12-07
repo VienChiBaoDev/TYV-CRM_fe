@@ -24,6 +24,7 @@ import {
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
 import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
 import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
 import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
@@ -487,24 +488,14 @@ export function VisitPrescriptionBlock({
                       Phí
                     </td>
                     <td className="px-2.5 py-2 text-right">
-                      <input
-                        type="number"
-                        min={0}
-                        step={1}
+                      <MoneyInput
                         aria-label="Phí chế biến"
-                        value={preparationFee === 0 ? "" : preparationFee}
-                        placeholder="0"
-                        onChange={(e) => {
-                          const raw = e.target.value
-                          if (raw === "") {
-                            onChange({ ...value, preparationFee: 0 })
-                            return
-                          }
-                          const next = Number(raw)
-                          if (!Number.isFinite(next) || next < 0) return
+                        min={0}
+                        value={preparationFee}
+                        onChange={(next) =>
                           onChange({ ...value, preparationFee: next })
-                        }}
-                        className="border-slate-250 h-8 w-28 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                        }
+                        className="border-slate-250 ml-auto h-8 w-28 text-xs shadow-none"
                       />
                     </td>
                     <td />

@@ -8,7 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
+import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
 import { cn } from "@/lib/utils"
 
 interface ServicePriceFieldProps<T extends FieldValues> {
@@ -48,15 +48,15 @@ export function ServicePriceField<T extends FieldValues>({
           </FormLabel>
           <FormControl>
             <div className="relative">
-              <Input
-                type="number"
+              <MoneyInput
                 min={0}
                 disabled={disabled}
                 className={cn("pr-12")}
-                {...field}
-                onChange={(event) =>
-                field.onChange(Number(event.target.value) || 0)
-              }
+                name={field.name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={Number(field.value) || 0}
+                onChange={field.onChange}
               />
               <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-xs text-muted-foreground">
                 VND
