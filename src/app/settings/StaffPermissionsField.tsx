@@ -17,6 +17,11 @@ interface StaffPermissionsFieldProps {
   role: StaffRole
   value: PermissionCode[]
   onChange: (codes: PermissionCode[]) => void
+  /** Quyền đến từ vai trò: luôn tick và khoá, không nằm trong `value`. */
+  lockedCodes?: PermissionCode[]
+  /** Nút reset tuỳ biến; mặc định reset theo bộ quyền mặc định của loại. */
+  resetLabel?: string
+  onReset?: () => void
   className?: string
 }
 
@@ -53,15 +58,22 @@ export function StaffPermissionsField({
   role,
   value,
   onChange,
+  lockedCodes = [],
+  resetLabel,
+  onReset,
   className,
 }: StaffPermissionsFieldProps) {
   const isAdmin = role === "ADMIN"
-  const selected = new Set(isAdmin ? ALL_PERMISSION_CODES : value)
+  const locked = new Set(isAdmin ? [] : lockedCodes)
+  const selected = new Set(
+    isAdmin ? ALL_PERMISSION_CODES : [...lockedCodes, ...value]
+  )
   const selectedCount = selected.size
   const totalCount = ALL_PERMISSION_CODES.length
+  const extraCount = [...selected].filter((code) => !locked.has(code)).length
 
   function toggle(code: PermissionCode, checked: boolean) {
-    if (isAdmin) return
+    if (isAdmin || locked.has(code)) return
     if (checked) {
       onChange([...new Set([...value, code])])
       return
@@ -72,14 +84,19 @@ export function StaffPermissionsField({
   function toggleGroup(codes: PermissionCode[], checked: boolean) {
     if (isAdmin) return
     if (checked) {
-      onChange([...new Set([...value, ...codes])])
+      const unlocked = codes.filter((code) => !locked.has(code))
+      onChange([...new Set([...value, ...unlocked])])
       return
     }
     const remove = new Set(codes)
     onChange(value.filter((item) => !remove.has(item)))
   }
 
-  function resetToRoleDefaults() {
+  function handleReset() {
+    if (onReset) {
+      onReset()
+      return
+    }
     onChange(getRoleDefaultPermissions(role))
   }
 
@@ -91,7 +108,9 @@ export function StaffPermissionsField({
           <p className="mt-0.5 text-xs text-slate-500">
             {isAdmin
               ? "Quản trị viên luôn có toàn quyền — không chỉnh từng mục."
-              : `Đã chọn ${selectedCount}/${totalCount}. Đổi vai trò có thể hỏi áp quyền mặc định.`}
+              : locked.size > 0
+                ? `Đã chọn ${selectedCount}/${totalCount}: ${locked.size} từ vai trò, ${extraCount} quyền riêng.`
+                : `Đã chọn ${selectedCount}/${totalCount}.`}
           </p>
         </div>
         {!isAdmin ? (
@@ -100,10 +119,10 @@ export function StaffPermissionsField({
             variant="outline"
             size="sm"
             className="h-8 gap-1.5 text-xs"
-            onClick={resetToRoleDefaults}
+            onClick={handleReset}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset theo {ROLE_LABEL[role]}
+            {resetLabel ?? `Reset theo ${ROLE_LABEL[role]}`}
           </Button>
         ) : null}
       </div>
@@ -121,6 +140,7 @@ export function StaffPermissionsField({
           ).length
           const allChecked = checkedCount === groupCodes.length
           const someChecked = checkedCount > 0 && !allChecked
+          const allLocked = groupCodes.every((code) => locked.has(code))
 
           return (
             <div key={group.id} className="space-y-2">
@@ -128,7 +148,7 @@ export function StaffPermissionsField({
                 <GroupCheckbox
                   allChecked={allChecked}
                   someChecked={someChecked}
-                  disabled={isAdmin}
+                  disabled={isAdmin || allLocked}
                   aria-label={`Chọn cả nhóm ${group.label}`}
                   onToggle={(checked) => toggleGroup(groupCodes, checked)}
                 />
@@ -141,26 +161,38 @@ export function StaffPermissionsField({
               </label>
 
               <div className="grid gap-1.5 sm:grid-cols-2">
-                {group.items.map((item) => (
-                  <label
-                    key={item.code}
-                    className={cn(
-                      "flex items-start gap-2 rounded-md px-1.5 py-1 text-sm text-slate-700",
-                      !isAdmin && "hover:bg-emerald-50/60",
-                      isAdmin && "opacity-80"
-                    )}
-                  >
-                    <Checkbox
-                      className="mt-0.5"
-                      checked={selected.has(item.code)}
-                      disabled={isAdmin}
-                      onChange={(event) =>
-                        toggle(item.code, event.target.checked)
-                      }
-                    />
-                    <span className="leading-snug">{item.label}</span>
-                  </label>
-                ))}
+                {group.items.map((item) => {
+                  const isLocked = locked.has(item.code)
+                  const disabled = isAdmin || isLocked
+                  return (
+                    <label
+                      key={item.code}
+                      title={isLocked ? "Quyền của vai trò" : undefined}
+                      className={cn(
+                        "flex items-start gap-2 rounded-md px-1.5 py-1 text-sm text-slate-700",
+                        !disabled && "hover:bg-emerald-50/60",
+                        disabled && "opacity-80"
+                      )}
+                    >
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={selected.has(item.code)}
+                        disabled={disabled}
+                        onChange={(event) =>
+                          toggle(item.code, event.target.checked)
+                        }
+                      />
+                      <span className="leading-snug">
+                        {item.label}
+                        {isLocked ? (
+                          <span className="ml-1.5 text-[10px] text-slate-400">
+                            vai trò
+                          </span>
+                        ) : null}
+                      </span>
+                    </label>
+                  )
+                })}
               </div>
             </div>
           )

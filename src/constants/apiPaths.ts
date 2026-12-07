@@ -119,6 +119,13 @@ const API_PATHS = {
     update: (id: string) => `/clinics/${id}`,
     delete: (id: string) => `/clinics/${id}`,
   },
+  roles: {
+    list: "/roles",
+    options: "/roles/options",
+    create: "/roles",
+    update: (id: string) => `/roles/${id}`,
+    delete: (id: string) => `/roles/${id}`,
+  },
 }
 
 export default API_PATHS
