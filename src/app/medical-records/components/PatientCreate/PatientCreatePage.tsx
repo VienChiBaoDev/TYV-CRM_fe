@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
-import { checkInAppointment } from "@/app/appointments/services/appointmentService"
 import { createTodayAppointment } from "@/app/appointments/utils/quick-check-in"
 import { useCreatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
@@ -17,7 +16,6 @@ import {
 } from "@/hooks/use-staff-picker-options"
 import { useClinicStore } from "@/stores/clinic-store"
 import { composeAddress } from "./address"
-import { IntakePrintSheet } from "./IntakePrintSheet"
 import { PatientIntakeForm } from "./PatientIntakeForm"
 import {
   emptyPatientForm,
@@ -57,13 +55,8 @@ export default function PatientCreatePage() {
   const setField: SetPatientField = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
-  const staffNames = (ids: string[]) =>
-    ids
-      .map((id) => staffNameById(staffOptions, id))
-      .filter(Boolean)
-      .join(", ")
-
-  const handleSubmit = async (checkIn: boolean) => {
+  /** book=true: tạo hồ sơ kèm lịch hẹn hôm nay (bắt buộc chọn giờ); false: chỉ lưu hồ sơ. */
+  const handleSubmit = async (book: boolean) => {
     if (!form.fullName.trim()) {
       toast.error("Vui lòng nhập họ và tên")
       return
@@ -101,8 +94,10 @@ export default function PatientCreatePage() {
       return
     }
     // Dịch vụ được lưu theo lịch hẹn, thiếu giờ thì sẽ bị mất
-    if (!checkIn && form.serviceName && !form.appointmentTime) {
-      toast.error("Vui lòng chọn giờ hẹn cho dịch vụ")
+    if ((book || form.serviceName) && !form.appointmentTime) {
+      toast.error(
+        book ? "Vui lòng chọn giờ hẹn" : "Vui lòng chọn giờ hẹn cho dịch vụ"
+      )
       return
     }
 
@@ -137,11 +132,11 @@ export default function PatientCreatePage() {
         relativeRelationship: form.relativeRelationship || undefined,
       })
 
-      if (checkIn || form.appointmentTime) {
+      if (book || form.appointmentTime) {
         try {
           const doctorId = form.assignedDoctorIds[0]
           const assistantId = form.assignedAssistantIds[0]
-          const appointment = await createTodayAppointment({
+          await createTodayAppointment({
             patientId: created.id,
             time: form.appointmentTime,
             doctorId,
@@ -151,14 +146,13 @@ export default function PatientCreatePage() {
             serviceName: form.serviceName || undefined,
             clinicId: activeClinicId,
           })
-          if (checkIn) await checkInAppointment(appointment.id)
           queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
           queryClient.invalidateQueries({ queryKey: patientKeys.all })
         } catch (error) {
           queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
           // Hồ sơ đã tạo rồi: rời form để bấm lại không sinh hồ sơ trùng
           toast.error(
-            `Đã lưu hồ sơ ${created.patientCode} nhưng chưa ${checkIn ? "check-in" : "tạo lịch hẹn"} được: ${getApiErrorMessage(error)}`
+            `Đã lưu hồ sơ ${created.patientCode} nhưng chưa tạo lịch hẹn được: ${getApiErrorMessage(error)}`
           )
           navigate(urlPaths.medicalRecordList)
           return
@@ -166,11 +160,9 @@ export default function PatientCreatePage() {
       }
 
       toast.success(
-        checkIn
-          ? `Đã lưu hồ sơ ${created.patientCode} và check-in`
-          : form.appointmentTime
-            ? `Đã lưu hồ sơ ${created.patientCode} và lịch hẹn`
-            : `Đã lưu hồ sơ ${created.patientCode}`
+        form.appointmentTime
+          ? `Đã lưu hồ sơ ${created.patientCode} và lịch hẹn`
+          : `Đã lưu hồ sơ ${created.patientCode}`
       )
       navigate(urlPaths.medicalRecordList)
     } catch {
@@ -183,9 +175,7 @@ export default function PatientCreatePage() {
   return (
     <div className="h-full overflow-y-auto bg-[#f5f2ec] p-4">
       <section className="rounded-xl border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 text-base font-bold text-[#1f4d3a]">
-          Khách hàng check in
-        </h2>
+        <h2 className="mb-3 text-base font-bold text-[#1f4d3a]">Khách hàng</h2>
 
         <PatientIntakeForm form={form} setField={setField} />
 
@@ -196,7 +186,7 @@ export default function PatientCreatePage() {
             disabled={submitting}
             className="h-9 bg-[#b08d57] px-4 font-semibold text-white hover:bg-[#9a7a49]"
           >
-            ✓ Check-in (khách đã đến)
+            Đặt lịch
           </Button>
           <Button
             type="button"
@@ -209,14 +199,6 @@ export default function PatientCreatePage() {
           </Button>
           <Button
             type="button"
-            variant="outline"
-            onClick={() => window.print()}
-            className="h-9 border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
-          >
-            📄 Hồ sơ &amp; phiếu in
-          </Button>
-          <Button
-            type="button"
             variant="ghost"
             onClick={() => navigate(urlPaths.medicalRecordList)}
             disabled={submitting}
@@ -226,13 +208,6 @@ export default function PatientCreatePage() {
           </Button>
         </div>
       </section>
-
-      <IntakePrintSheet
-        form={form}
-        receptionistName={staffNames([form.receptionistId])}
-        doctorNames={staffNames(form.assignedDoctorIds)}
-        assistantNames={staffNames(form.assignedAssistantIds)}
-      />
     </div>
   )
 }
