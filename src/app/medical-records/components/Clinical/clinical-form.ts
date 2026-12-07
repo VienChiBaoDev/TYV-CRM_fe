@@ -48,6 +48,12 @@ export interface ClinicalFormState {
   spine: Record<string, string>
   redFlag: boolean
   redFlagNote: string
+  goal: string
+  timePreference: string[]
+  infectionControl: string[]
+  /** "" = chưa chọn */
+  checkedById: string
+  alertAcknowledged: boolean
 }
 
 export const emptyClinicalForm: ClinicalFormState = {
@@ -83,6 +89,11 @@ export const emptyClinicalForm: ClinicalFormState = {
   spine: {},
   redFlag: false,
   redFlagNote: "",
+  goal: "",
+  timePreference: [],
+  infectionControl: [],
+  checkedById: "",
+  alertAcknowledged: false,
 }
 
 const text = (value: string | null | undefined) => value ?? ""
@@ -131,6 +142,11 @@ export function intakeToForm(intake: VisitIntake | null): ClinicalFormState {
     spine: intake.spine,
     redFlag: intake.redFlag,
     redFlagNote: text(intake.redFlagNote),
+    goal: text(intake.goal),
+    timePreference: intake.timePreference,
+    infectionControl: intake.infectionControl,
+    checkedById: text(intake.checkedById),
+    alertAcknowledged: intake.alertAcknowledged,
   }
 }
 
@@ -174,6 +190,11 @@ export function formToPayload(form: ClinicalFormState): VisitIntakePayload {
     spine: form.spine,
     redFlag: form.redFlag,
     redFlagNote: form.redFlag ? form.redFlagNote.trim() || null : null,
+    goal: form.goal.trim() || null,
+    timePreference: form.timePreference,
+    infectionControl: form.infectionControl,
+    checkedById: form.checkedById || null,
+    alertAcknowledged: form.alertAcknowledged,
   }
 }
 

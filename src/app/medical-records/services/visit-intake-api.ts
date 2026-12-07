@@ -34,12 +34,25 @@ export interface VisitIntake {
   spine: Record<string, string>
   redFlag: boolean
   redFlagNote: string | null
+  goal: string | null
+  timePreference: string[]
+  infectionControl: string[]
+  checkedById: string | null
+  checkedByName: string | null
+  alertAcknowledged: boolean
+  readyAt: string | null
+  readyByName: string | null
   updatedAt: string
+}
+
+export interface JourneyStep {
+  key: "booked" | "arrived" | "screening" | "ready"
+  at: string
 }
 
 export type VisitIntakePayload = Omit<
   VisitIntake,
-  "id" | "visitId" | "updatedAt"
+  "id" | "visitId" | "updatedAt" | "checkedByName" | "readyAt" | "readyByName"
 >
 
 const intakePath = (patientId: string, visitId: string) =>
@@ -64,6 +77,27 @@ export async function saveVisitIntake(
   const { data } = await httpService.put<VisitIntake>(
     intakePath(patientId, visitId),
     payload
+  )
+  return data
+}
+
+/** Sẵn sàng khám — BE từ chối nếu phiếu đã lưu còn thiếu mục bắt buộc. */
+export async function markVisitIntakeReady(
+  patientId: string,
+  visitId: string
+): Promise<VisitIntake> {
+  const { data } = await httpService.post<VisitIntake>(
+    `${intakePath(patientId, visitId)}/ready`
+  )
+  return data
+}
+
+export async function fetchVisitJourney(
+  patientId: string,
+  visitId: string
+): Promise<JourneyStep[]> {
+  const { data } = await httpService.get<JourneyStep[]>(
+    `${intakePath(patientId, visitId)}/journey`
   )
   return data
 }

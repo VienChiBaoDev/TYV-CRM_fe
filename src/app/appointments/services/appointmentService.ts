@@ -61,6 +61,8 @@ export interface Appointment {
   createdAt: string
   updatedAt: string
   patient?: AppointmentPatient
+  /** Chỉ có ở API danh sách: tiến độ phiếu lâm sàng của lần khám */
+  intakeStatus?: "screening" | "ready" | null
 }
 
 interface FetchAppointmentsParams {

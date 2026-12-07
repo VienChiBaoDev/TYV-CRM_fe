@@ -46,15 +46,21 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
       </ul>
 
       <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <Field label="Dị ứng (thuốc, cồn, kim loại, băng dính, thảo dược…)">
-          <input
-            className={CONTROL_CLASS}
-            placeholder="Để trống nếu không"
-            value={form.allergy}
-            disabled={form.noAllergy}
-            onChange={(e) => setField("allergy", e.target.value)}
-          />
-          <span className="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+        {/* Không dùng Field: hai ô chung một <label> thì bấm chữ "Không dị ứng" không tick được */}
+        <div className="flex min-w-0 flex-col gap-1">
+          <label className="flex min-w-0 flex-col gap-1">
+            <span className="text-xs text-slate-500">
+              Dị ứng (thuốc, cồn, kim loại, băng dính, thảo dược…)
+            </span>
+            <input
+              className={CONTROL_CLASS}
+              placeholder="Để trống nếu không"
+              value={form.allergy}
+              disabled={form.noAllergy}
+              onChange={(e) => setField("allergy", e.target.value)}
+            />
+          </label>
+          <label className="mt-1 flex w-fit items-center gap-1.5 text-xs text-slate-600">
             <input
               type="checkbox"
               checked={form.noAllergy}
@@ -64,8 +70,8 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
               }}
             />
             Không dị ứng
-          </span>
-        </Field>
+          </label>
+        </div>
         <Field label="Thai kỳ / cho con bú">
           <select
             className={CONTROL_CLASS}

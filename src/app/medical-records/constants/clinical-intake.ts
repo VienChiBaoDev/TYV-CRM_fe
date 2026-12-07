@@ -129,6 +129,20 @@ export const LIFE_GROUPS: LifeGroup[] = [
   },
 ]
 
+export const TIME_PREFERENCES = ["Sáng", "Chiều", "Tối", "Cuối tuần"]
+
+/** Kiểm soát nhiễm khuẩn khi tư vấn / đo sinh hiệu. */
+export const INFECTION_CONTROL_ITEMS = [
+  {
+    key: "handHygiene",
+    label: "Vệ sinh tay trước và sau tiếp xúc người bệnh",
+  },
+  {
+    key: "disinfectDevices",
+    label: "Khử khuẩn thiết bị đo (máy HA, kẹp SpO2, nhiệt kế) sau khi dùng",
+  },
+]
+
 export const SPINE_FIELDS = [
   { key: "shoulder", label: "Lệch vai (mm)" },
   { key: "pelvis", label: "Lệch chậu (mm)" },

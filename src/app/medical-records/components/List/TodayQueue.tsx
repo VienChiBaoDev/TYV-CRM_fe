@@ -61,6 +61,28 @@ const QUEUE_STATUSES = new Set<AppointmentStatus>([
   "DONE",
 ])
 
+const INTAKE_BADGES = {
+  screening: {
+    label: "Đang sàng lọc",
+    className: "border-violet-200 bg-violet-50 text-violet-700",
+  },
+  ready: {
+    label: "Sẵn sàng khám",
+    className: "border-emerald-600 bg-emerald-600 text-white",
+  },
+} as const
+
+/** Khách đã đến thì hiện tiến độ sàng lọc thay cho trạng thái lịch hẹn. */
+function statusBadge(appointment: Appointment) {
+  if (appointment.status === "CHECKED_IN" && appointment.intakeStatus) {
+    return INTAKE_BADGES[appointment.intakeStatus]
+  }
+  return {
+    label: APPOINTMENT_STATUS_LABELS[appointment.status],
+    className: STATUS_BADGE_CLASS[appointment.status],
+  }
+}
+
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("vi-VN", {
     hour: "2-digit",
@@ -251,6 +273,7 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
                 appointment.status,
                 appointment.visitId
               )
+              const badge = statusBadge(appointment)
               return (
                 <li
                   key={appointment.id}
@@ -275,12 +298,9 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
                   </span>
                   <Badge
                     variant="outline"
-                    className={cn(
-                      "shrink-0",
-                      STATUS_BADGE_CLASS[appointment.status]
-                    )}
+                    className={cn("shrink-0", badge.className)}
                   >
-                    {APPOINTMENT_STATUS_LABELS[appointment.status]}
+                    {badge.label}
                   </Badge>
                   <div className="flex w-28 shrink-0 justify-end">
                     {canCheckIn ? (

@@ -20,7 +20,7 @@ function painTone(level: number): string {
 export function ClinicalReasonSection({ form, setField }: SectionProps) {
   return (
     <Section title="Lý do đến khám" hint="Mẫu 01 · B">
-      <Field label="Vấn đề chính muốn khám hôm nay">
+      <Field label="Vấn đề chính muốn khám hôm nay *">
         <Textarea
           rows={2}
           value={form.reason}
@@ -72,7 +72,7 @@ export function ClinicalReasonSection({ form, setField }: SectionProps) {
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         <div>
           <span className="mb-1 block text-xs text-slate-500">
-            Mức đau hiện tại (0 – 10)
+            Mức đau hiện tại (0 – 10) *
           </span>
           <div className="flex flex-wrap gap-1">
             {PAIN_LEVELS.map((level) => (
