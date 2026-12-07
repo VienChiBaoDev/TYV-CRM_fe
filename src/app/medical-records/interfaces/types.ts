@@ -36,6 +36,12 @@ export interface VisitFollowUpPlan {
   treatmentStatus: TreatmentStatus
 }
 
+export interface VisitPrescription {
+  formula: string
+  dosage: string
+  herbs: Herb[]
+}
+
 export interface Visit {
   id: string
   visitNumber: number
@@ -52,9 +58,7 @@ export interface Visit {
     huu: string // Mạch hữu
     bung: string // Bụng
   }
-  prescriptionFormula: string // TIỂU SÀI HỒ GIA GIẢM
-  prescriptionDosage: string // 7 THÁNG x 14 TÚI 150ML
-  herbs: Herb[]
+  prescriptions: VisitPrescription[]
   clinicalImages?: ClinicalImage[]
   labResults?: string
   status: "Khám đầu" | "Tái khám" | "Online" | "Cần TD" | "Kế hoạch"

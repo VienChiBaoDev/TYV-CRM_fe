@@ -3,6 +3,7 @@ import type {
   HerbDecoctionPrep,
 } from "@/app/medical-records/constants/herb-decoction"
 import type {
+  Herb,
   Patient,
   TreatmentStatus,
   Visit,
@@ -55,8 +56,6 @@ export interface MedicalVisitApiResponse {
     readonly huu: string | null
     readonly bung: string | null
   }
-  readonly prescriptionFormula: string | null
-  readonly prescriptionDosage: string | null
   readonly labResults: string | null
   readonly status:
     | "INITIAL_EXAM"
@@ -64,18 +63,24 @@ export interface MedicalVisitApiResponse {
     | "ONLINE"
     | "NEED_ADJUSTMENT"
     | "PLANNED"
-  readonly herbs: ReadonlyArray<{
+  readonly prescriptions: ReadonlyArray<{
     readonly id: string
-    readonly name: string
-    readonly weight: string
+    readonly formula: string | null
+    readonly dosage: string | null
     readonly sortOrder: number
-    readonly medicineId: string | null
-    readonly unit: string | null
-    readonly quantity: number | null
-    readonly unitPrice: number | null
-    readonly lineTotal: number | null
-    readonly decoctionOrder: HerbDecoctionOrder | null
-    readonly decoctionPrep: HerbDecoctionPrep | null
+    readonly herbs: ReadonlyArray<{
+      readonly id: string
+      readonly name: string
+      readonly weight: string
+      readonly sortOrder: number
+      readonly medicineId: string | null
+      readonly unit: string | null
+      readonly quantity: number | null
+      readonly unitPrice: number | null
+      readonly lineTotal: number | null
+      readonly decoctionOrder: HerbDecoctionOrder | null
+      readonly decoctionPrep: HerbDecoctionPrep | null
+    }>
   }>
   readonly clinicalImages: ReadonlyArray<{
     readonly id: string
@@ -147,6 +152,22 @@ function mapFollowUpPlan(
   }
 }
 
+function mapHerb(
+  herb: MedicalVisitApiResponse["prescriptions"][number]["herbs"][number]
+): Herb {
+  return {
+    name: herb.name,
+    weight: herb.weight,
+    medicineId: herb.medicineId ?? undefined,
+    unit: herb.unit ?? undefined,
+    quantity: herb.quantity ?? undefined,
+    unitPrice: herb.unitPrice ?? undefined,
+    lineTotal: herb.lineTotal ?? undefined,
+    decoctionOrder: herb.decoctionOrder ?? undefined,
+    decoctionPrep: herb.decoctionPrep ?? undefined,
+  }
+}
+
 function mapVisit(
   visit: MedicalVisitApiResponse,
   defaultTreatmentStatus: TreatmentStatus
@@ -167,18 +188,10 @@ function mapVisit(
       huu: visit.pulseDiagnosis.huu ?? "",
       bung: visit.pulseDiagnosis.bung ?? "",
     },
-    prescriptionFormula: visit.prescriptionFormula ?? "",
-    prescriptionDosage: visit.prescriptionDosage ?? "",
-    herbs: visit.herbs.map((herb) => ({
-      name: herb.name,
-      weight: herb.weight,
-      medicineId: herb.medicineId ?? undefined,
-      unit: herb.unit ?? undefined,
-      quantity: herb.quantity ?? undefined,
-      unitPrice: herb.unitPrice ?? undefined,
-      lineTotal: herb.lineTotal ?? undefined,
-      decoctionOrder: herb.decoctionOrder ?? undefined,
-      decoctionPrep: herb.decoctionPrep ?? undefined,
+    prescriptions: (visit.prescriptions ?? []).map((rx) => ({
+      formula: rx.formula ?? "",
+      dosage: rx.dosage ?? "",
+      herbs: rx.herbs.map(mapHerb),
     })),
     clinicalImages: visit.clinicalImages.map((image) => ({
       id: image.id,

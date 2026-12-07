@@ -2,6 +2,7 @@ import type {
   TreatmentStatus,
   Visit,
   VisitFollowUpPlan,
+  VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
 
 export const VISIT_STATUSES = [
@@ -52,6 +53,20 @@ export function computeAssessmentDateIso(
 
 export { formatIsoDateToVi } from "@/lib/date-vi"
 
+export function emptyVisitPrescription(): VisitPrescription {
+  return { formula: "", dosage: "", herbs: [] }
+}
+
+export function clonePrescriptions(
+  source: VisitPrescription[]
+): VisitPrescription[] {
+  return source.map((rx) => ({
+    formula: rx.formula,
+    dosage: rx.dosage,
+    herbs: rx.herbs.map((herb) => ({ ...herb })),
+  }))
+}
+
 export function getDefaultVisitForm(): Partial<Visit> {
   return {
     title: "Tái khám định kỳ",
@@ -64,9 +79,13 @@ export function getDefaultVisitForm(): Partial<Visit> {
     status: "Tái khám",
     symptoms: "",
     pulseDiagnosis: { ta: "", huu: "", bung: "" },
-    prescriptionFormula: "TIỂU SÀI HỒ GIA GIẢM",
-    prescriptionDosage: "7 THÁNG x 14 TÚI 150ML",
-    herbs: [],
+    prescriptions: [
+      {
+        formula: "TIỂU SÀI HỒ GIA GIẢM",
+        dosage: "7 THÁNG x 14 TÚI 150ML",
+        herbs: [],
+      },
+    ],
     clinicalImages: [],
     labResults: "",
     followUpPlan: getDefaultFollowUpPlan(),
@@ -89,15 +108,15 @@ export function buildVisitFormFromPrevious(source: Visit): Partial<Visit> {
     pulse: source.pulse,
     symptoms: source.symptoms,
     pulseDiagnosis: { ...source.pulseDiagnosis },
-    prescriptionFormula: source.prescriptionFormula,
-    prescriptionDosage: source.prescriptionDosage,
-    herbs: source.herbs.map((herb) => ({ ...herb })),
+    prescriptions:
+      source.prescriptions.length > 0
+        ? clonePrescriptions(source.prescriptions)
+        : [emptyVisitPrescription()],
     labResults: source.labResults ?? "",
     followUpPlan: {
       ...getDefaultFollowUpPlan(),
       reminderDaysBefore: source.followUpPlan?.reminderDaysBefore ?? 3,
-      treatmentStatus:
-        source.followUpPlan?.treatmentStatus ?? "Đang điều trị",
+      treatmentStatus: source.followUpPlan?.treatmentStatus ?? "Đang điều trị",
     },
   }
 }
