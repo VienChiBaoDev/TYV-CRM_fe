@@ -25,6 +25,7 @@ export interface CreatePatientPayload {
   birthDate?: string
   occupation?: string
   address?: string
+  nationalId?: string
   source?: string
   clinicId: string
   referrerId?: string
@@ -54,6 +55,7 @@ export interface PatientApi {
   birthDate: string | null
   occupation: string | null
   address: string | null
+  nationalId?: string | null
   source: string | null
   clinicId: string
   customerStatus: string

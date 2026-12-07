@@ -24,6 +24,7 @@ import {
   parseBirth,
   type PatientFormState,
   type SetPatientField,
+  validateNationalId,
   validatePatientAssignments,
 } from "./patientForm"
 import { sanitizePhone, toStoredPhone, validatePhone } from "./phone"
@@ -80,6 +81,11 @@ export default function PatientCreatePage() {
       toast.error(`Người thân: ${relativePhoneError}`)
       return
     }
+    const nationalIdError = validateNationalId(form.nationalId)
+    if (nationalIdError) {
+      toast.error(nationalIdError)
+      return
+    }
     const birthDate = form.birth.trim() ? parseBirth(form.birth) : undefined
     if (birthDate === null) {
       toast.error("Ngày sinh không hợp lệ (dd-mm-yyyy)")
@@ -107,6 +113,7 @@ export default function PatientCreatePage() {
         gender: form.gender,
         phone: toStoredPhone(form.phone, form.phoneCountry),
         birthDate,
+        nationalId: form.nationalId || undefined,
         occupation: form.occupation || undefined,
         address: composeAddress(form) || undefined,
         source: form.source || undefined,

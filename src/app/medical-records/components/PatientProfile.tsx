@@ -106,6 +106,7 @@ export default function PatientProfile() {
     activePatient.dietRestrictions.length > 0
   const hasDetails =
     Boolean(activePatient.job) ||
+    Boolean(activePatient.nationalId) ||
     Boolean(activePatient.address) ||
     activePatient.tags.length > 0
 
@@ -238,6 +239,12 @@ export default function PatientProfile() {
                 <p>
                   <span className="text-slate-400">Nghề nghiệp: </span>
                   {activePatient.job}
+                </p>
+              )}
+              {activePatient.nationalId && (
+                <p>
+                  <span className="text-slate-400">CCCD / CMND: </span>
+                  <span className="font-mono">{activePatient.nationalId}</span>
                 </p>
               )}
               {activePatient.address && (

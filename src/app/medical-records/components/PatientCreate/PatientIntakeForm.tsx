@@ -115,6 +115,19 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-6">
+        <Field label="CCCD / CMND (không bắt buộc)">
+          <Input
+            className={CONTROL_CLASS}
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={12}
+            placeholder="12 số"
+            value={form.nationalId}
+            onChange={(e) =>
+              setField("nationalId", e.target.value.replace(/\D/g, ""))
+            }
+          />
+        </Field>
         <div className="flex min-w-0 flex-col gap-1">
           <label
             htmlFor="intake-relative-phone"

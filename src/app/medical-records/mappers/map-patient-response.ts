@@ -20,6 +20,7 @@ export interface PatientDetailApiResponse {
   readonly occupation: string | null
   readonly phone: string
   readonly address: string | null
+  readonly nationalId?: string | null
   readonly avatarInitials: string | null
   readonly clinicId: string
   readonly tags: string[]
@@ -239,6 +240,7 @@ export function mapPatientDetailToPatient(
     job: response.occupation ?? "",
     phone: response.phone,
     address: response.address ?? "",
+    nationalId: response.nationalId ?? "",
     tags: [...response.tags],
     dietRestrictions: [...response.dietRestrictions],
     specialNeeds: mapSpecialNeeds(response),

@@ -11,6 +11,8 @@ export interface PatientFormState {
   phoneCountry: PhoneCountryCode
   /** Chỉ chữ số, chưa kèm mã quốc gia */
   phone: string
+  /** CCCD (12 số) hoặc CMND (9 số), "" = chưa có */
+  nationalId: string
   relativePhoneCountry: PhoneCountryCode
   /** Chỉ chữ số, "" = không có */
   relativePhone: string
@@ -47,6 +49,7 @@ export const emptyPatientForm: PatientFormState = {
   occupation: "",
   phoneCountry: "VN",
   phone: "",
+  nationalId: "",
   relativePhoneCountry: "VN",
   relativePhone: "",
   relativeRelationship: "",
@@ -159,6 +162,14 @@ export function parseBirth(input: string): string | null {
   if (date.getMonth() !== month - 1 || date.getDate() !== day) return null
 
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+}
+
+/** CCCD không bắt buộc, nhưng đã nhập thì phải đủ 12 số (hoặc 9 số với CMND cũ). */
+export function validateNationalId(value: string): string | null {
+  if (!value) return null
+  return /^(\d{9}|\d{12})$/.test(value)
+    ? null
+    : "CCCD phải gồm 12 số (hoặc CMND 9 số)"
 }
 
 /** Chỉ bác sĩ là bắt buộc, trợ lý được để trống. */

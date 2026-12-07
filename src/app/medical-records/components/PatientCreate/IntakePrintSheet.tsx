@@ -31,6 +31,7 @@ export function IntakePrintSheet({
     ["Họ và tên", form.fullName],
     ["Ngày sinh", form.birth],
     ["Giới", GENDER_LABELS[form.gender]],
+    ["CCCD / CMND", form.nationalId],
     ["Nghề nghiệp", form.occupation],
     ["Số điện thoại", toStoredPhone(form.phone, form.phoneCountry)],
     [
