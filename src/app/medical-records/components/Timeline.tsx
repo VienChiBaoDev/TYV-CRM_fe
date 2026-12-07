@@ -5,6 +5,15 @@ export default function Timeline() {
     useMedicalRecordContext()
 
   const visits = activePatient.visits
+  // Lần khám cuối cùng đã diễn ra (không phải "Kế hoạch") quyết định độ dài phần tô.
+  const lastDoneIndex = visits.reduce(
+    (last, visit, index) => (visit.status === "Kế hoạch" ? last : index),
+    -1
+  )
+  const progressPercent =
+    visits.length > 1 && lastDoneIndex > 0
+      ? (lastDoneIndex / (visits.length - 1)) * 100
+      : 0
   return (
     <section
       className="overflow-x-auto rounded-2xl border border-slate-200/60 bg-white p-6 shadow-xs"
@@ -15,23 +24,16 @@ export default function Timeline() {
       </p>
 
       <div className="relative min-w-[640px] px-8 py-4">
-        {/* Background path lines */}
+        {/* Thanh tiến trình: phần tô màu tới lần khám đã diễn ra gần nhất */}
         <div
           className="absolute top-[34px] left-[3%]"
           style={{ width: "93%", height: "3px" }}
         >
-          <div className="flex h-full w-full rounded-full bg-slate-100">
-            {/* Filled segments depending on visit data status */}
+          <div className="h-full w-full rounded-full bg-slate-100">
             <div
-              className="h-full bg-emerald-600"
-              style={{ width: "25%" }}
-            ></div>
-            <div
-              className="h-full bg-emerald-600"
-              style={{ width: "25%" }}
-            ></div>
-            <div className="h-full bg-amber-500" style={{ width: "25%" }}></div>
-            <div className="h-full bg-slate-200" style={{ width: "25%" }}></div>
+              className="h-full rounded-full bg-emerald-600 transition-[width]"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
         </div>
 

@@ -1,5 +1,5 @@
-import { useState, useRef, useMemo, useEffect } from "react"
-import { useParams } from "react-router-dom"
+import { useState, useRef, useMemo, useEffect, useCallback } from "react"
+import { useParams, useSearchParams } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Patient, Visit } from "@/app/medical-records/interfaces/types"
 import type { Medicine } from "@/app/medicines/types/medicine"
@@ -13,7 +13,11 @@ import {
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
 import { useClinicStore } from "@/stores/clinic-store"
 import {
+  CARE_VIEW_QUERY_KEY,
+  CARE_VIEWS,
   MEDICAL_RECORD_TABS,
+  parseMedicalRecordTab,
+  TAB_QUERY_KEY,
   type MedicalRecordTab,
 } from "@/app/medical-records/constants/tab-values"
 import {
@@ -80,8 +84,25 @@ export function useMedicalRecords() {
     useState<VisitSelectionIntent | null>(null)
   const loadedPatientIdRef = useRef<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>("")
-  const [activeTab, setActiveTab] = useState<MedicalRecordTab>(
-    MEDICAL_RECORD_TABS.VISITS
+  // Tab đang mở nằm trên URL (?tab=) để F5 / chia sẻ link không mất vị trí.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = parseMedicalRecordTab(searchParams.get(TAB_QUERY_KEY))
+  const setActiveTab = useCallback(
+    (tab: MedicalRecordTab) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (tab === MEDICAL_RECORD_TABS.VISITS) next.delete(TAB_QUERY_KEY)
+          else next.set(TAB_QUERY_KEY, tab)
+          if (tab !== MEDICAL_RECORD_TABS.CARE) {
+            next.delete(CARE_VIEW_QUERY_KEY)
+          }
+          return next
+        },
+        { replace: true }
+      )
+    },
+    [setSearchParams]
   )
   const [visitModalMode, setVisitModalMode] = useState<VisitFormMode | null>(
     null
@@ -377,7 +398,17 @@ export function useMedicalRecords() {
     }))
   }
 
-  const openTreatmentTab = () => setActiveTab(MEDICAL_RECORD_TABS.TREATMENT)
+  const openTreatmentTab = () => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set(TAB_QUERY_KEY, MEDICAL_RECORD_TABS.CARE)
+        next.set(CARE_VIEW_QUERY_KEY, CARE_VIEWS.TREATMENT)
+        return next
+      },
+      { replace: true }
+    )
+  }
 
   const visitSubmitError = visitMutation.error
     ? getApiErrorMessage(visitMutation.error)

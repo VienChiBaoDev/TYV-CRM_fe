@@ -1,15 +1,76 @@
+import { useSearchParams } from "react-router-dom"
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { MEDICAL_RECORD_TABS } from "@/app/medical-records/constants/tab-values"
+import {
+  CARE_VIEW_QUERY_KEY,
+  CARE_VIEWS,
+  MEDICAL_RECORD_TABS,
+  parseCareView,
+  type CareView,
+} from "@/app/medical-records/constants/tab-values"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import ClinicHeader from "@/app/medical-records/components/ClinicHeader"
 import PatientProfile from "@/app/medical-records/components/PatientProfile"
 import Timeline from "@/app/medical-records/components/Timeline"
 import VisitDetails from "@/app/medical-records/components/VisitDetails"
 import { VisitFormModal } from "@/app/medical-records/components/VisitFormModal"
+import { cn } from "@/lib/utils"
 import PatientPayments from "./Payments/PatientPayments"
 import PatientServices from "./Services/PatientServices"
 import Treatment from "./Treatment/Treatment"
 import MedicalCaseForm from "./MedicalCase/MedicalCaseForm"
+
+const CARE_VIEW_OPTIONS: ReadonlyArray<{ value: CareView; label: string }> = [
+  { value: CARE_VIEWS.SERVICES, label: "Dịch vụ đã chốt" },
+  { value: CARE_VIEWS.TREATMENT, label: "Buổi điều trị" },
+]
+
+/** Tab "Dịch vụ & Điều trị": gộp dịch vụ đã chốt và các buổi điều trị. */
+function CareTab() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const view = parseCareView(searchParams.get(CARE_VIEW_QUERY_KEY))
+
+  const changeView = (next: CareView) => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        params.set(CARE_VIEW_QUERY_KEY, next)
+        return params
+      },
+      { replace: true }
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      <div
+        role="tablist"
+        aria-label="Dịch vụ và điều trị"
+        className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5"
+      >
+        {CARE_VIEW_OPTIONS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={view === option.value}
+            onClick={() => changeView(option.value)}
+            className={cn(
+              "cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors",
+              view === option.value
+                ? "bg-emerald-700 text-white shadow-xs"
+                : "text-slate-600 hover:bg-slate-100"
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {view === CARE_VIEWS.SERVICES ? <PatientServices /> : <Treatment />}
+    </div>
+  )
+}
 
 export function MedicalRecordPage() {
   const { activeTab, setActiveTab, visitModalMode } = useMedicalRecordContext()
@@ -29,14 +90,11 @@ export function MedicalRecordPage() {
             <TabsTrigger value={MEDICAL_RECORD_TABS.VISITS}>
               Lần khám
             </TabsTrigger>
-            <TabsTrigger value={MEDICAL_RECORD_TABS.SERVICES}>
-              Dịch vụ
+            <TabsTrigger value={MEDICAL_RECORD_TABS.CARE}>
+              Dịch vụ &amp; Điều trị
             </TabsTrigger>
             <TabsTrigger value={MEDICAL_RECORD_TABS.PAYMENTS}>
               Thanh toán
-            </TabsTrigger>
-            <TabsTrigger value={MEDICAL_RECORD_TABS.TREATMENT}>
-              Điều trị
             </TabsTrigger>
             <TabsTrigger value={MEDICAL_RECORD_TABS.MEDICAL_CASE}>
               Bệnh án
@@ -50,16 +108,12 @@ export function MedicalRecordPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value={MEDICAL_RECORD_TABS.SERVICES}>
-            <PatientServices />
+          <TabsContent value={MEDICAL_RECORD_TABS.CARE}>
+            <CareTab />
           </TabsContent>
 
           <TabsContent value={MEDICAL_RECORD_TABS.PAYMENTS}>
             <PatientPayments />
-          </TabsContent>
-
-          <TabsContent value={MEDICAL_RECORD_TABS.TREATMENT}>
-            <Treatment />
           </TabsContent>
 
           <TabsContent value={MEDICAL_RECORD_TABS.MEDICAL_CASE}>
