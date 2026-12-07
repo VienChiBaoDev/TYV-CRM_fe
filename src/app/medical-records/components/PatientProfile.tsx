@@ -111,7 +111,7 @@ export default function PatientProfile() {
 
   return (
     <section
-      className="sticky top-0 z-20 rounded-xl border border-slate-200/60 bg-white p-3 shadow-xs sm:p-4"
+      className="sticky -top-3 z-20 rounded-xl border border-slate-200/60 bg-white p-3 shadow-xs sm:-top-4 sm:p-4 lg:-top-6"
       id="patient-profile-card"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -132,7 +132,10 @@ export default function PatientProfile() {
               </span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              {activePatient.gender} · {activePatient.age} tuổi ·{" "}
+              {activePatient.gender}
+              {activePatient.age > 0
+                ? ` · ${activePatient.age} tuổi`
+                : ""} ·{" "}
               <span className="font-mono font-semibold text-slate-600">
                 {activePatient.phone}
               </span>

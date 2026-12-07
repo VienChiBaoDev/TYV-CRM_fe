@@ -18,7 +18,7 @@ export function useMedicalCase() {
 
   const patientDefaults: Partial<MedicalCaseData> = {
     hoTen: activePatient?.name ?? "",
-    tuoi: activePatient?.age?.toString() ?? "",
+    tuoi: activePatient?.age ? activePatient.age.toString() : "",
     gioiTinh: activePatient?.gender ?? "",
     soNha: activePatient?.address ?? "",
   }
