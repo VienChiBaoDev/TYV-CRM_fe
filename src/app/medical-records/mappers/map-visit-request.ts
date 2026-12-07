@@ -40,6 +40,7 @@ interface VisitBodyApiPayload {
 interface VisitPrescriptionApiPayload {
   formula?: string
   dosage?: string
+  doseCount?: number
   herbs?: VisitHerbApiPayload[]
 }
 
@@ -145,9 +146,13 @@ function mapPrescriptionToApi(
   const herbs = rx.herbs.map(mapHerbToApi)
   if (!formula && !dosage && herbs.length === 0) return null
 
+  const doseCount =
+    rx.doseCount != null && rx.doseCount >= 1 ? Math.floor(rx.doseCount) : undefined
+
   return {
     formula: formula || undefined,
     dosage: dosage || undefined,
+    ...(doseCount != null ? { doseCount } : {}),
     herbs: herbs.length ? herbs : undefined,
   }
 }

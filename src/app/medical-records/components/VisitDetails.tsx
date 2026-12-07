@@ -231,6 +231,7 @@ export default function VisitDetails() {
                   </div>
                   <HerbPrescriptionTable
                     herbs={rx.herbs}
+                    doseCount={rx.doseCount}
                     emptyMessage="Không có đơn thuốc kê cho bài này."
                   />
                 </div>

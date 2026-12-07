@@ -1,7 +1,4 @@
-import type {
-  HerbDecoctionOrder,
-  HerbDecoctionPrep,
-} from "@/app/medical-records/constants/herb-decoction"
+import type { HerbDecoctionOrder } from "@/app/medical-records/constants/herb-decoction"
 
 export interface Herb {
   name: string
@@ -12,7 +9,8 @@ export interface Herb {
   unitPrice?: number
   lineTotal?: number
   decoctionOrder?: HerbDecoctionOrder
-  decoctionPrep?: HerbDecoctionPrep
+  /** Ghi chú vị thuốc — lưu DB cột `decoction_prep` */
+  decoctionPrep?: string
 }
 
 export type ClinicalImageCategory =
@@ -39,6 +37,8 @@ export interface VisitFollowUpPlan {
 export interface VisitPrescription {
   formula: string
   dosage: string
+  /** Số thang — tổng thanh toán = tổng thành tiền 1 thang × doseCount */
+  doseCount?: number
   herbs: Herb[]
 }
 

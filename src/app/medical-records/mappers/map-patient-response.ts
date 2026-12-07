@@ -1,7 +1,4 @@
-import type {
-  HerbDecoctionOrder,
-  HerbDecoctionPrep,
-} from "@/app/medical-records/constants/herb-decoction"
+import type { HerbDecoctionOrder } from "@/app/medical-records/constants/herb-decoction"
 import type {
   Herb,
   Patient,
@@ -67,6 +64,7 @@ export interface MedicalVisitApiResponse {
     readonly id: string
     readonly formula: string | null
     readonly dosage: string | null
+    readonly doseCount: number | null
     readonly sortOrder: number
     readonly herbs: ReadonlyArray<{
       readonly id: string
@@ -79,7 +77,7 @@ export interface MedicalVisitApiResponse {
       readonly unitPrice: number | null
       readonly lineTotal: number | null
       readonly decoctionOrder: HerbDecoctionOrder | null
-      readonly decoctionPrep: HerbDecoctionPrep | null
+      readonly decoctionPrep: string | null
     }>
   }>
   readonly clinicalImages: ReadonlyArray<{
@@ -191,6 +189,7 @@ function mapVisit(
     prescriptions: (visit.prescriptions ?? []).map((rx) => ({
       formula: rx.formula ?? "",
       dosage: rx.dosage ?? "",
+      doseCount: rx.doseCount != null && rx.doseCount >= 1 ? rx.doseCount : 1,
       herbs: rx.herbs.map(mapHerb),
     })),
     clinicalImages: visit.clinicalImages.map((image) => ({

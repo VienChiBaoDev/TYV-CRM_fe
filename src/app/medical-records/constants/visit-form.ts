@@ -54,7 +54,7 @@ export function computeAssessmentDateIso(
 export { formatIsoDateToVi } from "@/lib/date-vi"
 
 export function emptyVisitPrescription(): VisitPrescription {
-  return { formula: "", dosage: "", herbs: [] }
+  return { formula: "", dosage: "", herbs: [], doseCount: 1 }
 }
 
 export function clonePrescriptions(
@@ -63,6 +63,7 @@ export function clonePrescriptions(
   return source.map((rx) => ({
     formula: rx.formula,
     dosage: rx.dosage,
+    doseCount: rx.doseCount ?? 1,
     herbs: rx.herbs.map((herb) => ({ ...herb })),
   }))
 }
@@ -83,6 +84,7 @@ export function getDefaultVisitForm(): Partial<Visit> {
       {
         formula: "TIỂU SÀI HỒ GIA GIẢM",
         dosage: "7 THÁNG x 14 TÚI 150ML",
+        doseCount: 1,
         herbs: [],
       },
     ],

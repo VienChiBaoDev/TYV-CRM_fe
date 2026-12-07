@@ -1,8 +1,6 @@
 import {
   DEFAULT_HERB_DECOCTION_ORDER,
-  DEFAULT_HERB_DECOCTION_PREP,
   type HerbDecoctionOrder,
-  type HerbDecoctionPrep,
 } from "@/app/medical-records/constants/herb-decoction"
 import type { Herb } from "@/app/medical-records/interfaces/types"
 import { buildHerbFromMedicine } from "@/app/medical-records/utils/herb-pricing"
@@ -26,8 +24,8 @@ function buildHerbWithoutPricing(item: PrescriptionFormulaHerb): Herb {
     ...(item.decoctionOrder
       ? { decoctionOrder: item.decoctionOrder as HerbDecoctionOrder }
       : {}),
-    ...(item.decoctionPrep
-      ? { decoctionPrep: item.decoctionPrep as HerbDecoctionPrep }
+    ...(item.decoctionPrep?.trim()
+      ? { decoctionPrep: item.decoctionPrep.trim() }
       : {}),
   }
 }
@@ -41,13 +39,11 @@ function buildHerbFromFormulaItem(
 ): Herb {
   const decoctionOrder = (item.decoctionOrder ??
     DEFAULT_HERB_DECOCTION_ORDER) as HerbDecoctionOrder
-  const decoctionPrep = (item.decoctionPrep ??
-    DEFAULT_HERB_DECOCTION_PREP) as HerbDecoctionPrep
 
   if (medicine && item.quantity != null && item.quantity > 0) {
     return buildHerbFromMedicine(medicine, item.quantity, {
       decoctionOrder,
-      decoctionPrep,
+      decoctionPrep: item.decoctionPrep ?? undefined,
     })
   }
 

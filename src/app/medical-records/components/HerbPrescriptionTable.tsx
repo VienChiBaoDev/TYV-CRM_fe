@@ -1,14 +1,17 @@
 import type { Herb } from "@/app/medical-records/interfaces/types"
 import {
   getHerbLineTotal,
+  getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
+  normalizeDoseCount,
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { cn } from "@/lib/utils"
 
 interface HerbPrescriptionTableProps {
   herbs: Herb[]
+  doseCount?: number
   emptyMessage?: string
   className?: string
   compact?: boolean
@@ -16,6 +19,7 @@ interface HerbPrescriptionTableProps {
 
 export function HerbPrescriptionTable({
   herbs,
+  doseCount: doseCountProp,
   emptyMessage = "Chưa có chỉ định bốc thuốc.",
   className,
   compact = false,
@@ -29,7 +33,9 @@ export function HerbPrescriptionTable({
   }
 
   const showPricing = hasPricedHerbs(herbs)
-  const prescriptionTotal = getPrescriptionHerbsTotal(herbs)
+  const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
+  const doseCount = normalizeDoseCount(doseCountProp)
+  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, doseCountProp)
 
   if (!showPricing) {
     return (
@@ -68,7 +74,7 @@ export function HerbPrescriptionTable({
             <th className="px-2.5 py-2">Thuốc</th>
             <th className="px-2.5 py-2 text-right">SL</th>
             <th className="px-2.5 py-2 sm:table-cell">Thứ tự sắc</th>
-            <th className="px-2.5 py-2 sm:table-cell">Sắc thuốc</th>
+            <th className="px-2.5 py-2 sm:table-cell">Ghi chú</th>
             {!compact && (
               <th className="px-2.5 py-2 text-right md:table-cell">Đơn giá</th>
             )}
@@ -113,6 +119,28 @@ export function HerbPrescriptionTable({
           })}
         </tbody>
         <tfoot>
+          <tr className="border-t border-slate-200 bg-slate-50/80 whitespace-nowrap">
+            <td
+              colSpan={compact ? 4 : 5}
+              className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
+            >
+              Tổng thành tiền (1 thang)
+            </td>
+            <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
+              {formatPrice(herbsSubtotal)} đ
+            </td>
+          </tr>
+          <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
+            <td
+              colSpan={compact ? 4 : 5}
+              className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
+            >
+              Tổng thang
+            </td>
+            <td className="px-2.5 py-2 text-right font-mono text-xs font-semibold text-slate-700">
+              {doseCount}
+            </td>
+          </tr>
           <tr className="border-t border-slate-200 bg-emerald-50/60 whitespace-nowrap">
             <td
               colSpan={compact ? 4 : 5}
@@ -121,7 +149,7 @@ export function HerbPrescriptionTable({
               Tổng thanh toán
             </td>
             <td className="px-2.5 py-2 text-right text-sm font-bold text-emerald-800">
-              {formatPrice(prescriptionTotal)} đ
+              {formatPrice(prescriptionGrandTotal)} đ
             </td>
           </tr>
         </tfoot>
