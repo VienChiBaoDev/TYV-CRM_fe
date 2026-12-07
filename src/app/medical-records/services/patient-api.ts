@@ -57,6 +57,12 @@ export interface PatientApi {
   source: string | null
   clinicId: string
   customerStatus: string
+  /** ISO datetime hoặc date (yyyy-MM-dd…), null nếu chưa hẹn tái khám. */
+  nextFollowUpDate?: string | null
+  isVip?: boolean
+  isElderly?: boolean
+  needsWheelchair?: boolean
+  needsPrivacy?: boolean
   referrer: { id: string; fullName: string } | null
   assignedDoctors?: AssignedStaff[]
   assignedAssistants?: AssignedStaff[]
