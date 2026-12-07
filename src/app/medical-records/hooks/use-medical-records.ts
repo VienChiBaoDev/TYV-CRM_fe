@@ -51,6 +51,7 @@ const EMPTY_PATIENT: Patient = {
   address: "",
   tags: [],
   dietRestrictions: [],
+  specialNeeds: [],
   metricVisitsCount: 0,
   metricTreatmentDays: 0,
   metricNextExamination: "—",

@@ -88,10 +88,7 @@ export default function ModalCustomer({
       toast.error("Vui lòng nhập số điện thoại")
       return
     }
-    const assignmentError = validatePatientAssignments(
-      form.assignedDoctorIds,
-      form.assignedAssistantIds
-    )
+    const assignmentError = validatePatientAssignments(form.assignedDoctorIds)
     if (assignmentError) {
       toast.error(assignmentError)
       return

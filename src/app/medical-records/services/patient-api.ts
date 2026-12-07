@@ -28,6 +28,17 @@ export interface CreatePatientPayload {
   source?: string
   clinicId: string
   referrerId?: string
+  isElderly?: boolean
+  needsWheelchair?: boolean
+  needsPrivacy?: boolean
+  isVip?: boolean
+  preferredDrink?: string
+  roomTemperature?: string
+  preferredTherapistGender?: Gender
+  needsNote?: string
+  relativePhone?: string
+  relativeRelationship?: string
+  receptionistId?: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
 }

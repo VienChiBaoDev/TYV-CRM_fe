@@ -28,6 +28,7 @@ export interface CreateAppointmentPayload {
   doctorName?: string
   assistantName?: string
   note?: string
+  serviceName?: string
   clinicId?: string
 }
 

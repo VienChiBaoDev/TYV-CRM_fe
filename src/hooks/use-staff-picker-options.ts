@@ -25,10 +25,7 @@ export function staffNameById(
   return staffList.find((staff) => staff.id === id)?.fullName
 }
 
-export function useStaffPickerOptions(
-  enabled = true,
-  clinicId?: string
-) {
+export function useStaffPickerOptions(enabled = true, clinicId?: string) {
   const { data: staffOptions = [], isLoading } = useQuery<StaffOption[]>({
     queryKey: ["staff", "options"],
     queryFn: fetchStaffOptions,
@@ -59,5 +56,23 @@ export function useStaffPickerOptions(
     [staffOptions, clinicId]
   )
 
-  return { staffOptions, doctorOptions, assistantOptions, isLoading }
+  const receptionistOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "STAFF")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
+  return {
+    staffOptions,
+    doctorOptions,
+    assistantOptions,
+    receptionistOptions,
+    isLoading,
+  }
 }

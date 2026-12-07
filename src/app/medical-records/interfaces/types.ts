@@ -72,6 +72,7 @@ export interface Patient {
   address: string
   tags: string[]
   dietRestrictions: string[] // Kiêng
+  specialNeeds: string[]
   metricVisitsCount: number
   metricTreatmentDays: number
   metricNextExamination: string

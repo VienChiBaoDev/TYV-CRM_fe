@@ -4,39 +4,42 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
-import { createAppointment } from "@/app/appointments/services/appointmentService"
+import {
+  checkInAppointment,
+  createAppointment,
+} from "@/app/appointments/services/appointmentService"
 import { useCreatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Checkbox } from "@/components/ui/checkbox"
+import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
+import { patientKeys } from "@/app/medical-records/queries/patient-query"
 import { Button } from "@/components/ui/button"
 import { urlPaths } from "@/constants/urlPaths"
-import { useClinicStore } from "@/stores/clinic-store"
 import {
   staffNameById,
   useStaffPickerOptions,
 } from "@/hooks/use-staff-picker-options"
-import { GeneralInfoTab } from "./GeneralInfoTab"
-import { OtherInfoTab } from "./OtherInfoTab"
-import { IdentityCardSection } from "./IdentityCardSection"
-import { AppointmentForm } from "./AppointmentForm"
+import { useClinicStore } from "@/stores/clinic-store"
+import { composeAddress } from "./address"
+import { IntakePrintSheet } from "./IntakePrintSheet"
+import { PatientIntakeForm } from "./PatientIntakeForm"
 import {
   emptyPatientForm,
+  parseBirth,
   type PatientFormState,
   type SetPatientField,
   validatePatientAssignments,
 } from "./patientForm"
-import {
-  defaultAppointmentForm,
-  type AppointmentFormState,
-  type SetAppointmentField,
-} from "./appointmentState"
+import { toStoredPhone, validatePhone } from "./phone"
 
-/** Chuyển dd-mm-yyyy người dùng nhập sang ISO yyyy-mm-dd, trả undefined nếu không hợp lệ. */
-function toIsoDate(input: string): string | undefined {
-  const match = input.trim().match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)
-  if (!match) return undefined
-  const [, dd, mm, yyyy] = match
-  return `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`
+const APPOINTMENT_MINUTES = 30
+
+/** Hôm nay lúc HH:mm; chuỗi rỗng thì lấy thời điểm hiện tại. */
+function todayAt(time: string): Date {
+  const date = new Date()
+  if (time) {
+    const [hour, minute] = time.split(":").map(Number)
+    date.setHours(hour, minute, 0, 0)
+  }
+  return date
 }
 
 export default function PatientCreatePage() {
@@ -44,179 +47,188 @@ export default function PatientCreatePage() {
   const queryClient = useQueryClient()
   const activeClinicId = useClinicStore((state) => state.activeClinicId)
   const createPatientMutation = useCreatePatientMutation()
+  const { staffOptions } = useStaffPickerOptions()
   const [form, setForm] = useState<PatientFormState>(emptyPatientForm)
-  const [createAppt, setCreateAppt] = useState(false)
-  const [apptForm, setApptForm] = useState<AppointmentFormState>(
-    defaultAppointmentForm
-  )
-  const { staffOptions } = useStaffPickerOptions(createAppt)
-  const submitting = createPatientMutation.isPending
+  const [submitting, setSubmitting] = useState(false)
 
   const setField: SetPatientField = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
-  const setApptField: SetAppointmentField = (key, value) =>
-    setApptForm((prev) => ({ ...prev, [key]: value }))
+  const staffNames = (ids: string[]) =>
+    ids
+      .map((id) => staffNameById(staffOptions, id))
+      .filter(Boolean)
+      .join(", ")
 
-  const handleSave = async () => {
+  const handleSubmit = async (checkIn: boolean) => {
     if (!form.fullName.trim()) {
       toast.error("Vui lòng nhập họ và tên")
       return
     }
-    if (!form.phone.trim()) {
-      toast.error("Vui lòng nhập số điện thoại")
+    const phoneError = validatePhone(form.phone, form.phoneCountry)
+    if (phoneError) {
+      toast.error(phoneError)
+      return
+    }
+    // Số người thân không bắt buộc, nhưng đã nhập thì phải đủ số
+    const relativePhoneError = form.relativePhone
+      ? validatePhone(form.relativePhone, form.relativePhoneCountry)
+      : null
+    if (relativePhoneError) {
+      toast.error(`Người thân: ${relativePhoneError}`)
+      return
+    }
+    const birthDate = form.birth.trim() ? parseBirth(form.birth) : undefined
+    if (birthDate === null) {
+      toast.error("Ngày sinh không hợp lệ (dd-mm-yyyy)")
       return
     }
     if (!activeClinicId) {
       toast.error("Vui lòng chọn cơ sở")
       return
     }
-    const assignmentError = validatePatientAssignments(
-      form.assignedDoctorIds,
-      form.assignedAssistantIds
-    )
+    const assignmentError = validatePatientAssignments(form.assignedDoctorIds)
     if (assignmentError) {
       toast.error(assignmentError)
       return
     }
-    if (createAppt && !apptForm.doctorId) {
-      toast.error("Vui lòng chọn bác sĩ cho lịch hẹn")
+    // Dịch vụ được lưu theo lịch hẹn, thiếu giờ thì sẽ bị mất
+    if (!checkIn && form.serviceName && !form.appointmentTime) {
+      toast.error("Vui lòng chọn giờ hẹn cho dịch vụ")
       return
     }
 
+    setSubmitting(true)
     try {
       const created = await createPatientMutation.mutateAsync({
         fullName: form.fullName.trim(),
         gender: form.gender,
-        phone: form.phone.trim(),
-        birthDate: form.birthDate ? toIsoDate(form.birthDate) : undefined,
-        address: form.address.trim() || undefined,
+        phone: toStoredPhone(form.phone, form.phoneCountry),
+        birthDate,
+        occupation: form.occupation || undefined,
+        address: composeAddress(form) || undefined,
         source: form.source || undefined,
         clinicId: activeClinicId,
+        receptionistId: form.receptionistId || undefined,
         assignedDoctorIds: form.assignedDoctorIds,
         assignedAssistantIds: form.assignedAssistantIds,
+        isElderly: form.isElderly,
+        needsWheelchair: form.needsWheelchair,
+        needsPrivacy: form.needsPrivacy,
+        isVip: form.isVip,
+        preferredDrink: form.preferredDrink.trim() || undefined,
+        roomTemperature: form.roomTemperature
+          ? `${form.roomTemperature}°C`
+          : undefined,
+        preferredTherapistGender: form.preferredTherapistGender || undefined,
+        needsNote: form.needsNote.trim() || undefined,
+        relativePhone:
+          toStoredPhone(form.relativePhone, form.relativePhoneCountry) ||
+          undefined,
+        relativeRelationship: form.relativeRelationship || undefined,
       })
 
-      if (createAppt) {
-        const scheduledAt = new Date(
-          `${apptForm.date}T${apptForm.hour || "00"}:${apptForm.minute || "00"}:00`
-        )
-        if (apptForm.date && !Number.isNaN(scheduledAt.getTime())) {
-          try {
-            const endedAt = new Date(scheduledAt.getTime() + 30 * 60 * 1000)
-            await createAppointment({
-              patientId: created.id,
-              scheduledAt: scheduledAt.toISOString(),
-              endedAt: endedAt.toISOString(),
-              doctorId: apptForm.doctorId,
-              assistantId: apptForm.assistantId || undefined,
-              doctorName: staffNameById(staffOptions, apptForm.doctorId),
-              assistantName: staffNameById(staffOptions, apptForm.assistantId),
-              note: apptForm.note.trim() || undefined,
-              clinicId: activeClinicId,
-            })
-            queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
-          } catch {
-            toast.error("Lưu lịch hẹn thất bại. Vui lòng thử lại.")
-            return
-          }
+      if (checkIn || form.appointmentTime) {
+        try {
+          const scheduledAt = todayAt(form.appointmentTime)
+          const endedAt = new Date(
+            scheduledAt.getTime() + APPOINTMENT_MINUTES * 60 * 1000
+          )
+          const doctorId = form.assignedDoctorIds[0]
+          const assistantId = form.assignedAssistantIds[0]
+          const appointment = await createAppointment({
+            patientId: created.id,
+            scheduledAt: scheduledAt.toISOString(),
+            endedAt: endedAt.toISOString(),
+            doctorId,
+            assistantId,
+            doctorName: staffNameById(staffOptions, doctorId),
+            assistantName: staffNameById(staffOptions, assistantId),
+            serviceName: form.serviceName || undefined,
+            clinicId: activeClinicId,
+          })
+          if (checkIn) await checkInAppointment(appointment.id)
+          queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+          queryClient.invalidateQueries({ queryKey: patientKeys.all })
+        } catch (error) {
+          queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+          // Hồ sơ đã tạo rồi: rời form để bấm lại không sinh hồ sơ trùng
+          toast.error(
+            `Đã lưu hồ sơ ${created.patientCode} nhưng chưa ${checkIn ? "check-in" : "tạo lịch hẹn"} được: ${getApiErrorMessage(error)}`
+          )
+          navigate(urlPaths.medicalRecordList)
+          return
         }
       }
 
       toast.success(
-        createAppt
-          ? `Đã lưu hồ sơ ${created.patientCode} và lịch hẹn`
-          : `Đã lưu hồ sơ ${created.patientCode}`
+        checkIn
+          ? `Đã lưu hồ sơ ${created.patientCode} và check-in`
+          : form.appointmentTime
+            ? `Đã lưu hồ sơ ${created.patientCode} và lịch hẹn`
+            : `Đã lưu hồ sơ ${created.patientCode}`
       )
       navigate(urlPaths.medicalRecordList)
     } catch {
       // Lỗi tạo hồ sơ đã được toast trong mutation.
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
-    <div className="relative flex h-full flex-col bg-slate-50 pb-20">
-      {/* Header and Main Content */}
-      <div className="flex-1 overflow-y-auto p-6">
-        <Tabs defaultValue="general" className="w-full">
-          <div className="mb-4 flex items-start justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-slate-800">
-                Hồ sơ khách hàng
-              </h2>
-              <p className="text-sm text-slate-500">Thông tin cá nhân</p>
-            </div>
-            <TabsList className="h-auto gap-1 rounded-lg border bg-white p-1 shadow-sm">
-              <TabsTrigger
-                value="general"
-                className="rounded-md border border-transparent px-4 py-1.5 text-slate-600 data-[state=active]:border-gray-200 data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm"
-              >
-                Thông tin chung
-              </TabsTrigger>
-              <TabsTrigger
-                value="other"
-                className="rounded-md border border-transparent px-4 py-1.5 text-slate-600 data-[state=active]:border-gray-200 data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm"
-              >
-                Khác
-              </TabsTrigger>
-            </TabsList>
-          </div>
+    <div className="h-full overflow-y-auto bg-[#f5f2ec] p-4">
+      <section className="rounded-xl border border-stone-200 bg-white p-4">
+        <h2 className="mb-3 text-base font-bold text-[#1f4d3a]">
+          Khách hàng check in
+        </h2>
 
-          <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
-            <TabsContent
-              value="general"
-              className="m-0 border-none outline-none"
-            >
-              <GeneralInfoTab
-                form={form}
-                setField={setField}
-                createAppointment={createAppt}
-                onToggleAppointment={setCreateAppt}
-              />
-            </TabsContent>
-            <TabsContent value="other" className="m-0 border-none outline-none">
-              <OtherInfoTab />
-            </TabsContent>
-          </div>
-        </Tabs>
+        <PatientIntakeForm form={form} setField={setField} />
 
-        {/* CMND/CC Section (Common for both tabs based on the design, or at least visible below them) */}
-        <IdentityCardSection />
-
-        {/* Form lịch hẹn — hiện khi tích "Tạo lịch hẹn" */}
-        {createAppt && (
-          <AppointmentForm form={apptForm} setField={setApptField} />
-        )}
-
-        {/* Footer Checkbox */}
-        <div className="mt-6 mb-16 flex items-center gap-2">
-          <Checkbox
-            className="h-5 w-5 rounded-[4px] border-slate-800 bg-slate-800 text-white data-[state=checked]:bg-slate-800 data-[state=checked]:text-white"
-            defaultChecked
-          />
-          <span className="text-sm font-medium text-slate-700">
-            Thỏa thuận khách hàng ...
-          </span>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            onClick={() => handleSubmit(true)}
+            disabled={submitting}
+            className="h-9 bg-[#b08d57] px-4 font-semibold text-white hover:bg-[#9a7a49]"
+          >
+            ✓ Check-in (khách đã đến)
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleSubmit(false)}
+            disabled={submitting}
+            className="h-9 border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
+          >
+            {submitting ? "Đang lưu..." : "Lưu"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => window.print()}
+            className="h-9 border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
+          >
+            📄 Hồ sơ &amp; phiếu in
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => navigate(urlPaths.medicalRecordList)}
+            disabled={submitting}
+            className="ml-auto h-9 px-4 text-stone-600"
+          >
+            Đóng
+          </Button>
         </div>
-      </div>
+      </section>
 
-      {/* Sticky Footer Buttons */}
-      <div className="fixed right-0 bottom-0 left-0 z-10 flex justify-end gap-3 border-t border-slate-300 bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:left-64">
-        <Button
-          onClick={() => navigate(urlPaths.medicalRecordList)}
-          disabled={submitting}
-          className="h-11 min-w-[110px] border border-slate-800 bg-slate-700 px-6 text-base text-white shadow-sm hover:bg-slate-800"
-        >
-          Đóng
-        </Button>
-        <Button
-          onClick={handleSave}
-          disabled={submitting}
-          className="h-11 min-w-[110px] bg-[#00a64c] px-6 text-base text-white shadow-sm hover:bg-[#008f41]"
-        >
-          {submitting ? "Đang lưu..." : "Lưu"}
-        </Button>
-      </div>
+      <IntakePrintSheet
+        form={form}
+        receptionistName={staffNames([form.receptionistId])}
+        doctorNames={staffNames(form.assignedDoctorIds)}
+        assistantNames={staffNames(form.assignedAssistantIds)}
+      />
     </div>
   )
 }

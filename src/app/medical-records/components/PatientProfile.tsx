@@ -59,6 +59,19 @@ export default function PatientProfile() {
               </span>
             </p>
 
+            {activePatient.specialNeeds.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {activePatient.specialNeeds.map((need) => (
+                  <span
+                    key={need}
+                    className="rounded-md border border-amber-100 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                  >
+                    {need}
+                  </span>
+                ))}
+              </div>
+            )}
+
             {(activePatient.tags.length > 0 ||
               activePatient.dietRestrictions.length > 0) && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
