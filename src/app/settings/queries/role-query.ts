@@ -1,10 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import {
-  fetchRoleOptions,
-  fetchRoles,
-  type RoleOption,
-} from "@/services/roleService"
+import { fetchRoleOptions, fetchRoles } from "../services/role-api"
 
 export const roleKeys = {
   all: ["roles"] as const,
@@ -29,5 +25,3 @@ export function roleOptionsQueryOptions(enabled = true) {
     staleTime: 60_000,
   })
 }
-
-export type { RoleOption }

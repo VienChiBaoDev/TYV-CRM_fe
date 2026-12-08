@@ -21,14 +21,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import BankAccountsSettings from "@/app/settings/BankAccountsSettings"
-import ClinicsSettings from "@/app/settings/ClinicsSettings"
-import RolesSettings from "@/app/settings/RolesSettings"
-import { StaffPermissionsField } from "@/app/settings/StaffPermissionsField"
+import BankAccountsSettings from "../BankAccountsSettings"
+import ClinicsSettings from "../ClinicsSettings"
+import { RolesSettings } from "./RolesSettings"
+import { StaffPermissionsField } from "./StaffPermissionsField"
 import {
   Select,
   SelectContent,
@@ -50,12 +51,10 @@ import {
   type UpdateStaffPayload,
 } from "@/interfaces/auth"
 import { userHasAnyPermission } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
-import {
-  roleKeys,
-  roleOptionsQueryOptions,
-  type RoleOption,
-} from "@/queries/role-query"
+import { roleKeys, roleOptionsQueryOptions } from "../queries/role-query"
+import type { RoleOption } from "../types/role"
 import {
   createStaff,
   deleteStaff,
@@ -351,12 +350,9 @@ function PermissionCountBadge({ staff }: { staff: Staff }) {
   const extraCount = staff.extraPermissionCodes.length
 
   return (
-    <span
-      className={
-        extraCount > 0
-          ? "rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
-          : "rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
-      }
+    <Badge
+      variant="secondary"
+      className={cn(extraCount > 0 && "bg-amber-50 text-amber-800")}
       title={
         extraCount > 0
           ? "Có quyền riêng ngoài quyền của vai trò"
@@ -365,7 +361,7 @@ function PermissionCountBadge({ staff }: { staff: Staff }) {
     >
       {count}/{total}
       {extraCount > 0 ? ` · +${extraCount} riêng` : ""}
-    </span>
+    </Badge>
   )
 }
 

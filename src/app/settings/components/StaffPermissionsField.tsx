@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { RotateCcw } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
@@ -185,9 +186,12 @@ export function StaffPermissionsField({
                       <span className="leading-snug">
                         {item.label}
                         {isLocked ? (
-                          <span className="ml-1.5 text-[10px] text-slate-400">
+                          <Badge
+                            variant="outline"
+                            className="ml-1.5 align-middle"
+                          >
                             vai trò
-                          </span>
+                          </Badge>
                         ) : null}
                       </span>
                     </label>
