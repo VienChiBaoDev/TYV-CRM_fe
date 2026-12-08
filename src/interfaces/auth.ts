@@ -16,7 +16,10 @@ export interface AuthUser {
   id: string
   email: string
   fullName: string
+  /** Loại nghiệp vụ của vai trò (roles.type). */
   role: StaffRole
+  /** Tên vai trò hiển thị. Có thể thiếu ở user cũ lưu trong localStorage. */
+  roleName?: string
   clinicIds: string[]
   allClinics: boolean
   permissions: string[]
@@ -30,9 +33,15 @@ export interface Staff {
   id: string
   email: string
   fullName: string
+  /** Loại nghiệp vụ của vai trò (roles.type). */
   role: StaffRole
+  roleId: string
+  roleName: string
   clinicIds: string[]
+  /** Quyền thật: quyền của vai trò + quyền riêng. */
   permissionCodes: string[]
+  /** Quyền riêng cấp thêm ngoài quyền của vai trò. */
+  extraPermissionCodes: string[]
   isActive: boolean
   createdAt: string
   updatedAt: string
@@ -42,7 +51,7 @@ export interface CreateStaffPayload {
   email: string
   password: string
   fullName: string
-  role: StaffRole
+  roleId: string
   clinicIds?: string[]
   isActive?: boolean
   permissionCodes?: string[]
@@ -52,7 +61,7 @@ export interface UpdateStaffPayload {
   email?: string
   password?: string
   fullName?: string
-  role?: StaffRole
+  roleId?: string
   clinicIds?: string[]
   isActive?: boolean
   permissionCodes?: string[]
