@@ -48,6 +48,10 @@ const API_PATHS = {
     update: (id: string) => `/patients/${id}`,
     import: "/patients/import",
   },
+  patientVisits: {
+    aiSuggest: (patientId: string) =>
+      `/patients/${patientId}/visits/ai-suggest`,
+  },
   patientServices: {
     list: (patientId: string) => `/patients/${patientId}/services`,
     create: (patientId: string) => `/patients/${patientId}/services`,
@@ -114,6 +118,13 @@ const API_PATHS = {
     create: "/clinics",
     update: (id: string) => `/clinics/${id}`,
     delete: (id: string) => `/clinics/${id}`,
+  },
+  roles: {
+    list: "/roles",
+    options: "/roles/options",
+    create: "/roles",
+    update: (id: string) => `/roles/${id}`,
+    delete: (id: string) => `/roles/${id}`,
   },
 }
 

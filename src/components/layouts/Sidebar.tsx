@@ -128,6 +128,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
       PERMISSIONS.SETTINGS_STAFF,
       PERMISSIONS.SETTINGS_CLINICS,
       PERMISSIONS.SETTINGS_BANKS,
+      PERMISSIONS.SETTINGS_ROLES,
     ],
   },
 ]
@@ -352,6 +353,7 @@ export function Sidebar({
     PERMISSIONS.SETTINGS_STAFF,
     PERMISSIONS.SETTINGS_CLINICS,
     PERMISSIONS.SETTINGS_BANKS,
+    PERMISSIONS.SETTINGS_ROLES,
   ])
   const operationItems = filterNavItems(OPERATION_NAV_ITEMS, user)
   const salesItems = filterNavItems(SALES_NAV_ITEMS, user)
@@ -475,7 +477,7 @@ export function Sidebar({
               {user?.fullName ?? "Khách"}
             </p>
             <p className="text-white">
-              Vai trò: {user ? ROLE_LABEL[user.role] : "—"}
+              Vai trò: {user ? (user.roleName ?? ROLE_LABEL[user.role]) : "—"}
             </p>
           </div>
           <button

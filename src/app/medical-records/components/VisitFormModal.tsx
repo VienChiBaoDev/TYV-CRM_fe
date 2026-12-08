@@ -10,10 +10,13 @@ import {
 } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import type {
+  Herb,
   Visit,
   VisitFollowUpPlan,
   VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
+import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
+import { suggestVisitPrescription } from "@/app/medical-records/services/ai-prescription-service"
 import { DatePickerFieldIso } from "@/components/FieldCustom/DatePickerField"
 import {
   Select,
@@ -26,8 +29,9 @@ import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { cn } from "@/lib/utils"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { useQuery } from "@tanstack/react-query"
-import { Edit, Plus, X } from "lucide-react"
-import { useMemo } from "react"
+import { Edit, Plus, Sparkles, X } from "lucide-react"
+import { useMemo, useState } from "react"
+import { toast } from "sonner"
 
 const MODAL_CONFIG = {
   add: {
@@ -139,7 +143,11 @@ export function VisitFormModal() {
     isSubmittingVisit,
     visitSubmitError,
     activeClinicId,
+    activePatient,
   } = useMedicalRecordContext()
+
+  const [isSuggestingAi, setIsSuggestingAi] = useState(false)
+  const [aiRationale, setAiRationale] = useState<string | null>(null)
 
   const { data: clinicOptions = [] } = useQuery(clinicOptionsQueryOptions())
   const locationOptions = useMemo(
@@ -220,6 +228,90 @@ export function VisitFormModal() {
     updateVisit({
       prescriptions: prescriptions.filter((_, i) => i !== index),
     })
+  }
+
+  const handleAiSuggest = async () => {
+    const patientId = activePatient?.id
+    const symptoms = visit.symptoms?.trim()
+    if (!patientId) {
+      toast.error("Không tìm thấy thông tin bệnh nhân.")
+      return
+    }
+    if (!symptoms) {
+      toast.error("Nhập triệu chứng & bệnh sử trước khi gợi ý AI.")
+      return
+    }
+
+    setIsSuggestingAi(true)
+    setAiRationale(null)
+    try {
+      const suggestion = await suggestVisitPrescription(patientId, {
+        symptoms,
+        bloodPressure: visit.bloodPressure || undefined,
+        pulse: visit.pulse || undefined,
+        labResults: visit.labResults || undefined,
+        pulseDiagnosis: visit.pulseDiagnosis
+          ? {
+              ta: visit.pulseDiagnosis.ta || undefined,
+              huu: visit.pulseDiagnosis.huu || undefined,
+              bung: visit.pulseDiagnosis.bung || undefined,
+            }
+          : undefined,
+      })
+
+      const herbs: Herb[] = suggestion.herbs.map((herb) => {
+        const quantity = Number.parseFloat(
+          herb.weight.replace(/[^\d.,]/g, "").replace(",", ".")
+        )
+        const qty =
+          Number.isFinite(quantity) && quantity > 0 ? quantity : undefined
+        return {
+          name: herb.name,
+          weight: herb.weight,
+          medicineId: herb.medicineId ?? undefined,
+          unit: herb.unit ?? undefined,
+          quantity: qty,
+        }
+      })
+
+      const current = prescriptions[0] ?? emptyVisitPrescription()
+      updateVisit({
+        prescriptions: [
+          {
+            ...current,
+            formula: suggestion.prescriptionFormula || current.formula,
+            dosage: suggestion.prescriptionDosage || current.dosage,
+            herbs: herbs.length > 0 ? herbs : current.herbs,
+          },
+          ...prescriptions.slice(1),
+        ],
+      })
+
+      setAiRationale(
+        [
+          suggestion.diagnosis
+            ? `Chẩn đoán YHCT: ${suggestion.diagnosis}`
+            : null,
+          suggestion.rationale,
+          ...(suggestion.warnings ?? []),
+        ]
+          .filter(Boolean)
+          .join("\n")
+      )
+
+      const unmatched = suggestion.herbs.filter((h) => !h.matchedFromCatalog)
+      if (unmatched.length > 0) {
+        toast.warning(
+          `Đã điền gợi ý AI. ${unmatched.length} vị chưa khớp kho — hãy chọn lại từ danh mục.`
+        )
+      } else {
+        toast.success("Đã điền gợi ý AI — vui lòng kiểm tra trước khi lưu.")
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error))
+    } finally {
+      setIsSuggestingAi(false)
+    }
   }
 
   const followUpPlan = {
@@ -442,6 +534,29 @@ export function VisitFormModal() {
               </div>
             </div>
           </div>
+
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                void handleAiSuggest()
+              }}
+              disabled={isSuggestingAi || isSubmittingVisit}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              <Sparkles className="h-4 w-4" />
+              {isSuggestingAi
+                ? "Đang chẩn đoán..."
+                : "AI chẩn đoán và kê đơn thuốc"}
+            </button>
+            {aiRationale && (
+              <p className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed whitespace-pre-wrap text-amber-950">
+                <span className="font-semibold">Gợi ý AI: </span>
+                {aiRationale}
+              </p>
+            )}
+          </div>
+
           <div className="space-y-3">
             {prescriptions.map((rx, index) => (
               <VisitPrescriptionBlock
