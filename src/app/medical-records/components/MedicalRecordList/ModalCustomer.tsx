@@ -14,7 +14,10 @@ import {
 } from "@/components/ui/select"
 import { MultiSelect } from "@/components/FieldCustom/MultiSelect"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
-import { validatePatientAssignments } from "@/app/medical-records/components/PatientCreate/patientForm"
+import {
+  validateNationalId,
+  validatePatientAssignments,
+} from "@/app/medical-records/components/PatientCreate/patientForm"
 import { useUpdatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
 import { patientDetailQueryOptions } from "@/app/medical-records/queries/patient-query"
 import type { Gender } from "@/app/medical-records/services/patient-api"
@@ -33,6 +36,8 @@ interface EditForm {
   /** yyyy-mm-dd cho input type=date */
   birthDate: string
   address: string
+  /** CCCD/CMND, "" = chưa có */
+  nationalId: string
   source: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
@@ -69,6 +74,7 @@ export default function ModalCustomer({
       phone: patient.phone,
       birthDate: toDateInputValue(patient.birthDate),
       address: patient.address ?? "",
+      nationalId: patient.nationalId ?? "",
       source: patient.source ?? "",
       assignedDoctorIds: (patient.assignedDoctors ?? []).map((s) => s.id),
       assignedAssistantIds: (patient.assignedAssistants ?? []).map((s) => s.id),
@@ -88,10 +94,12 @@ export default function ModalCustomer({
       toast.error("Vui lòng nhập số điện thoại")
       return
     }
-    const assignmentError = validatePatientAssignments(
-      form.assignedDoctorIds,
-      form.assignedAssistantIds
-    )
+    const nationalIdError = validateNationalId(form.nationalId)
+    if (nationalIdError) {
+      toast.error(nationalIdError)
+      return
+    }
+    const assignmentError = validatePatientAssignments(form.assignedDoctorIds)
     if (assignmentError) {
       toast.error(assignmentError)
       return
@@ -104,6 +112,8 @@ export default function ModalCustomer({
         phone: form.phone.trim(),
         birthDate: form.birthDate || undefined,
         address: form.address.trim() || undefined,
+        // Chuỗi rỗng = xóa CCCD đã nhập trước đó
+        nationalId: form.nationalId,
         source: form.source.trim() || undefined,
         assignedDoctorIds: form.assignedDoctorIds,
         assignedAssistantIds: form.assignedAssistantIds,
@@ -162,6 +172,18 @@ export default function ModalCustomer({
               type="date"
               value={form.birthDate}
               onChange={(e) => setField("birthDate", e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>CCCD / CMND</Label>
+            <Input
+              inputMode="numeric"
+              maxLength={12}
+              value={form.nationalId}
+              onChange={(e) =>
+                setField("nationalId", e.target.value.replace(/\D/g, ""))
+              }
+              placeholder="12 số (không bắt buộc)"
             />
           </div>
           <div className="col-span-2 space-y-1.5">

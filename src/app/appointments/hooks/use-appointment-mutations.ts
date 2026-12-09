@@ -5,10 +5,15 @@ import {
   cancelAppointment,
   createAppointment,
   updateAppointment,
+  advanceAppointmentStage,
+  completeAppointment,
+  type AdvanceStagePayload,
+  type CheckInAppointmentPayload,
   type CreateAppointmentPayload,
   type UpdateAppointmentPayload,
   checkInAppointment,
 } from "@/app/appointments/services/appointmentService"
+import { roomKeys } from "@/app/rooms/queries/room-query"
 import { appointmentKeys } from "../queries/appointment-query"
 import { isAxiosError } from "axios"
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
@@ -42,6 +47,8 @@ export function useUpdateAppointmentMutation() {
     }) => updateAppointment(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      // Đổi phòng/giường hoặc xong lịch (DONE) làm đổi sơ đồ phòng.
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       toast.success("Đã cập nhật lịch hẹn")
     },
     onError: (error) => {
@@ -57,6 +64,7 @@ export function useCancelAppointmentMutation() {
     mutationFn: (id: string) => cancelAppointment(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       toast.success("Đã hủy lịch hẹn")
     },
     onError: (error) => {
@@ -77,9 +85,16 @@ export function useCheckInAppointmentMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => checkInAppointment(id),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: CheckInAppointmentPayload
+    }) => checkInAppointment(id, payload),
     onSuccess: (appointment) => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       queryClient.invalidateQueries({
         queryKey: medicalRecordKeys.detail(appointment.patientId),
       })
@@ -87,6 +102,51 @@ export function useCheckInAppointmentMutation() {
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Không thể tiếp nhận lịch hẹn"))
+    },
+  })
+}
+
+const STAGE_TOASTS = {
+  EXAM: "Đã chuyển sang khám",
+  TREATMENT: "Đã chuyển sang điều trị",
+} as const
+
+export function useAdvanceStageMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: AdvanceStagePayload
+    }) => advanceAppointmentStage(id, payload),
+    onSuccess: (_appointment, { payload }) => {
+      queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
+      toast.success(STAGE_TOASTS[payload.stage])
+    },
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      toast.error(getApiErrorMessage(error, "Không thể chuyển bước"))
+    },
+  })
+}
+
+export function useCompleteAppointmentMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => completeAppointment(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
+      toast.success("Đã hoàn tất lượt khám, phòng được trả trống")
+    },
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      toast.error(getApiErrorMessage(error, "Không thể hoàn tất"))
     },
   })
 }

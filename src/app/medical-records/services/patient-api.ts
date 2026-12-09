@@ -25,9 +25,21 @@ export interface CreatePatientPayload {
   birthDate?: string
   occupation?: string
   address?: string
+  nationalId?: string
   source?: string
   clinicId: string
   referrerId?: string
+  isElderly?: boolean
+  needsWheelchair?: boolean
+  needsPrivacy?: boolean
+  isVip?: boolean
+  preferredDrink?: string
+  roomTemperature?: string
+  preferredTherapistGender?: Gender
+  needsNote?: string
+  relativePhone?: string
+  relativeRelationship?: string
+  receptionistId?: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
 }
@@ -43,9 +55,16 @@ export interface PatientApi {
   birthDate: string | null
   occupation: string | null
   address: string | null
+  nationalId?: string | null
   source: string | null
   clinicId: string
   customerStatus: string
+  /** ISO datetime hoặc date (yyyy-MM-dd…), null nếu chưa hẹn tái khám. */
+  nextFollowUpDate?: string | null
+  isVip?: boolean
+  isElderly?: boolean
+  needsWheelchair?: boolean
+  needsPrivacy?: boolean
   referrer: { id: string; fullName: string } | null
   assignedDoctors?: AssignedStaff[]
   assignedAssistants?: AssignedStaff[]

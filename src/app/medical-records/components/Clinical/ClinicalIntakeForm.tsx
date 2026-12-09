@@ -1,0 +1,160 @@
+import { useMemo, useState } from "react"
+import { toast } from "sonner"
+
+import type { VisitIntake } from "@/app/medical-records/services/visit-intake-api"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import {
+  buildClinicalAlerts,
+  formToPayload,
+  intakeToForm,
+  type ClinicalFormState,
+} from "./clinical-form"
+import { ClinicalAlerts } from "./ClinicalAlerts"
+import { ClinicalClinicSection } from "./ClinicalClinicSection"
+import type { SetClinicalField } from "./ClinicalFields"
+import { ClinicalJourney } from "./ClinicalJourney"
+import { ClinicalLifeSection } from "./ClinicalLifeSection"
+import { ClinicalReasonSection } from "./ClinicalReasonSection"
+import { ClinicalSafetySection } from "./ClinicalSafetySection"
+import { ClinicalSpineSection } from "./ClinicalSpineSection"
+import { ClinicalVitalsSection } from "./ClinicalVitalsSection"
+import { ClinicalWishSection } from "./ClinicalWishSection"
+import {
+  useMarkVisitReadyMutation,
+  useSaveVisitIntakeMutation,
+} from "./use-clinical-intake-mutation"
+
+interface ClinicalIntakeFormProps {
+  patientId: string
+  visitId: string
+  intake: VisitIntake | null
+  patient: { age: number; isFemale: boolean }
+  canEdit: boolean
+}
+
+const serialize = (form: ClinicalFormState) => JSON.stringify(form)
+
+export function ClinicalIntakeForm({
+  patientId,
+  visitId,
+  intake,
+  patient,
+  canEdit,
+}: ClinicalIntakeFormProps) {
+  const [form, setForm] = useState<ClinicalFormState>(() =>
+    intakeToForm(intake)
+  )
+  const [baseline, setBaseline] = useState(() =>
+    serialize(intakeToForm(intake))
+  )
+  const saveMutation = useSaveVisitIntakeMutation(patientId, visitId)
+  const readyMutation = useMarkVisitReadyMutation(patientId, visitId)
+
+  const setField: SetClinicalField = (key, value) =>
+    setForm((prev) => ({ ...prev, [key]: value }))
+
+  const alerts = useMemo(
+    () => buildClinicalAlerts(form, patient),
+    [form, patient]
+  )
+  const dirty = serialize(form) !== baseline
+
+  const hasDanger = alerts.some((alert) => alert.level === "danger")
+  const busy = saveMutation.isPending || readyMutation.isPending
+
+  const save = async (): Promise<boolean> => {
+    try {
+      const saved = await saveMutation.mutateAsync(formToPayload(form))
+      const savedForm = intakeToForm(saved)
+      setForm(savedForm)
+      setBaseline(serialize(savedForm))
+      return true
+    } catch {
+      // Lỗi đã được toast trong mutation.
+      return false
+    }
+  }
+
+  const handleSave = async () => {
+    if (await save()) toast.success("Đã lưu phiếu lâm sàng")
+  }
+
+  // Lưu trước rồi mới chuyển khám, để BE kiểm tra đúng dữ liệu đang thấy
+  const handleReady = async () => {
+    if ((dirty || !intake) && !(await save())) return
+    readyMutation.mutate()
+  }
+
+  const sectionProps = { form, setField }
+  const status = !canEdit
+    ? "Bạn chỉ có quyền xem phiếu lâm sàng"
+    : dirty
+      ? "Có thay đổi chưa lưu"
+      : intake?.readyAt
+        ? `Sẵn sàng khám từ ${new Date(intake.readyAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}${intake.readyByName ? ` · ${intake.readyByName}` : ""}`
+        : intake
+          ? "Đã lưu"
+          : "Chưa có phiếu cho lần khám này"
+
+  return (
+    <div className="space-y-2">
+      <ClinicalAlerts alerts={alerts} />
+
+      {/* fieldset disabled khóa toàn bộ ô nhập khi chỉ được xem */}
+      <fieldset disabled={!canEdit} className="min-w-0 space-y-2">
+        <ClinicalReasonSection {...sectionProps} />
+        <ClinicalSafetySection {...sectionProps} />
+        <ClinicalLifeSection {...sectionProps} isFemale={patient.isFemale} />
+        <ClinicalWishSection {...sectionProps} />
+        <ClinicalVitalsSection {...sectionProps} />
+        <ClinicalSpineSection {...sectionProps} />
+        <ClinicalClinicSection
+          {...sectionProps}
+          savedCheckerName={intake?.checkedByName ?? null}
+        />
+      </fieldset>
+
+      <div className="sticky bottom-0 z-10 -mx-1 space-y-2 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur">
+        <label
+          className={cn(
+            "flex items-center gap-2 text-sm",
+            hasDanger ? "font-medium text-red-700" : "text-slate-600"
+          )}
+        >
+          <input
+            type="checkbox"
+            disabled={!canEdit}
+            checked={form.alertAcknowledged}
+            onChange={(e) => setField("alertAcknowledged", e.target.checked)}
+          />
+          Đã báo trực tiếp bác sĩ về cảnh báo đỏ (nếu có)
+        </label>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-slate-500">{status}</span>
+          {canEdit && (
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={handleSave}
+                disabled={!dirty || busy}
+                className="h-9 px-5 text-xs font-bold"
+              >
+                {saveMutation.isPending ? "Đang lưu..." : "Lưu"}
+              </Button>
+              <Button
+                onClick={handleReady}
+                disabled={busy || (!dirty && Boolean(intake?.readyAt))}
+                className="h-9 px-5 text-xs font-bold"
+              >
+                ✓ Sẵn sàng – báo bác sĩ
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <ClinicalJourney patientId={patientId} visitId={visitId} />
+    </div>
+  )
+}

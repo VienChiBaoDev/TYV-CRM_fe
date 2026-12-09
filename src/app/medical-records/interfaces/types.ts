@@ -77,8 +77,11 @@ export interface Patient {
   job: string
   phone: string
   address: string
+  /** CCCD/CMND, rỗng nếu chưa có */
+  nationalId?: string
   tags: string[]
   dietRestrictions: string[] // Kiêng
+  specialNeeds: string[]
   metricVisitsCount: number
   metricTreatmentDays: number
   metricNextExamination: string

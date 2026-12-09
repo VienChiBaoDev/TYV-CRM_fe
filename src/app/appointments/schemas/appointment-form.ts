@@ -12,6 +12,8 @@ export const appointmentFormSchema = z
     assistantId: z.string().optional(),
     note: z.string().optional(),
     status: z.enum(APPOINTMENT_STATUSES).optional(),
+    roomId: z.string().optional(),
+    bedId: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     const start = parseFormDatetime(data.scheduledAt)

@@ -22,10 +22,22 @@ export interface PatientDetailApiResponse {
   readonly occupation: string | null
   readonly phone: string
   readonly address: string | null
+  readonly nationalId?: string | null
   readonly avatarInitials: string | null
   readonly clinicId: string
   readonly tags: string[]
   readonly dietRestrictions: string[]
+  readonly isElderly: boolean
+  readonly needsWheelchair: boolean
+  readonly needsPrivacy: boolean
+  readonly isVip: boolean
+  readonly preferredDrink: string | null
+  readonly roomTemperature: string | null
+  readonly preferredTherapistGender: "MALE" | "FEMALE" | null
+  readonly needsNote: string | null
+  readonly relativePhone: string | null
+  readonly relativeRelationship: string | null
+  readonly receptionist: { id: string; fullName: string } | null
   readonly nextFollowUpDate: string | null
   readonly customerStatus:
     | "LEAD"
@@ -220,6 +232,25 @@ function mapVisit(
   }
 }
 
+function mapSpecialNeeds(response: PatientDetailApiResponse): string[] {
+  return [
+    response.receptionist && `Lễ tân: ${response.receptionist.fullName}`,
+    response.isElderly && "🧓 Cao tuổi",
+    response.needsWheelchair && "♿ Cần xe lăn",
+    response.needsPrivacy && "🔒 Cần kín đáo",
+    response.isVip && "⭐ VIP",
+    response.preferredDrink && `Đồ uống: ${response.preferredDrink}`,
+    response.roomTemperature && `Nhiệt độ phòng: ${response.roomTemperature}`,
+    response.preferredTherapistGender &&
+      `KTV: ${GENDER_LABEL[response.preferredTherapistGender]}`,
+    response.needsNote && `Ghi chú: ${response.needsNote}`,
+    (response.relativePhone || response.relativeRelationship) &&
+      `Người thân: ${[response.relativeRelationship, response.relativePhone]
+        .filter(Boolean)
+        .join(" - ")}`,
+  ].filter((item): item is string => Boolean(item))
+}
+
 export function mapPatientDetailToPatient(
   response: PatientDetailApiResponse
 ): Patient {
@@ -235,8 +266,10 @@ export function mapPatientDetailToPatient(
     job: response.occupation ?? "",
     phone: response.phone,
     address: response.address ?? "",
+    nationalId: response.nationalId ?? "",
     tags: [...response.tags],
     dietRestrictions: [...response.dietRestrictions],
+    specialNeeds: mapSpecialNeeds(response),
     metricVisitsCount: response.visitsCount,
     metricTreatmentDays: response.treatmentDays,
     metricNextExamination: response.nextFollowUpDate
