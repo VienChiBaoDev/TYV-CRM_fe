@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import ModalCustomer from "@/app/medical-records/components/MedicalRecordList/ModalCustomer"
-import type { Patient } from "@/app/medical-records/data/patientService"
 import { patientListQueryOptions } from "@/app/medical-records/queries/patient-query"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useDebounce } from "@/hooks/useDebounce"
@@ -11,7 +10,6 @@ import { useAuthStore } from "@/stores/auth-store"
 
 import { DEFAULT_LIMIT } from "@/types/pagination"
 import { cn } from "@/lib/utils"
-import { CheckInDialog } from "./List/CheckInDialog"
 import { ListFilters } from "./List/ListFilters"
 import { PatientTable } from "./List/PatientTable"
 import { TodayQueue } from "./List/TodayQueue"
@@ -29,7 +27,6 @@ export default function MedicalRecordList() {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   const [editingPatientId, setEditingPatientId] = useState<string | null>(null)
-  const [checkInPatient, setCheckInPatient] = useState<Patient | null>(null)
   const [view, setView] = useState<ListView>("all")
 
   const { activeClinicId } = useActiveClinic()
@@ -114,21 +111,10 @@ export default function MedicalRecordList() {
             onPageChange={(nextIndex) => setPage(nextIndex + 1)}
             onEditPatient={setEditingPatientId}
             searchText={appliedSearch}
-            onCheckIn={setCheckInPatient}
             restrictedToAssigned={role === "DOCTOR" || role === "ASSISTANT"}
           />
         )}
       </div>
-
-      <CheckInDialog
-        key={`check-in-${checkInPatient?.id ?? "closed"}`}
-        patient={checkInPatient}
-        clinicId={activeClinicId}
-        open={checkInPatient !== null}
-        onOpenChange={(open) => {
-          if (!open) setCheckInPatient(null)
-        }}
-      />
 
       <ModalCustomer
         key={`edit-${editingPatientId ?? "closed"}`}

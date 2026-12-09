@@ -1,7 +1,6 @@
 import {
   CalendarClock,
   ExternalLink,
-  LogIn,
   MoreHorizontal,
   Pencil,
   UserPlus,
@@ -34,7 +33,6 @@ interface PatientTableProps {
   onEditPatient: (patientId: string) => void
   /** Từ khóa đang tìm (đã trim) — để chọn thông điệp và gợi ý tạo khách mới khi không có kết quả. */
   searchText: string
-  onCheckIn: (patient: Patient) => void
   /** User chỉ thấy khách được phân công (không phải ADMIN). */
   restrictedToAssigned: boolean
 }
@@ -109,7 +107,6 @@ export function PatientTable({
   onPageChange,
   onEditPatient,
   searchText,
-  onCheckIn,
   restrictedToAssigned,
 }: PatientTableProps) {
   const navigate = useNavigate()
@@ -243,15 +240,6 @@ export function PatientTable({
                       className="px-4 py-3 text-right whitespace-nowrap"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="mr-1 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                        onClick={() => onCheckIn(row)}
-                      >
-                        <LogIn />
-                        Check-in
-                      </Button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button

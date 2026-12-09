@@ -304,7 +304,7 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {queue.length === 0
-                  ? "Khách vãng lai: dùng nút Check-in ở tab Tất cả khách hoặc Khách mới."
+                  ? "Khách vãng lai: dùng nút Khách mới để tạo hồ sơ và đặt lịch."
                   : "Thử đổi bộ lọc trạng thái hoặc từ khóa tìm kiếm."}
               </p>
             </div>
