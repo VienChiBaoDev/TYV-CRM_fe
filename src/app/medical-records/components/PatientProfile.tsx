@@ -1,27 +1,10 @@
-import {
-  AlertCircle,
-  CalendarPlus,
-  ChevronDown,
-  MoreHorizontal,
-  Plus,
-  Printer,
-} from "lucide-react"
+import { AlertCircle, ChevronDown, Plus, Printer } from "lucide-react"
 import { useState } from "react"
 
-import {
-  AppointmentDialog,
-  type AppointmentDialogContext,
-} from "@/app/appointments/components/AppointmentDialog"
 import { MEDICAL_RECORD_TABS } from "@/app/medical-records/constants/tab-values"
 import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 function Stat({
@@ -60,41 +43,17 @@ export default function PatientProfile() {
   const {
     activePatient,
     activeVisit,
-    activeClinicId,
-    patientId,
     setActiveTab,
     setPrintRequested,
     openAddVisitModal,
   } = useMedicalRecordContext()
 
   const [expanded, setExpanded] = useState(false)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [dialogContext, setDialogContext] =
-    useState<AppointmentDialogContext | null>(null)
 
   /** Chuyển sang tab Bệnh án rồi in — form sẽ tự gọi window.print() khi tải xong */
   const handleExportBA = () => {
     setActiveTab(MEDICAL_RECORD_TABS.MEDICAL_CASE)
     setPrintRequested(true)
-  }
-
-  const openAppointmentDialog = () => {
-    if (!patientId) return
-
-    const now = new Date()
-    setDialogContext({
-      mode: "create",
-      day: now,
-      hour: now.getHours(),
-      minute: now.getMinutes(),
-      fixedPatient: {
-        id: patientId,
-        fullName: activePatient.name,
-        patientCode: activePatient.patientCode,
-        phone: activePatient.phone,
-      },
-    })
-    setDialogOpen(true)
   }
 
   const followUpDisplayDate = activeVisit?.followUpPlan?.followUpDate
@@ -160,14 +119,13 @@ export default function PatientProfile() {
           </div>
 
           <Button
-            id="top-book-btn"
+            id="export-ba-btn"
             variant="outline"
-            disabled={!patientId}
-            onClick={openAppointmentDialog}
+            onClick={handleExportBA}
             className="h-9 gap-1.5 text-xs font-bold"
           >
-            <CalendarPlus className="h-4 w-4" />
-            Đặt lịch
+            <Printer className="h-4 w-4" />
+            Xuất bệnh án
           </Button>
 
           <Button
@@ -178,25 +136,6 @@ export default function PatientProfile() {
             <Plus className="h-4 w-4" />
             Thêm lần khám
           </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Thêm thao tác"
-                className="h-9 w-9"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem id="export-ba-btn" onSelect={handleExportBA}>
-                <Printer />
-                Xuất bệnh án
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
 
@@ -272,14 +211,6 @@ export default function PatientProfile() {
           )}
         </div>
       )}
-
-      <AppointmentDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        clinicId={activeClinicId}
-        context={dialogContext}
-        fixedPatientId={patientId}
-      />
     </section>
   )
 }
