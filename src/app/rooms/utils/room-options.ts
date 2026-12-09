@@ -7,7 +7,7 @@ export const NO_ROOM_VALUE = "__none__"
 
 /**
  * Số chỗ trong ô chọn tính theo gì:
- * - `slot`: lịch chồng giờ và giường đang có người (đặt / sửa lịch chưa tiếp nhận). Chỗ kín thì khoá.
+ * - `slot`: lịch đã đặt chồng khung giờ đang đặt (đặt / sửa lịch chưa tiếp nhận). Chỗ kín thì khoá.
  * - `now`: người đang nằm (chuyển phòng cho bệnh nhân đã tiếp nhận). Chỉ ghi chú, không khoá.
  */
 export type RoomOccupancyBasis = "slot" | "now"
@@ -23,7 +23,7 @@ export function buildRoomSelectOptions(
       const full = basis === "slot" && room.occupiedCount >= room.capacity
       return {
         value: room.id,
-        label: `${room.name} · ${room.floorName ?? room.roomTypeName} (${room.occupiedCount}/${room.capacity})${full ? " · hết chỗ" : ""}`,
+        label: `${room.name} · ${room.floorName ?? room.roomTypeName} (${room.occupiedCount}/${room.capacity})${full ? " · kín lịch" : ""}`,
         disabled: full,
       }
     }),
@@ -43,12 +43,8 @@ export function buildBedSelectOptions(
   return room.beds.map((bed) => {
     const busy = bed.occupied && bed.id !== ownBedId
     if (!busy) return { value: bed.id, label: bed.name }
-    const reason =
-      bed.hasPatient || basis === "now" ? "đang có người" : "đã có lịch"
-    return {
-      value: bed.id,
-      label: `${bed.name} (${reason})`,
-      disabled: basis === "slot",
-    }
+    return basis === "slot"
+      ? { value: bed.id, label: `${bed.name} (đã có lịch)`, disabled: true }
+      : { value: bed.id, label: `${bed.name} (đang có người)` }
   })
 }

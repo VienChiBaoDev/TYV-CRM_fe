@@ -164,7 +164,8 @@ export function AppointmentDialog({
   })
 
   const isCheckedIn = appointment?.status === "CHECKED_IN"
-  // Khi đặt lịch, chặn lịch chồng giờ và giường đang có người. Khi đã tiếp nhận, chỉ xét người đang nằm.
+  // Đã tiếp nhận: chỗ tính theo người đang nằm. Chưa tiếp nhận: theo lịch đã đặt chồng khung giờ
+  // đang chọn (không tính chính lịch đang sửa), BE cũng chặn khi lưu.
   const occupancyBasis: RoomOccupancyBasis = isCheckedIn ? "now" : "slot"
   const watchedStart = useWatch({ control: form.control, name: "scheduledAt" })
   const watchedEnd = useWatch({ control: form.control, name: "endedAt" })

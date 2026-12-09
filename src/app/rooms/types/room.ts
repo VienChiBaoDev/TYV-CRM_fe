@@ -57,13 +57,8 @@ export interface RoomDoctorRef {
 export interface RoomBed {
   id: string
   name: string
-  /** Đang có bệnh nhân. */
+  /** Đang có bệnh nhân, hoặc đã có lịch trong khung giờ khi tải ô chọn kèm `RoomOptionsSlot`. */
   occupied: boolean
-}
-
-interface RoomOptionBed extends RoomBed {
-  /** Có bệnh nhân đã tiếp nhận đang nằm trên giường. */
-  hasPatient: boolean
 }
 
 /** Loại phòng ở Cài đặt › Phòng. */
@@ -134,10 +129,9 @@ export interface RoomOption {
   forAppointments: boolean
   /** Sức chứa thực: số giường, hoặc sức chứa phòng. */
   capacity: number
-  /** Số người đang ở, hoặc số chỗ không còn chọn được khi tải kèm `RoomOptionsSlot`. */
+  /** Số người đang ở, hoặc số chỗ đã đặt trong khung giờ khi tải kèm `RoomOptionsSlot`. */
   occupiedCount: number
-  /** `occupied` cũng tính lịch chồng giờ khi tải kèm `RoomOptionsSlot`. */
-  beds: RoomOptionBed[]
+  beds: RoomBed[]
 }
 
 /** Khung giờ đang đặt lịch: ô chọn phòng tính chỗ theo lịch đã đặt chồng giờ. */

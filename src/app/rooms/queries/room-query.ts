@@ -52,7 +52,7 @@ export function roomBoardQueryOptions(clinicId: string | null) {
 }
 
 /**
- * Ô chọn phòng. Có `slot` thì tính lịch chồng giờ và giường đang có người.
+ * Ô chọn phòng. Có `slot` = đang đặt lịch: chỗ tính theo lịch đã đặt chồng giờ.
  * Giữ dữ liệu cũ khi đổi giờ để ô chọn không nháy trống.
  */
 export function roomOptionsQueryOptions(
