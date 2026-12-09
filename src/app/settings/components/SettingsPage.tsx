@@ -8,6 +8,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  ShieldCheck,
   Trash2,
   UserCog,
 } from "lucide-react"
@@ -20,13 +21,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import BankAccountsSettings from "@/app/settings/BankAccountsSettings"
-import ClinicsSettings from "@/app/settings/ClinicsSettings"
-import { StaffPermissionsField } from "@/app/settings/StaffPermissionsField"
+import BankAccountsSettings from "../BankAccountsSettings"
+import ClinicsSettings from "../ClinicsSettings"
+import { RolesSettings } from "./RolesSettings"
+import { StaffPermissionsField } from "./StaffPermissionsField"
 import {
   Select,
   SelectContent,
@@ -37,20 +40,21 @@ import {
 import {
   ALL_PERMISSION_CODES,
   PERMISSIONS,
-  getRoleDefaultPermissions,
   isPermissionCode,
   type PermissionCode,
 } from "@/constants/permissions"
 import { urlPaths } from "@/constants/urlPaths"
 import {
-  ROLE_LABEL,
   type CreateStaffPayload,
   type Staff,
   type StaffRole,
   type UpdateStaffPayload,
 } from "@/interfaces/auth"
 import { userHasAnyPermission } from "@/lib/permissions"
+import { cn } from "@/lib/utils"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
+import { roleKeys, roleOptionsQueryOptions } from "../queries/role-query"
+import type { RoleOption } from "../types/role"
 import {
   createStaff,
   deleteStaff,
@@ -58,8 +62,6 @@ import {
   updateStaff,
 } from "@/services/staffService"
 import { useAuthStore } from "@/stores/auth-store"
-
-const ROLES: StaffRole[] = ["ADMIN", "DOCTOR", "ASSISTANT", "STAFF"]
 
 const staffKeys = { all: ["staff"] as const }
 
@@ -96,11 +98,16 @@ export default function SettingsPage() {
   const canBanks = userHasAnyPermission(currentUser, [
     PERMISSIONS.SETTINGS_BANKS,
   ])
+  const canRoles = userHasAnyPermission(currentUser, [
+    PERMISSIONS.SETTINGS_ROLES,
+  ])
   const defaultTab = canStaff
     ? "staff"
-    : canClinics
-      ? "clinics"
-      : "bank-accounts"
+    : canRoles
+      ? "roles"
+      : canClinics
+        ? "clinics"
+        : "bank-accounts"
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Staff | null>(null)
@@ -116,11 +123,14 @@ export default function SettingsPage() {
     enabled: canStaff,
   })
 
+  const { data: roleOptions = [] } = useQuery(roleOptionsQueryOptions(canStaff))
+
   const deleteMutation = useMutation({
     mutationFn: deleteStaff,
     onSuccess: () => {
       toast.success("Đã xóa tài khoản")
       queryClient.invalidateQueries({ queryKey: staffKeys.all })
+      queryClient.invalidateQueries({ queryKey: roleKeys.all })
     },
     onError: (err) => toast.error(getErrorMessage(err, "Xóa thất bại")),
   })
@@ -132,6 +142,7 @@ export default function SettingsPage() {
       PERMISSIONS.SETTINGS_STAFF,
       PERMISSIONS.SETTINGS_CLINICS,
       PERMISSIONS.SETTINGS_BANKS,
+      PERMISSIONS.SETTINGS_ROLES,
     ])
   ) {
     return <Navigate to={urlPaths.medicalRecordList} replace />
@@ -164,6 +175,11 @@ export default function SettingsPage() {
               <UserCog className="h-4 w-4" /> Tài khoản nhân sự
             </TabsTrigger>
           ) : null}
+          {canRoles ? (
+            <TabsTrigger value="roles" className="gap-1.5">
+              <ShieldCheck className="h-4 w-4" /> Vai trò
+            </TabsTrigger>
+          ) : null}
           {canClinics ? (
             <TabsTrigger value="clinics" className="gap-1.5">
               <Building2 className="h-4 w-4" /> Cơ sở
@@ -175,6 +191,12 @@ export default function SettingsPage() {
             </TabsTrigger>
           ) : null}
         </TabsList>
+
+        {canRoles ? (
+          <TabsContent value="roles">
+            <RolesSettings />
+          </TabsContent>
+        ) : null}
 
         {canClinics ? (
           <TabsContent value="clinics">
@@ -253,7 +275,7 @@ export default function SettingsPage() {
                           {staff.email}
                         </td>
                         <td className="px-4 py-3 text-slate-600">
-                          {ROLE_LABEL[staff.role]}
+                          {staff.roleName}
                         </td>
                         <td className="px-4 py-3">
                           <PermissionCountBadge staff={staff} />
@@ -307,9 +329,11 @@ export default function SettingsPage() {
               onOpenChange={setDialogOpen}
               editing={editing}
               clinicOptions={clinicOptions}
+              roleOptions={roleOptions}
               onSaved={() => {
                 setDialogOpen(false)
                 queryClient.invalidateQueries({ queryKey: staffKeys.all })
+                queryClient.invalidateQueries({ queryKey: roleKeys.all })
                 queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
               }}
             />
@@ -320,46 +344,24 @@ export default function SettingsPage() {
   )
 }
 
-function normalizePermissionCodes(
-  codes: string[] | undefined,
-  role: StaffRole
-): PermissionCode[] {
-  if (role === "ADMIN") return getRoleDefaultPermissions("ADMIN")
-  if (!codes?.length) return getRoleDefaultPermissions(role)
-  return codes.filter(isPermissionCode)
-}
-
-function isCustomPermissions(staff: Staff): boolean {
-  if (staff.role === "ADMIN") return false
-  const current = new Set(
-    normalizePermissionCodes(staff.permissionCodes, staff.role)
-  )
-  const defaults = getRoleDefaultPermissions(staff.role)
-  if (current.size !== defaults.length) return true
-  return defaults.some((code) => !current.has(code))
-}
-
 function PermissionCountBadge({ staff }: { staff: Staff }) {
   const total = ALL_PERMISSION_CODES.length
-  const codes = normalizePermissionCodes(staff.permissionCodes, staff.role)
-  const isCustom = isCustomPermissions(staff)
+  const count = staff.permissionCodes.filter(isPermissionCode).length
+  const extraCount = staff.extraPermissionCodes.length
 
   return (
-    <span
-      className={
-        isCustom
-          ? "rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
-          : "rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
-      }
+    <Badge
+      variant="secondary"
+      className={cn(extraCount > 0 && "bg-amber-50 text-amber-800")}
       title={
-        isCustom
-          ? "Đã chỉnh lệch so với mặc định vai trò"
-          : "Theo mặc định vai trò"
+        extraCount > 0
+          ? "Có quyền riêng ngoài quyền của vai trò"
+          : "Theo quyền của vai trò"
       }
     >
-      {codes.length}/{total}
-      {isCustom ? " · tùy chỉnh" : ""}
-    </span>
+      {count}/{total}
+      {extraCount > 0 ? ` · +${extraCount} riêng` : ""}
+    </Badge>
   )
 }
 
@@ -367,10 +369,13 @@ interface FormState {
   fullName: string
   email: string
   password: string
+  roleId: string
+  /** Loại của vai trò đang chọn: dùng cho cơ sở và quyền toàn bộ của ADMIN. */
   role: StaffRole
   clinicIds: string[]
   isActive: boolean
-  permissionCodes: PermissionCode[]
+  /** Quyền riêng cấp thêm; quyền của vai trò lấy từ roleOptions. */
+  extraPermissionCodes: PermissionCode[]
 }
 
 function buildInitialForm(editing: Staff | null): FormState {
@@ -379,10 +384,13 @@ function buildInitialForm(editing: Staff | null): FormState {
     fullName: editing?.fullName ?? "",
     email: editing?.email ?? "",
     password: "",
+    roleId: editing?.roleId ?? "",
     role,
     clinicIds: editing?.clinicIds ?? [],
     isActive: editing?.isActive ?? true,
-    permissionCodes: normalizePermissionCodes(editing?.permissionCodes, role),
+    extraPermissionCodes: (editing?.extraPermissionCodes ?? []).filter(
+      isPermissionCode
+    ),
   }
 }
 
@@ -391,12 +399,14 @@ function StaffFormDialog({
   onOpenChange,
   editing,
   clinicOptions,
+  roleOptions,
   onSaved,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   editing: Staff | null
   clinicOptions: { id: string; name: string }[]
+  roleOptions: RoleOption[]
   onSaved: () => void
 }) {
   const isEdit = Boolean(editing)
@@ -408,19 +418,22 @@ function StaffFormDialog({
     setForm(buildInitialForm(editing))
   }
 
+  const rolePermissionCodes =
+    roleOptions.find((role) => role.id === form.roleId)?.permissionCodes ?? []
+
   const mutation = useMutation({
     mutationFn: async () => {
       const clinicIds = form.role === "ADMIN" ? [] : form.clinicIds
-      const permissionCodes =
-        form.role === "ADMIN"
-          ? getRoleDefaultPermissions("ADMIN")
-          : form.permissionCodes
+      // Gửi toàn bộ quyền muốn có; BE chỉ lưu phần vai trò chưa cấp.
+      const permissionCodes = [
+        ...new Set([...rolePermissionCodes, ...form.extraPermissionCodes]),
+      ]
 
       if (isEdit && editing) {
         const payload: UpdateStaffPayload = {
           fullName: form.fullName,
           email: form.email,
-          role: form.role,
+          roleId: form.roleId,
           clinicIds,
           isActive: form.isActive,
           permissionCodes,
@@ -433,7 +446,7 @@ function StaffFormDialog({
         fullName: form.fullName,
         email: form.email,
         password: form.password,
-        role: form.role,
+        roleId: form.roleId,
         clinicIds,
         isActive: form.isActive,
         permissionCodes,
@@ -456,22 +469,18 @@ function StaffFormDialog({
     }))
   }
 
-  function handleRoleChange(nextRole: StaffRole) {
-    const applyDefaults =
-      nextRole === "ADMIN" ||
-      window.confirm(
-        `Áp quyền mặc định của vai trò "${ROLE_LABEL[nextRole]}"?\n\n` +
-          "Chọn OK để ghi đè checklist.\n" +
-          "Chọn Cancel để giữ quyền đang tick (chỉ đổi vai trò)."
-      )
-
+  function handleRoleChange(nextRoleId: string) {
+    const nextRoleOption = roleOptions.find((role) => role.id === nextRoleId)
+    if (!nextRoleOption) return
+    const nextRole = nextRoleOption.type
+    // Quyền của vai trò mới tự khoá sẵn; quyền riêng giữ nguyên (ADMIN thì bỏ, vì toàn quyền).
     setForm((prev) => ({
       ...prev,
+      roleId: nextRoleId,
       role: nextRole,
       clinicIds: nextRole === "ADMIN" ? [] : prev.clinicIds,
-      permissionCodes: applyDefaults
-        ? getRoleDefaultPermissions(nextRole)
-        : prev.permissionCodes,
+      extraPermissionCodes:
+        nextRole === "ADMIN" ? [] : prev.extraPermissionCodes,
     }))
   }
 
@@ -479,8 +488,16 @@ function StaffFormDialog({
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    if (form.role !== "ADMIN" && form.permissionCodes.length === 0) {
-      toast.error("Chọn ít nhất một quyền, hoặc Reset theo vai trò")
+    if (!form.roleId) {
+      toast.error("Vui lòng chọn vai trò")
+      return
+    }
+    if (
+      form.role !== "ADMIN" &&
+      rolePermissionCodes.length === 0 &&
+      form.extraPermissionCodes.length === 0
+    ) {
+      toast.error("Vai trò chưa có quyền nào: chọn ít nhất một quyền riêng")
       return
     }
     mutation.mutate()
@@ -540,19 +557,14 @@ function StaffFormDialog({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Vai trò</Label>
-                <Select
-                  value={form.role}
-                  onValueChange={(value) =>
-                    handleRoleChange(value as StaffRole)
-                  }
-                >
+                <Select value={form.roleId} onValueChange={handleRoleChange}>
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder="Chọn vai trò" />
                   </SelectTrigger>
                   <SelectContent>
-                    {ROLES.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {ROLE_LABEL[role]}
+                    {roleOptions.map((role) => (
+                      <SelectItem key={role.id} value={role.id}>
+                        {role.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -595,9 +607,14 @@ function StaffFormDialog({
 
             <StaffPermissionsField
               role={form.role}
-              value={form.permissionCodes}
-              onChange={(permissionCodes) =>
-                setForm((prev) => ({ ...prev, permissionCodes }))
+              value={form.extraPermissionCodes}
+              lockedCodes={rolePermissionCodes}
+              onChange={(extraPermissionCodes) =>
+                setForm((prev) => ({ ...prev, extraPermissionCodes }))
+              }
+              resetLabel="Bỏ quyền riêng"
+              onReset={() =>
+                setForm((prev) => ({ ...prev, extraPermissionCodes: [] }))
               }
             />
 

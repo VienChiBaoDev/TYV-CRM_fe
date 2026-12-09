@@ -2,6 +2,7 @@ import type { Control, FieldPath, FieldValues } from "react-hook-form"
 
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -32,6 +33,10 @@ interface FormSelectProps<T extends FieldValues> {
   triggerClassName?: string
   disabled?: boolean
   required?: boolean
+  /** Dòng gợi ý dưới ô chọn. */
+  description?: React.ReactNode
+  /** Gọi sau khi field đã nhận giá trị mới, để cập nhật field khác. */
+  onValueChange?: (value: string) => void
 }
 
 export function FormSelect<T extends FieldValues>({
@@ -45,6 +50,8 @@ export function FormSelect<T extends FieldValues>({
   triggerClassName,
   disabled,
   required,
+  description,
+  onValueChange,
 }: FormSelectProps<T>) {
   return (
     <FormField
@@ -57,7 +64,10 @@ export function FormSelect<T extends FieldValues>({
             {required ? <span className="text-red-500">*</span> : null}
           </FormLabel>
           <Select
-            onValueChange={field.onChange}
+            onValueChange={(value) => {
+              field.onChange(value)
+              onValueChange?.(value)
+            }}
             value={field.value || undefined}
             disabled={disabled}
           >
@@ -80,6 +90,9 @@ export function FormSelect<T extends FieldValues>({
               ))}
             </SelectContent>
           </Select>
+          {description ? (
+            <FormDescription>{description}</FormDescription>
+          ) : null}
           <FormMessage />
         </FormItem>
       )}
