@@ -1,7 +1,5 @@
-import type {
-  HerbDecoctionOrder,
-  HerbDecoctionPrep,
-} from "@/app/medical-records/constants/herb-decoction"
+import type { HerbDecoctionOrder } from "@/app/medical-records/constants/herb-decoction"
+import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 
 export interface Herb {
   name: string
@@ -12,7 +10,8 @@ export interface Herb {
   unitPrice?: number
   lineTotal?: number
   decoctionOrder?: HerbDecoctionOrder
-  decoctionPrep?: HerbDecoctionPrep
+  /** Ghi chú vị thuốc — lưu DB cột `decoction_prep` */
+  decoctionPrep?: string
 }
 
 export type ClinicalImageCategory =
@@ -36,6 +35,16 @@ export interface VisitFollowUpPlan {
   treatmentStatus: TreatmentStatus
 }
 
+export interface VisitPrescription {
+  formula: string
+  dosage: string
+  /** Số thang — tổng thanh toán = tổng thành tiền 1 thang × doseCount + phí */
+  doseCount?: number
+  usageMethod?: HerbUsageMethod
+  preparationFee?: number
+  herbs: Herb[]
+}
+
 export interface Visit {
   id: string
   visitNumber: number
@@ -52,9 +61,7 @@ export interface Visit {
     huu: string // Mạch hữu
     bung: string // Bụng
   }
-  prescriptionFormula: string // TIỂU SÀI HỒ GIA GIẢM
-  prescriptionDosage: string // 7 THÁNG x 14 TÚI 150ML
-  herbs: Herb[]
+  prescriptions: VisitPrescription[]
   clinicalImages?: ClinicalImage[]
   labResults?: string
   status: "Khám đầu" | "Tái khám" | "Online" | "Cần TD" | "Kế hoạch"

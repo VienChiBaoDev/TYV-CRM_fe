@@ -12,6 +12,7 @@ import {
   type PatientPaymentFormValues,
 } from "@/app/medical-records/schemas/patient-payment-form"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
 import { FormDatetime } from "@/components/FieldCustom/FormDatetime"
 import { FormInput } from "@/components/FieldCustom/FormInput"
 import { FormSelect } from "@/components/FieldCustom/FormSelect"
@@ -21,7 +22,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Form } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { toFormDatetimeValue } from "@/lib/date-vi"
@@ -111,21 +111,13 @@ function UnpaidItemRow({
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2">
-              <Input
-                type="number"
+              <MoneyInput
                 min={0}
                 max={item.unpaidAmount}
-                value={collectAmount || ""}
+                value={collectAmount}
                 placeholder="0"
-                className="h-9 w-28 text-right"
-                onChange={(event) =>
-                  onAmountChange(
-                    Math.min(
-                      item.unpaidAmount,
-                      Math.max(0, Number(event.target.value) || 0)
-                    )
-                  )
-                }
+                className="h-9 w-32"
+                onChange={onAmountChange}
               />
               <Button
                 type="button"

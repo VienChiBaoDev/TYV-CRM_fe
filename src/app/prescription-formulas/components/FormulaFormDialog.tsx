@@ -3,9 +3,7 @@ import { useEffect, useState } from "react"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   HERB_DECOCTION_ORDER_OPTIONS,
-  HERB_DECOCTION_PREP_OPTIONS,
   type HerbDecoctionOrder,
-  type HerbDecoctionPrep,
 } from "@/app/medical-records/constants/herb-decoction"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
@@ -17,12 +15,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
-import { mapVisitHerbsToCreatePayload } from "../mappers/map-prescription-formula"
 import { useFormulaHerbDraft } from "../hooks/use-formula-herb-draft"
 import {
   useCreatePrescriptionFormulaMutation,
   useUpdatePrescriptionFormulaMutation,
 } from "../hooks/use-prescription-formula-mutations"
+import { mapVisitHerbsToCreatePayload } from "../mappers/map-prescription-formula"
 import type { PrescriptionFormula } from "../types/prescription-formula"
 import { mapFormulaHerbsToHerbs } from "../utils/map-formula-herbs"
 
@@ -245,16 +243,23 @@ export function FormulaFormDialog({
                 disabled={!draft.selectedMedicine}
               />
 
-              <HerbSelectField
-                id="formula-herb-decoction-prep"
-                label="Sắc thuốc"
-                value={draft.decoctionPrep}
-                onValueChange={(value) =>
-                  draft.setDecoctionPrep(value as HerbDecoctionPrep)
-                }
-                options={HERB_DECOCTION_PREP_OPTIONS}
-                disabled={!draft.selectedMedicine}
-              />
+              <div>
+                <label
+                  htmlFor="formula-herb-note"
+                  className={fieldLabelClassName}
+                >
+                  Ghi chú
+                </label>
+                <input
+                  id="formula-herb-note"
+                  type="text"
+                  disabled={!draft.selectedMedicine}
+                  value={draft.decoctionPrep}
+                  onChange={(e) => draft.setDecoctionPrep(e.target.value)}
+                  placeholder="Ghi chú (tuỳ chọn)"
+                  className="border-slate-250 mt-1 h-8 w-full rounded-lg border px-2.5 text-xs disabled:bg-slate-50"
+                />
+              </div>
             </div>
 
             <Button
@@ -279,7 +284,7 @@ export function FormulaFormDialog({
                       Thứ tự sắc
                     </th>
                     <th className="hidden px-2.5 py-2 sm:table-cell">
-                      Sắc thuốc
+                      Ghi chú
                     </th>
                     <th className="px-2.5 py-2 text-center"> </th>
                   </tr>

@@ -1,0 +1,533 @@
+import { useState } from "react"
+import { X } from "lucide-react"
+import { toast } from "sonner"
+import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
+import type { Medicine } from "@/app/medicines/types/medicine"
+import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
+import {
+  HERB_DECOCTION_ORDER_OPTIONS,
+  DEFAULT_HERB_DECOCTION_ORDER,
+  type HerbDecoctionOrder,
+} from "@/app/medical-records/constants/herb-decoction"
+import {
+  DEFAULT_HERB_USAGE_METHOD,
+  HERB_USAGE_METHOD_OPTIONS,
+  type HerbUsageMethod,
+} from "@/app/medical-records/constants/herb-usage-method"
+import {
+  getHerbLineTotal,
+  getPrescriptionGrandTotal,
+  getPrescriptionHerbsTotal,
+  hasPricedHerbs,
+  buildHerbFromMedicine,
+  normalizeDoseCount,
+  normalizePreparationFee,
+} from "@/app/medical-records/utils/herb-pricing"
+import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
+import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
+import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
+import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+const fieldLabelClassName =
+  "block text-[11px] font-bold text-slate-500 uppercase"
+const selectTriggerClassName = "mt-1 h-8 w-full text-xs shadow-xs"
+const inputClassName =
+  "border-slate-250 mt-1 w-full rounded-lg border px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+
+interface VisitPrescriptionBlockProps {
+  index: number
+  value: VisitPrescription
+  canRemove: boolean
+  onChange: (next: VisitPrescription) => void
+  onRemove: () => void
+}
+
+export function VisitPrescriptionBlock({
+  index,
+  value,
+  canRemove,
+  onChange,
+  onRemove,
+}: VisitPrescriptionBlockProps) {
+  const [isApplyingFormula, setIsApplyingFormula] = useState(false)
+  const [selectedMedicine, setSelectedMedicine] = useState<Medicine | null>(
+    null
+  )
+  const [tempHerbQuantity, setTempHerbQuantity] = useState<number | "">("")
+  const [tempHerbDecoctionOrder, setTempHerbDecoctionOrder] =
+    useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
+  const [tempHerbNote, setTempHerbNote] = useState("")
+
+  const herbs = value.herbs
+  const quantityNumber = Number(tempHerbQuantity)
+  const canAddHerb =
+    !!selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
+  const previewLineTotal =
+    selectedMedicine && canAddHerb
+      ? selectedMedicine.unitPrice * quantityNumber
+      : 0
+  const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
+  const doseCount = normalizeDoseCount(value.doseCount)
+  const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
+  const preparationFee = normalizePreparationFee(value.preparationFee)
+  const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, {
+    doseCount: value.doseCount,
+    preparationFee: value.preparationFee,
+  })
+  const showPrescriptionTotal = hasPricedHerbs(herbs)
+
+  const resetDraft = () => {
+    setSelectedMedicine(null)
+    setTempHerbQuantity("")
+    setTempHerbDecoctionOrder(DEFAULT_HERB_DECOCTION_ORDER)
+    setTempHerbNote("")
+  }
+
+  const handleApplyFormula = async (formula: PrescriptionFormula) => {
+    setIsApplyingFormula(true)
+    try {
+      const applied = await applyFormulaToVisit(formula)
+      onChange({
+        formula: applied.prescriptionFormula,
+        dosage: applied.prescriptionDosage,
+        herbs: applied.herbs,
+      })
+    } catch {
+      toast.error("Không thể áp dụng công thức. Vui lòng thử lại.")
+    } finally {
+      setIsApplyingFormula(false)
+    }
+  }
+
+  const addHerb = () => {
+    if (!selectedMedicine || !canAddHerb) return
+    const herb = buildHerbFromMedicine(selectedMedicine, quantityNumber, {
+      decoctionOrder: tempHerbDecoctionOrder,
+      decoctionPrep: tempHerbNote,
+    })
+    onChange({ ...value, herbs: [...herbs, herb] })
+    resetDraft()
+  }
+
+  const removeHerb = (herbIndex: number) => {
+    onChange({
+      ...value,
+      herbs: herbs.filter((_, i) => i !== herbIndex),
+    })
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-bold text-slate-500 uppercase">
+          Công thức mẫu {index > 0 ? `· Bài ${index + 1}` : ""}
+        </span>
+        <div className="flex items-center gap-2">
+          <FormulaPickerCombobox
+            loading={isApplyingFormula}
+            onSelect={(formula) => {
+              void handleApplyFormula(formula)
+            }}
+          />
+          {canRemove && (
+            <button
+              type="button"
+              onClick={onRemove}
+              className="rounded-full p-1 text-slate-400 hover:text-red-600"
+              aria-label={`Xóa bài thuốc ${index + 1}`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label className={fieldLabelClassName}>Kê đơn</label>
+          <input
+            type="text"
+            value={value.formula}
+            onChange={(e) => onChange({ ...value, formula: e.target.value })}
+            className={inputClassName}
+            placeholder="e.g. TIỂU SÀI HỒ GIA GIẢM"
+          />
+        </div>
+        <div>
+          <label className={fieldLabelClassName}>Liều lượng uống</label>
+          <input
+            type="text"
+            value={value.dosage}
+            onChange={(e) => onChange({ ...value, dosage: e.target.value })}
+            className={inputClassName}
+            placeholder="e.g. 7 THÁNG x 14 TÚI 150ML"
+          />
+        </div>
+      </div>
+
+      <div>
+        <span className="mb-3 block text-[10px] font-bold text-slate-500 uppercase">
+          Dược liệu
+        </span>
+
+        <div className="mb-3 space-y-2">
+          <div>
+            <label className="mb-1 block text-[10px] font-medium text-slate-600">
+              Thuốc trong kho
+            </label>
+            <MedicineCatalogCombobox
+              selectedMedicine={selectedMedicine}
+              onChange={(medicineId) => {
+                if (!medicineId) {
+                  setSelectedMedicine(null)
+                  setTempHerbQuantity("")
+                }
+              }}
+              onSelectMedicine={(medicine) => {
+                setSelectedMedicine(medicine)
+                if (!tempHerbQuantity) setTempHerbQuantity(1)
+              }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6 xl:items-end">
+            <div>
+              <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                Số lượng
+              </label>
+              <input
+                type="number"
+                min={0}
+                step="any"
+                placeholder="0"
+                value={tempHerbQuantity}
+                disabled={!selectedMedicine}
+                onChange={(e) => {
+                  const next = e.target.value
+                  setTempHerbQuantity(next === "" ? "" : Number(next))
+                }}
+                className="border-slate-250 h-8 w-full rounded-lg border px-2.5 text-xs disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                Đơn vị
+              </label>
+              <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
+                {selectedMedicine?.unit ?? "—"}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor={`herb-decoction-order-${index}`}
+                className={fieldLabelClassName}
+              >
+                Thứ tự sắc
+              </label>
+              <Select
+                value={tempHerbDecoctionOrder}
+                onValueChange={(v) =>
+                  setTempHerbDecoctionOrder(v as HerbDecoctionOrder)
+                }
+                disabled={!selectedMedicine}
+              >
+                <SelectTrigger
+                  id={`herb-decoction-order-${index}`}
+                  className={selectTriggerClassName}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {HERB_DECOCTION_ORDER_OPTIONS.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="text-xs"
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label
+                htmlFor={`herb-note-${index}`}
+                className="mb-1 block text-[10px] font-medium text-slate-600"
+              >
+                Ghi chú
+              </label>
+              <input
+                id={`herb-note-${index}`}
+                type="text"
+                placeholder="Tuỳ chọn"
+                value={tempHerbNote}
+                disabled={!selectedMedicine}
+                onChange={(e) => setTempHerbNote(e.target.value)}
+                className="border-slate-250 h-8 w-full rounded-lg border px-2.5 text-xs disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                Thành tiền
+              </label>
+              <div className="flex h-8 items-center rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-800">
+                {previewLineTotal > 0
+                  ? `${formatPrice(previewLineTotal)} đ`
+                  : "—"}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={addHerb}
+              disabled={!canAddHerb}
+              className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 md:col-span-3 xl:col-span-1"
+            >
+              Thêm vị
+            </button>
+          </div>
+        </div>
+
+        {selectedMedicine && (
+          <p className="mb-3 text-[10px] text-slate-500">
+            Đơn giá: {formatPrice(selectedMedicine.unitPrice)} đ/
+            {selectedMedicine.unit}
+          </p>
+        )}
+
+        {herbs.length > 0 ? (
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase">
+                <tr>
+                  <th className="px-2.5 py-2">Thuốc</th>
+                  <th className="px-2.5 py-2 text-right">SL</th>
+                  <th className="hidden px-2.5 py-2 sm:table-cell">
+                    Thứ tự sắc
+                  </th>
+                  <th className="hidden px-2.5 py-2 sm:table-cell">
+                      Ghi chú
+                  </th>
+                  <th className="hidden px-2.5 py-2 text-right md:table-cell">
+                    Đơn giá
+                  </th>
+                  <th className="px-2.5 py-2 text-right">Thành tiền</th>
+                  <th className="px-2.5 py-2 text-center"> </th>
+                </tr>
+              </thead>
+              <tbody>
+                {herbs.map((herb, herbIndex) => {
+                  const lineTotal = getHerbLineTotal(herb)
+
+                  return (
+                    <tr
+                      key={`${herb.medicineId ?? herb.name}-${herbIndex}`}
+                      className="border-t border-slate-100"
+                    >
+                      <td className="px-2.5 py-2 font-medium text-slate-800">
+                        {herb.name}
+                      </td>
+                      <td className="px-2.5 py-2 text-right font-mono text-slate-700">
+                        {herb.quantity != null && herb.unit
+                          ? `${herb.quantity} ${herb.unit}`
+                          : herb.weight}
+                      </td>
+                      <td className="hidden px-2.5 py-2 text-slate-600 sm:table-cell">
+                        {herb.decoctionOrder ?? "—"}
+                      </td>
+                      <td className="hidden px-2.5 py-2 text-slate-600 sm:table-cell">
+                        {herb.decoctionPrep ?? "—"}
+                      </td>
+                      <td className="hidden px-2.5 py-2 text-right text-slate-600 md:table-cell">
+                        {herb.unitPrice != null
+                          ? `${formatPrice(herb.unitPrice)} đ`
+                          : "—"}
+                      </td>
+                      <td className="px-2.5 py-2 text-right font-semibold text-emerald-800">
+                        {lineTotal != null
+                          ? `${formatPrice(lineTotal)} đ`
+                          : "—"}
+                      </td>
+                      <td className="px-2.5 py-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => removeHerb(herbIndex)}
+                          className="hover:text-red-750 cursor-pointer font-bold text-red-500"
+                          aria-label={`Xóa ${herb.name}`}
+                        >
+                          ×
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+              {showPrescriptionTotal && (
+                <tfoot>
+                  <tr className="border-t border-slate-200 bg-slate-50/80">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Tổng thành tiền (1 thang)
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      1 thang
+                    </td>
+                    <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
+                      {formatPrice(herbsSubtotal)} đ
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Tổng thang
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Số thang
+                    </td>
+                    <td className="px-2.5 py-2 text-right">
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        aria-label="Tổng số thang"
+                        value={doseCount}
+                        onChange={(e) => {
+                          const raw = e.target.value
+                          if (raw === "") {
+                            onChange({ ...value, doseCount: 1 })
+                            return
+                          }
+                          const next = Math.floor(Number(raw))
+                          if (!Number.isFinite(next) || next < 1) return
+                          onChange({ ...value, doseCount: next })
+                        }}
+                        className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                      />
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Cách sử dụng
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Cách dùng
+                    </td>
+                    <td className="px-2.5 py-2 text-right">
+                      <Select
+                        value={usageMethod}
+                        onValueChange={(v) =>
+                          onChange({
+                            ...value,
+                            usageMethod: v as HerbUsageMethod,
+                          })
+                        }
+                      >
+                        <SelectTrigger
+                          id={`herb-usage-method-${index}`}
+                          className="border-slate-250 ml-auto h-8 w-full max-w-[9rem] text-xs shadow-xs"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {HERB_USAGE_METHOD_OPTIONS.map((option) => (
+                            <SelectItem
+                              key={option.value}
+                              value={option.value}
+                              className="text-xs"
+                            >
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Phí
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Phí
+                    </td>
+                    <td className="px-2.5 py-2 text-right">
+                      <MoneyInput
+                        aria-label="Phí chế biến"
+                        min={0}
+                        value={preparationFee}
+                        onChange={(next) =>
+                          onChange({ ...value, preparationFee: next })
+                        }
+                        className="border-slate-250 ml-auto h-8 w-28 text-xs shadow-none"
+                      />
+                    </td>
+                    <td />
+                  </tr>
+                  <tr className="border-t border-slate-200 bg-emerald-50/60">
+                    <td
+                      colSpan={5}
+                      className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
+                    >
+                      Tổng thanh toán
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Tổng TT
+                    </td>
+                    <td className="px-2.5 py-2 text-right text-sm font-bold text-emerald-800">
+                      {formatPrice(prescriptionGrandTotal)} đ
+                    </td>
+                    <td />
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          </div>
+        ) : (
+          <p className="text-[10px] text-slate-400 italic">
+            Chưa kê vị thuốc nào cho bài thuốc này
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

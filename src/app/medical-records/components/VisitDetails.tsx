@@ -1,13 +1,16 @@
-import { Edit, Heart, Activity, Info, Leaf, Eye } from "lucide-react"
-import { useMemo, useState } from "react"
-import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { ClinicalImageZone } from "@/app/medical-records/components/ClinicalImageZone"
 import { HerbPrescriptionTable } from "@/app/medical-records/components/HerbPrescriptionTable"
-import type { ClinicalImage } from "@/app/medical-records/interfaces/types"
-import { CLINICAL_IMAGE_CATEGORY_LABELS } from "@/app/medical-records/constants/clinical-image"
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
-import { Button } from "@/components/ui/button"
+import { CLINICAL_IMAGE_CATEGORY_LABELS } from "@/app/medical-records/constants/clinical-image"
+import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
+import type {
+  ClinicalImage,
+  VisitPrescription,
+} from "@/app/medical-records/interfaces/types"
 import { SaveFormulaDialog } from "@/app/prescription-formulas/components/SaveFormulaDialog"
+import { Button } from "@/components/ui/button"
+import { Activity, Edit, Eye, Heart, Info, Leaf } from "lucide-react"
+import { useMemo, useState } from "react"
 
 const CLINICAL_IMAGE_SECTIONS: ClinicalImageCategory[] = [
   "DIAGNOSIS",
@@ -27,7 +30,7 @@ function createEmptyClinicalImagesByCategory(): Record<
 }
 
 export default function VisitDetails() {
-  const [saveFormulaOpen, setSaveFormulaOpen] = useState(false)
+  const [savingRx, setSavingRx] = useState<VisitPrescription | null>(null)
   const {
     activeVisit,
     openEditVisitModal,
@@ -48,8 +51,6 @@ export default function VisitDetails() {
   }, [activeVisit?.id, activeVisit?.clinicalImages])
 
   if (!activeVisit) return null
-
-  const herbs = activeVisit.herbs ?? []
 
   return (
     <section className="relative" id="current-visit-details">
@@ -197,39 +198,46 @@ export default function VisitDetails() {
               </div>
             </div>
 
-            <div id="herbs-prescription-block" className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h5 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-[#1b5e3a] uppercase">
-                  <Leaf className="h-3.5 w-3.5 text-lime-600" /> Đơn thuốc &
-                  thảo dược Đông Y
-                </h5>
-                {activeVisit.prescriptionDosage && (
-                  <span className="rounded border border-emerald-100 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
-                    {activeVisit.prescriptionDosage}
-                  </span>
-                )}
-              </div>
+            <div id="herbs-prescription-block" className="space-y-3">
+              <h5 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-[#1b5e3a] uppercase">
+                <Leaf className="h-3.5 w-3.5 text-lime-600" /> Đơn thuốc & thảo
+                dược Đông Y
+              </h5>
 
-              <div className="space-y-4 rounded-xl border border-amber-200/50 bg-amber-50/40 p-4 text-xs shadow-2xs">
-                <div className="flex items-center justify-between border-b border-amber-100 pb-2">
-                  <span className="text-sm font-extrabold tracking-tight text-amber-900">
-                    🫖 {activeVisit.prescriptionFormula}
-                  </span>
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={() => setSaveFormulaOpen(true)}
-                    disabled={herbs.length === 0}
-                  >
-                    Lưu công thức
-                  </Button>
+              {(activeVisit.prescriptions ?? []).map((rx, index) => (
+                <div
+                  key={index}
+                  className="space-y-4 rounded-xl border border-amber-200/50 bg-amber-50/40 p-4 text-xs shadow-2xs"
+                >
+                  <div className="flex items-center justify-between border-b border-amber-100 pb-2">
+                    <div>
+                      <span className="text-sm font-extrabold tracking-tight text-amber-900">
+                        {rx.formula || `Bài ${index + 1}`}
+                      </span>
+                      {rx.dosage && (
+                        <span className="ml-2 rounded border border-emerald-100 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                          {rx.dosage}
+                        </span>
+                      )}
+                    </div>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => setSavingRx(rx)}
+                      disabled={rx.herbs.length === 0}
+                    >
+                      Lưu công thức
+                    </Button>
+                  </div>
+                  <HerbPrescriptionTable
+                    herbs={rx.herbs}
+                    doseCount={rx.doseCount}
+                    usageMethod={rx.usageMethod}
+                    preparationFee={rx.preparationFee}
+                    emptyMessage="Không có đơn thuốc kê cho bài này."
+                  />
                 </div>
-
-                <HerbPrescriptionTable
-                  herbs={herbs}
-                  emptyMessage="Không có đơn thuốc kê cho lần khám này."
-                />
-              </div>
+              ))}
             </div>
 
             {activeVisit.labResults && (
@@ -273,9 +281,13 @@ export default function VisitDetails() {
         </div>
       </div>
       <SaveFormulaDialog
-        open={saveFormulaOpen}
-        onOpenChange={setSaveFormulaOpen}
-        visit={activeVisit}
+        open={savingRx != null}
+        onOpenChange={(open) => {
+          if (!open) setSavingRx(null)
+        }}
+        formula={savingRx?.formula ?? ""}
+        dosage={savingRx?.dosage ?? ""}
+        herbs={savingRx?.herbs ?? []}
       />
     </section>
   )
