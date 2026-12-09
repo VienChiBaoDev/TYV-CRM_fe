@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query"
+import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 
 import {
   fetchFloors,
@@ -7,6 +7,7 @@ import {
   fetchRooms,
   fetchRoomTypes,
 } from "../services/room-api"
+import type { RoomOptionsSlot } from "../types/room"
 
 /** Sơ đồ phòng tự làm mới định kỳ: người khác tiếp nhận hoặc xong lịch thì phòng đổi. */
 const ROOM_BOARD_REFETCH_MS = 60_000
@@ -15,8 +16,8 @@ export const roomKeys = {
   all: ["rooms"] as const,
   list: (clinicId: string | null) =>
     [...roomKeys.all, "list", clinicId] as const,
-  options: (clinicId: string | null) =>
-    [...roomKeys.all, "options", clinicId] as const,
+  options: (clinicId: string | null, slot?: RoomOptionsSlot | null) =>
+    [...roomKeys.all, "options", clinicId, slot ?? null] as const,
   board: (clinicId: string | null) =>
     [...roomKeys.all, "board", clinicId] as const,
 }
@@ -50,15 +51,21 @@ export function roomBoardQueryOptions(clinicId: string | null) {
   })
 }
 
+/**
+ * Ô chọn phòng. Có `slot` thì tính lịch chồng giờ và giường đang có người.
+ * Giữ dữ liệu cũ khi đổi giờ để ô chọn không nháy trống.
+ */
 export function roomOptionsQueryOptions(
   clinicId: string | null,
-  enabled = true
+  enabled = true,
+  slot?: RoomOptionsSlot | null
 ) {
   return queryOptions({
-    queryKey: roomKeys.options(clinicId),
-    queryFn: () => fetchRoomOptions(clinicId ?? ""),
+    queryKey: roomKeys.options(clinicId, slot),
+    queryFn: () => fetchRoomOptions(clinicId ?? "", slot),
     enabled: enabled && Boolean(clinicId),
     staleTime: 30_000,
+    placeholderData: keepPreviousData,
   })
 }
 
