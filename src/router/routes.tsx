@@ -17,6 +17,7 @@ import { TreatmentServices } from "@/app/treatment-services/components/Treatment
 import { MedicinesPage } from "@/app/medicines/components/MedicinesPage"
 import { PrescriptionFormulasPage } from "@/app/prescription-formulas/components/PrescriptionFormulasPage"
 import { ConsumablesPage } from "@/app/consumables/components/ConsumablesPage"
+import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
 
 export const router = createBrowserRouter([
   {
@@ -95,6 +96,7 @@ export const router = createBrowserRouter([
         element: <PrescriptionFormulasPage />,
       },
       { path: urlPaths.consumables, element: <ConsumablesPage /> },
+      { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
     ],
   },
 ])

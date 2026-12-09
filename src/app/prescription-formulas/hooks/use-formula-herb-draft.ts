@@ -3,9 +3,7 @@ import { useCallback, useState } from "react"
 import type { Herb } from "@/app/medical-records/interfaces/types"
 import {
   DEFAULT_HERB_DECOCTION_ORDER,
-  DEFAULT_HERB_DECOCTION_PREP,
   type HerbDecoctionOrder,
-  type HerbDecoctionPrep,
 } from "@/app/medical-records/constants/herb-decoction"
 import { buildHerbFromMedicine } from "@/app/medical-records/utils/herb-pricing"
 import type { Medicine } from "@/app/medicines/types/medicine"
@@ -23,15 +21,13 @@ export function useFormulaHerbDraft() {
   const [decoctionOrder, setDecoctionOrder] = useState<HerbDecoctionOrder>(
     DEFAULT_HERB_DECOCTION_ORDER
   )
-  const [decoctionPrep, setDecoctionPrep] = useState<HerbDecoctionPrep>(
-    DEFAULT_HERB_DECOCTION_PREP
-  )
+  const [decoctionPrep, setDecoctionPrep] = useState("")
 
   const resetDraft = useCallback(() => {
     setSelectedMedicine(null)
     setTempQuantity("")
     setDecoctionOrder(DEFAULT_HERB_DECOCTION_ORDER)
-    setDecoctionPrep(DEFAULT_HERB_DECOCTION_PREP)
+    setDecoctionPrep("")
   }, [])
 
   const resetAll = useCallback(

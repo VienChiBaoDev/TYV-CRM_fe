@@ -1,34 +1,37 @@
 import { useEffect, useState } from "react"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
-import type { Visit } from "@/app/medical-records/interfaces/types"
+import type { Herb } from "@/app/medical-records/interfaces/types"
 import { mapVisitHerbsToCreatePayload } from "../mappers/map-prescription-formula"
 import { useCreatePrescriptionFormulaMutation } from "../hooks/use-prescription-formula-mutations"
 
 interface SaveFormulaDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  visit: Visit
+  formula: string
+  dosage: string
+  herbs: Herb[]
 }
 
 export function SaveFormulaDialog({
   open,
   onOpenChange,
-  visit,
+  formula,
+  dosage: initialDosage,
+  herbs,
 }: SaveFormulaDialogProps) {
-  const [name, setName] = useState(visit.prescriptionFormula)
-  const [dosage, setDosage] = useState(visit.prescriptionDosage)
+  const [name, setName] = useState(formula)
+  const [dosage, setDosage] = useState(initialDosage)
   const createMutation = useCreatePrescriptionFormulaMutation()
 
   useEffect(() => {
     if (!open) return
     setTimeout(() => {
-      setName(visit.prescriptionFormula)
-      setDosage(visit.prescriptionDosage)
+      setName(formula)
+      setDosage(initialDosage)
     }, 0)
-  }, [open, visit.prescriptionFormula, visit.prescriptionDosage])
+  }, [open, formula, initialDosage])
 
-  const herbs = visit.herbs ?? []
   const canSave = name.trim().length > 0 && herbs.length > 0
 
   const handleSubmit = () => {

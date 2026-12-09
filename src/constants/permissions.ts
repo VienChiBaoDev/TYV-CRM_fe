@@ -28,6 +28,9 @@ export const PERMISSIONS = {
   SETTINGS_CLINICS: "settings:clinics",
   SETTINGS_BANKS: "settings:banks",
   SETTINGS_ROLES: "settings:roles",
+  PHARMACY_REPORT: "pharmacy:report",
+  PHARMACY_READ: "pharmacy:read",
+  PHARMACY_FULFILL: "pharmacy:fulfill",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -61,7 +64,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     label: "Lịch hẹn & lịch làm việc",
     items: [
       { code: PERMISSIONS.APPOINTMENTS_READ, label: "Xem lịch hẹn" },
-      { code: PERMISSIONS.APPOINTMENTS_WRITE, label: "Tạo / sửa / check-in lịch hẹn" },
+      {
+        code: PERMISSIONS.APPOINTMENTS_WRITE,
+        label: "Tạo / sửa / check-in lịch hẹn",
+      },
       { code: PERMISSIONS.SHIFTS_READ, label: "Xem lịch làm việc" },
       { code: PERMISSIONS.SHIFTS_WRITE, label: "Sửa lịch làm việc" },
     ],
@@ -87,8 +93,20 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.FORMULAS_READ, label: "Xem công thức đơn" },
       { code: PERMISSIONS.FORMULAS_WRITE, label: "Sửa công thức đơn" },
       { code: PERMISSIONS.CONSUMABLES_READ, label: "Xem vật tư tiêu hao" },
-      { code: PERMISSIONS.CONSUMABLES_WRITE, label: "Nhập / điều chỉnh kho VTTH" },
+      {
+        code: PERMISSIONS.CONSUMABLES_WRITE,
+        label: "Nhập / điều chỉnh kho VTTH",
+      },
       { code: PERMISSIONS.REFERRERS_WRITE, label: "Quản lý người giới thiệu" },
+    ],
+  },
+  {
+    id: "pharmacy",
+    label: "Đơn thuốc & dược sĩ",
+    items: [
+      { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn cho dược sĩ" },
+      { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói" },
+      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Đóng gói / gửi thuốc" },
     ],
   },
   {
@@ -97,7 +115,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     items: [
       { code: PERMISSIONS.SETTINGS_STAFF, label: "Quản lý tài khoản nhân sự" },
       { code: PERMISSIONS.SETTINGS_CLINICS, label: "Quản lý cơ sở" },
-      { code: PERMISSIONS.SETTINGS_BANKS, label: "Quản lý tài khoản ngân hàng" },
+      {
+        code: PERMISSIONS.SETTINGS_BANKS,
+        label: "Quản lý tài khoản ngân hàng",
+      },
       { code: PERMISSIONS.SETTINGS_ROLES, label: "Quản lý vai trò" },
     ],
   },
@@ -123,6 +144,8 @@ const OPS_READ_WRITE: PermissionCode[] = [
   PERMISSIONS.FORMULAS_READ,
   PERMISSIONS.CONSUMABLES_READ,
   PERMISSIONS.SHIFTS_READ,
+  PERMISSIONS.PHARMACY_REPORT,
+  PERMISSIONS.PHARMACY_READ,
 ]
 
 /** Default snapshot when picking a role (before per-staff tweaks). */

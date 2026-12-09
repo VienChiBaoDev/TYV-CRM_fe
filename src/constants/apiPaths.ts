@@ -48,10 +48,7 @@ const API_PATHS = {
     update: (id: string) => `/patients/${id}`,
     import: "/patients/import",
   },
-  patientVisits: {
-    aiSuggest: (patientId: string) =>
-      `/patients/${patientId}/visits/ai-suggest`,
-  },
+
   patientServices: {
     list: (patientId: string) => `/patients/${patientId}/services`,
     create: (patientId: string) => `/patients/${patientId}/services`,
@@ -125,6 +122,21 @@ const API_PATHS = {
     create: "/roles",
     update: (id: string) => `/roles/${id}`,
     delete: (id: string) => `/roles/${id}`,
+  },
+
+  pharmacyOrders: {
+    list: "/pharmacy-orders",
+    detail: (id: string) => `/pharmacy-orders/${id}`,
+    updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
+  },
+
+  patientVisits: {
+    aiSuggest: (patientId: string) =>
+      `/patients/${patientId}/visits/ai-suggest`,
+    pharmacyOrderActive: (patientId: string, visitId: string) =>
+      `/patients/${patientId}/visits/${visitId}/pharmacy-orders/active`,
+    pharmacyOrderReport: (patientId: string, visitId: string) =>
+      `/patients/${patientId}/visits/${visitId}/pharmacy-orders`,
   },
 }
 
