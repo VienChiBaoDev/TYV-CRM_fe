@@ -152,7 +152,6 @@ export function RoomListSection({
         rooms={rooms}
         roomTypes={roomTypes}
         floors={floors}
-        clinicId={clinicId}
         onSave={handleSave}
       />
       <MoveBedDialog

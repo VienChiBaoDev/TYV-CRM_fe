@@ -32,9 +32,6 @@ export const ROOM_STATUS_STYLE: Record<
   },
 }
 
-/** Giá trị "không có bác sĩ phụ trách" trong ô chọn (Select không nhận chuỗi rỗng). */
-export const NO_ROOM_DOCTOR_VALUE = "__none__"
-
 /** Giá trị "chưa xếp tầng" trong ô chọn tầng. */
 export const NO_FLOOR_VALUE = "__none__"
 

@@ -37,7 +37,6 @@ export const roomFormSchema = z.object({
   drawStyle: z.enum(ROOM_DRAW_STYLES, { message: "Vui lòng chọn hình vẽ" }),
   /** Chỉ kiểm khi phòng tính theo sức chứa (xem `buildRoomFormSchema`). */
   capacity: z.coerce.number({ message: "Sức chứa phải là số" }),
-  doctorId: z.string(),
   note: z
     .string()
     .trim()
@@ -58,7 +57,6 @@ export const roomFormDefaultValues: RoomFormInput = {
   hasBeds: false,
   drawStyle: "BED",
   capacity: 1,
-  doctorId: "",
   note: "",
   isActive: true,
   beds: [],

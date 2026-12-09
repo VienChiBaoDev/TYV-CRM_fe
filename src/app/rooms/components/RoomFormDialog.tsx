@@ -15,13 +15,8 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
-import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 
-import {
-  NO_FLOOR_VALUE,
-  NO_ROOM_DOCTOR_VALUE,
-  ROOM_DRAW_STYLE_LABEL,
-} from "../constants/room"
+import { NO_FLOOR_VALUE, ROOM_DRAW_STYLE_LABEL } from "../constants/room"
 import {
   buildRoomFormSchema,
   roomFormDefaultValues,
@@ -42,7 +37,6 @@ interface RoomFormDialogProps {
   rooms: Room[]
   roomTypes: RoomType[]
   floors: Floor[]
-  clinicId: string | null
   onSave: (values: RoomFormValues) => Promise<boolean>
 }
 
@@ -54,7 +48,6 @@ export function RoomFormDialog({
   rooms,
   roomTypes,
   floors,
-  clinicId,
   onSave,
 }: RoomFormDialogProps) {
   const editingRoom = mode === MODAL_MODE.EDIT ? room : null
@@ -79,7 +72,6 @@ export function RoomFormDialog({
   const hasBeds = useWatch({ control: form.control, name: "hasBeds" })
   const roomTypeId = useWatch({ control: form.control, name: "roomTypeId" })
   const drawStyle = useWatch({ control: form.control, name: "drawStyle" })
-  const { doctorOptions } = useStaffPickerOptions(open, clinicId ?? undefined)
 
   useEffect(() => {
     if (!open) return
@@ -99,14 +91,6 @@ export function RoomFormDialog({
         )
         .map((roomType) => ({ value: roomType.id, label: roomType.name })),
     [roomTypes, occupiedCount, editingRoom]
-  )
-
-  const doctorSelectOptions = useMemo(
-    () => [
-      { value: NO_ROOM_DOCTOR_VALUE, label: "Không có" },
-      ...doctorOptions,
-    ],
-    [doctorOptions]
   )
 
   const floorSelectOptions = useMemo(
@@ -199,13 +183,6 @@ export function RoomFormDialog({
                 ? "Chưa có tầng nào: thêm tầng ở tab Tầng"
                 : undefined
             }
-          />
-          <FormSelect
-            control={form.control}
-            name="doctorId"
-            label="Bác sĩ phụ trách"
-            placeholder="Chọn bác sĩ (tuỳ chọn)"
-            options={doctorSelectOptions}
           />
           {hasBeds ? null : (
             <FormInput

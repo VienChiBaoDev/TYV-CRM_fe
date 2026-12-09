@@ -32,10 +32,6 @@ export function RoomPlanCard({ room }: { room: RoomBoardItem }) {
       </header>
       <p className="mb-1 truncate text-[11px] text-muted-foreground">
         {room.roomType.name}
-        {" · "}
-        {room.doctor
-          ? `BS phụ trách: ${room.doctor.fullName}`
-          : "Chưa có BS phụ trách"}
         {room.note ? ` · ${room.note}` : ""}
       </p>
       <RoomPlan room={room} slots={slots} />

@@ -49,11 +49,6 @@ export interface RoomTypeRef {
   drawStyle: RoomDrawStyle
 }
 
-export interface RoomDoctorRef {
-  id: string
-  fullName: string
-}
-
 export interface RoomBed {
   id: string
   name: string
@@ -92,7 +87,6 @@ export interface Room {
   roomType: RoomTypeRef
   /** null = chưa xếp tầng. */
   floor: RoomFloorRef | null
-  doctor: RoomDoctorRef | null
   beds: RoomBed[]
   occupiedCount: number
 }
@@ -112,7 +106,6 @@ export interface RoomPayload {
   capacity?: number
   /** null = theo loại phòng. */
   drawStyle: RoomDrawStyle | null
-  doctorId: string | null
   note: string
   isActive: boolean
   beds?: RoomBedPayload[]
@@ -170,7 +163,6 @@ export interface RoomBoardItem {
   roomType: RoomTypeRef
   /** null = chưa xếp tầng. */
   floor: RoomFloorRef | null
-  doctor: RoomDoctorRef | null
   capacity: number
   occupiedCount: number
   status: RoomOccupancyStatus
