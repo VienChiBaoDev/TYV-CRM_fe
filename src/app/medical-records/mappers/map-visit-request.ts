@@ -1,10 +1,13 @@
 import axios from "axios"
+import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import type {
   TreatmentStatus,
   Visit,
   VisitFollowUpPlan,
+  VisitPrescription,
   Herb,
 } from "@/app/medical-records/interfaces/types"
+import { normalizePreparationFee } from "@/app/medical-records/utils/herb-pricing"
 import type { MedicalVisitApiResponse } from "@/app/medical-records/mappers/map-patient-response"
 
 export interface CreateMedicalVisitApiPayload {
@@ -32,9 +35,16 @@ interface VisitBodyApiPayload {
     huu?: string
     bung?: string
   }
-  prescriptionFormula?: string
-  prescriptionDosage?: string
   labResults?: string
+  prescriptions?: VisitPrescriptionApiPayload[]
+}
+
+interface VisitPrescriptionApiPayload {
+  formula?: string
+  dosage?: string
+  doseCount?: number
+  usageMethod?: string
+  preparationFee?: number
   herbs?: VisitHerbApiPayload[]
 }
 
@@ -56,11 +66,13 @@ interface FollowUpPlanApiPayload {
   treatmentStatus: "IN_TREATMENT" | "EXAMINING" | "COMPLETED"
 }
 
-const VISIT_MODE_TO_API: Record<Visit["mode"], MedicalVisitApiResponse["mode"]> =
-  {
-    Online: "ONLINE",
-    "Trực tiếp": "IN_PERSON",
-  }
+const VISIT_MODE_TO_API: Record<
+  Visit["mode"],
+  MedicalVisitApiResponse["mode"]
+> = {
+  Online: "ONLINE",
+  "Trực tiếp": "IN_PERSON",
+}
 
 const VISIT_STATUS_TO_API: Record<
   Visit["status"],
@@ -99,9 +111,7 @@ export function parseViDateToIso(dateVi: string): string {
   return `${year}-${month}-${day}`
 }
 
-function mapFollowUpPlanToApi(
-  plan: VisitFollowUpPlan
-): FollowUpPlanApiPayload {
+function mapFollowUpPlanToApi(plan: VisitFollowUpPlan): FollowUpPlanApiPayload {
   return {
     followUpDate: plan.followUpDate,
     reminderDaysBefore: plan.reminderDaysBefore,
@@ -130,6 +140,28 @@ function mapHerbToApi(herb: Herb): VisitHerbApiPayload {
   if (herb.decoctionPrep) payload.decoctionPrep = herb.decoctionPrep
 
   return payload
+}
+
+function mapPrescriptionToApi(
+  rx: VisitPrescription
+): VisitPrescriptionApiPayload | null {
+  const formula = rx.formula.trim()
+  const dosage = rx.dosage.trim()
+  const herbs = rx.herbs.map(mapHerbToApi)
+  if (!formula && !dosage && herbs.length === 0) return null
+
+  const doseCount =
+    rx.doseCount != null && rx.doseCount >= 1 ? Math.floor(rx.doseCount) : undefined
+  const preparationFee = normalizePreparationFee(rx.preparationFee)
+
+  return {
+    formula: formula || undefined,
+    dosage: dosage || undefined,
+    ...(doseCount != null ? { doseCount } : {}),
+    usageMethod: rx.usageMethod ?? DEFAULT_HERB_USAGE_METHOD,
+    ...(preparationFee > 0 ? { preparationFee } : {}),
+    herbs: herbs.length ? herbs : undefined,
+  }
 }
 
 function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
@@ -171,12 +203,10 @@ function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
           bung: pulseDiagnosis?.bung?.trim() || undefined,
         }
       : undefined,
-    prescriptionFormula: visit.prescriptionFormula?.trim() || undefined,
-    prescriptionDosage: visit.prescriptionDosage?.trim() || undefined,
     labResults: visit.labResults?.trim() || undefined,
-    herbs: visit.herbs?.length
-      ? visit.herbs.map(mapHerbToApi)
-      : undefined,
+    prescriptions: visit.prescriptions
+      ?.map(mapPrescriptionToApi)
+      .filter((rx): rx is VisitPrescriptionApiPayload => rx != null),
   }
 }
 

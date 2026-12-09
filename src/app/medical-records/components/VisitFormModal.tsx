@@ -7,14 +7,11 @@ import {
 } from "@/app/medical-records/interfaces/types"
 import {
   computeAssessmentDateIso,
+  emptyVisitPrescription,
   getDefaultFollowUpPlan,
 } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
-import {
-  getPrescriptionHerbsTotal,
-  hasPricedHerbs,
-} from "@/app/medical-records/utils/herb-pricing"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   MODAL_CONFIG,
@@ -24,8 +21,7 @@ import {
 import { useVisitAiTools } from "./VisitForm/use-visit-ai-tools"
 import { VisitGeneralSection } from "./VisitForm/VisitGeneralSection"
 import { VisitExamSection } from "./VisitForm/VisitExamSection"
-import { VisitPrescriptionSection } from "./VisitForm/VisitPrescriptionSection"
-import { VisitHerbsSection } from "./VisitForm/VisitHerbsSection"
+import { VisitPrescriptionsSection } from "./VisitForm/VisitPrescriptionsSection"
 import { VisitDiagnosisSection } from "./VisitForm/VisitDiagnosisSection"
 import { VisitFollowUpSection } from "./VisitForm/VisitFollowUpSection"
 import { VisitFormFooter } from "./VisitForm/VisitFormFooter"
@@ -41,25 +37,20 @@ export function VisitFormModal() {
     visitSubmitError,
     activeClinicId,
     activePatient,
-    selectedMedicine,
-    setSelectedMedicine,
-    tempHerbQuantity,
-    setTempHerbQuantity,
-    tempHerbDecoctionOrder,
-    setTempHerbDecoctionOrder,
-    tempHerbDecoctionPrep,
-    setTempHerbDecoctionPrep,
-    addHerbToVisit,
-    removeHerbFromVisit,
   } = useMedicalRecordContext()
 
   const visit = visitForm
   const updateVisit = (patch: Partial<Visit>) => {
     setVisitForm({ ...visit, ...patch })
   }
+  const prescriptions =
+    visit.prescriptions && visit.prescriptions.length > 0
+      ? visit.prescriptions
+      : [emptyVisitPrescription()]
   const aiTools = useVisitAiTools({
     patientId: activePatient?.id,
     visit,
+    prescriptions,
     updateVisit,
   })
 
@@ -108,17 +99,6 @@ export function VisitFormModal() {
 
   const mode = visitModalMode
 
-  const quantityNumber = Number(tempHerbQuantity)
-  const previewLineTotal =
-    selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
-      ? selectedMedicine.unitPrice * quantityNumber
-      : 0
-  const herbs = visit.herbs ?? []
-  const prescriptionTotal = getPrescriptionHerbsTotal(herbs)
-  const showPrescriptionTotal = hasPricedHerbs(herbs)
-  const canAddHerb =
-    !!selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
-
   const { icon: Icon, title, submitLabel } = MODAL_CONFIG[mode]
 
   const followUpPlan = {
@@ -166,28 +146,16 @@ export function VisitFormModal() {
             locationOptions={locationOptions}
           />
           <VisitExamSection visit={visit} updateVisit={updateVisit} />
-          <VisitPrescriptionSection
-            visit={visit}
-            updateVisit={updateVisit}
+          <VisitPrescriptionsSection
+            prescriptions={prescriptions}
+            onChange={(next) => updateVisit({ prescriptions: next })}
+            onAdd={() =>
+              updateVisit({
+                prescriptions: [...prescriptions, emptyVisitPrescription()],
+              })
+            }
             isSubmittingVisit={isSubmittingVisit}
             aiTools={aiTools}
-          />
-          <VisitHerbsSection
-            herbs={herbs}
-            selectedMedicine={selectedMedicine}
-            setSelectedMedicine={setSelectedMedicine}
-            tempHerbQuantity={tempHerbQuantity}
-            setTempHerbQuantity={setTempHerbQuantity}
-            tempHerbDecoctionOrder={tempHerbDecoctionOrder}
-            setTempHerbDecoctionOrder={setTempHerbDecoctionOrder}
-            tempHerbDecoctionPrep={tempHerbDecoctionPrep}
-            setTempHerbDecoctionPrep={setTempHerbDecoctionPrep}
-            previewLineTotal={previewLineTotal}
-            canAddHerb={canAddHerb}
-            prescriptionTotal={prescriptionTotal}
-            showPrescriptionTotal={showPrescriptionTotal}
-            onAddHerb={addHerbToVisit}
-            onRemoveHerb={removeHerbFromVisit}
           />
           <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
           <VisitFollowUpSection

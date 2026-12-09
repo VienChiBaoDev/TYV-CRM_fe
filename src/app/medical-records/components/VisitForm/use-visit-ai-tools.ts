@@ -1,7 +1,9 @@
 import { toast } from "sonner"
-import { type Herb, type Visit } from "@/app/medical-records/interfaces/types"
-import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
-import { type PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
+import {
+  type Herb,
+  type Visit,
+  type VisitPrescription,
+} from "@/app/medical-records/interfaces/types"
 import { suggestVisitPrescription } from "@/app/medical-records/services/ai-prescription-service"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 import { useState } from "react"
@@ -9,31 +11,16 @@ import { useState } from "react"
 export function useVisitAiTools({
   patientId,
   visit,
+  prescriptions,
   updateVisit,
 }: {
   patientId: string | undefined
   visit: Partial<Visit>
+  prescriptions: VisitPrescription[]
   updateVisit: (patch: Partial<Visit>) => void
 }) {
-  const [isApplyingFormula, setIsApplyingFormula] = useState(false)
   const [isSuggestingAi, setIsSuggestingAi] = useState(false)
   const [aiRationale, setAiRationale] = useState<string | null>(null)
-
-  const handleApplyFormula = async (formula: PrescriptionFormula) => {
-    setIsApplyingFormula(true)
-    try {
-      const applied = await applyFormulaToVisit(formula)
-      updateVisit({
-        prescriptionFormula: applied.prescriptionFormula,
-        prescriptionDosage: applied.prescriptionDosage,
-        herbs: applied.herbs,
-      })
-    } catch {
-      toast.error("Không thể áp dụng công thức. Vui lòng thử lại.")
-    } finally {
-      setIsApplyingFormula(false)
-    }
-  }
 
   const handleAiSuggest = async () => {
     const symptoms = visit.symptoms?.trim()
@@ -78,12 +65,17 @@ export function useVisitAiTools({
         }
       })
 
+      const [current, ...rest] = prescriptions
       updateVisit({
-        prescriptionFormula:
-          suggestion.prescriptionFormula || visit.prescriptionFormula,
-        prescriptionDosage:
-          suggestion.prescriptionDosage || visit.prescriptionDosage,
-        herbs: herbs.length > 0 ? herbs : visit.herbs,
+        prescriptions: [
+          {
+            ...current,
+            formula: suggestion.prescriptionFormula || current.formula,
+            dosage: suggestion.prescriptionDosage || current.dosage,
+            herbs: herbs.length > 0 ? herbs : current.herbs,
+          },
+          ...rest,
+        ],
       })
 
       setAiRationale(
@@ -114,10 +106,8 @@ export function useVisitAiTools({
   }
 
   return {
-    isApplyingFormula,
     isSuggestingAi,
     aiRationale,
-    handleApplyFormula,
     handleAiSuggest,
   }
 }

@@ -17,4 +17,5 @@ export const urlPaths = {
   settings: "/settings",
   staffSchedules: "/staff-schedules",
   consumables: "/consumables",
+  pharmacyOrders: "/pharmacy-orders",
 } as const
