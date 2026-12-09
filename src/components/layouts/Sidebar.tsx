@@ -19,6 +19,7 @@ import {
   X,
   PanelLeftClose,
   Package,
+  Pill,
 } from "lucide-react"
 
 import { urlPaths } from "@/constants/urlPaths"
@@ -116,6 +117,12 @@ const SALES_NAV_ITEMS: NavItem[] = [
     label: "Công thức đơn",
     icon: <FlaskConical className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.FORMULAS_READ],
+  },
+  {
+    to: urlPaths.pharmacyOrders,
+    label: "Phiếu đóng gói thuốc",
+    icon: <Pill className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.PHARMACY_READ],
   },
 ]
 
