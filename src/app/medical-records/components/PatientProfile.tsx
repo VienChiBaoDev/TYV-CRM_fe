@@ -160,6 +160,17 @@ export default function PatientProfile() {
           </div>
 
           <Button
+            id="top-book-btn"
+            variant="outline"
+            disabled={!patientId}
+            onClick={openAppointmentDialog}
+            className="h-9 gap-1.5 text-xs font-bold"
+          >
+            <CalendarPlus className="h-4 w-4" />
+            Đặt lịch
+          </Button>
+
+          <Button
             id="add-visit-btn"
             onClick={openAddVisitModal}
             className="h-9 gap-1.5 text-xs font-bold"
@@ -180,14 +191,6 @@ export default function PatientProfile() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                id="top-book-btn"
-                disabled={!patientId}
-                onSelect={openAppointmentDialog}
-              >
-                <CalendarPlus />
-                Đặt lịch hẹn
-              </DropdownMenuItem>
               <DropdownMenuItem id="export-ba-btn" onSelect={handleExportBA}>
                 <Printer />
                 Xuất bệnh án
