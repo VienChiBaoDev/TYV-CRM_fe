@@ -28,6 +28,7 @@ export const PERMISSIONS = {
   SETTINGS_CLINICS: "settings:clinics",
   SETTINGS_BANKS: "settings:banks",
   SETTINGS_ROLES: "settings:roles",
+  SETTINGS_ROOMS: "settings:rooms",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -99,6 +100,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.SETTINGS_CLINICS, label: "Quản lý cơ sở" },
       { code: PERMISSIONS.SETTINGS_BANKS, label: "Quản lý tài khoản ngân hàng" },
       { code: PERMISSIONS.SETTINGS_ROLES, label: "Quản lý vai trò" },
+      { code: PERMISSIONS.SETTINGS_ROOMS, label: "Quản lý phòng" },
     ],
   },
 ]
