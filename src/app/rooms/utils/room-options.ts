@@ -8,7 +8,7 @@ export const NO_ROOM_VALUE = "__none__"
 /**
  * Số chỗ trong ô chọn tính theo gì:
  * - `slot`: lịch đã đặt chồng khung giờ đang đặt (đặt / sửa lịch chưa tiếp nhận). Chỗ kín thì khoá.
- * - `now`: người đang nằm (chuyển phòng cho bệnh nhân đã tiếp nhận). Chỉ ghi chú, không khoá.
+ * - `now`: người đang nằm (chuyển phòng cho bệnh nhân đã tiếp nhận). Khoá giường của bệnh nhân khác.
  */
 export type RoomOccupancyBasis = "slot" | "now"
 
@@ -31,8 +31,7 @@ export function buildRoomSelectOptions(
 }
 
 /**
- * Ô chọn giường của phòng tính theo giường. Giường bận ghi rõ để tránh chọn nhầm; khi đặt lịch
- * thì khoá luôn. Giường mà chính lịch này đang nằm thì không tính là bận.
+ * Giường bận hiển thị lý do và bị khoá. Giường của chính bệnh nhân đang sửa vẫn chọn được.
  */
 export function buildBedSelectOptions(
   room: RoomOption | undefined,
@@ -43,8 +42,7 @@ export function buildBedSelectOptions(
   return room.beds.map((bed) => {
     const busy = bed.occupied && bed.id !== ownBedId
     if (!busy) return { value: bed.id, label: bed.name }
-    return basis === "slot"
-      ? { value: bed.id, label: `${bed.name} (đã có lịch)`, disabled: true }
-      : { value: bed.id, label: `${bed.name} (đang có người)` }
+    const reason = basis === "slot" ? "đã có lịch" : "đang có người"
+    return { value: bed.id, label: `${bed.name} (${reason})`, disabled: true }
   })
 }
