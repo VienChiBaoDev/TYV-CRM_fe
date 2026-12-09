@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
-import { LogIn } from "lucide-react"
+import { KanbanSquare, List, LogIn } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
+import { getFlowStep } from "@/app/appointments/constants/flow"
 import {
   APPOINTMENT_STATUS_LABELS,
   canCheckInAppointment,
@@ -26,6 +27,8 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { urlPaths } from "@/constants/urlPaths"
 import { cn } from "@/lib/utils"
+
+import { FlowBoard } from "./FlowBoard"
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -62,21 +65,11 @@ const QUEUE_STATUSES = new Set<AppointmentStatus>([
   "DONE",
 ])
 
-const INTAKE_BADGES = {
-  screening: {
-    label: "Đang sàng lọc",
-    className: "border-violet-200 bg-violet-50 text-violet-700",
-  },
-  ready: {
-    label: "Sẵn sàng khám",
-    className: "border-emerald-600 bg-emerald-600 text-white",
-  },
-} as const
-
-/** Khách đã đến thì hiện tiến độ sàng lọc thay cho trạng thái lịch hẹn. */
+/** Khách đã đến thì hiện bước trong quy trình thay cho trạng thái lịch hẹn. */
 function statusBadge(appointment: Appointment) {
-  if (appointment.status === "CHECKED_IN" && appointment.intakeStatus) {
-    return INTAKE_BADGES[appointment.intakeStatus]
+  if (appointment.status === "CHECKED_IN" && appointment.stage) {
+    const step = getFlowStep(appointment.stage)
+    return { label: step.label, className: step.badge }
   }
   return {
     label: APPOINTMENT_STATUS_LABELS[appointment.status],
@@ -120,6 +113,7 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState<QueueFilter>("all")
+  const [layout, setLayout] = useState<"list" | "flow">("flow")
 
   const {
     data: appointments = [],
@@ -242,99 +236,146 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
         <span className="ml-auto text-[11px] text-slate-400">
           Tự cập nhật mỗi 30 giây
         </span>
+        <div
+          role="group"
+          aria-label="Kiểu hiển thị"
+          className="inline-flex rounded-lg bg-slate-100 p-0.5"
+        >
+          {(
+            [
+              { value: "flow", label: "Quy trình", icon: KanbanSquare },
+              { value: "list", label: "Danh sách", icon: List },
+            ] as const
+          ).map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={layout === value}
+              onClick={() => setLayout(value)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                layout === value
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800"
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-100">
-        {isLoading || !clinicId ? (
-          <div className="space-y-3 p-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-10 w-full" />
-            ))}
-          </div>
-        ) : isError ? (
-          <p className="p-8 text-center text-sm text-red-600">
-            Không tải được lịch hôm nay. Vui lòng thử lại.
+      {layout === "flow" && !isLoading && !isError && clinicId ? (
+        visible.length === 0 ? (
+          <p className="rounded-lg border border-slate-100 p-10 text-center text-sm text-slate-500">
+            {queue.length === 0
+              ? "Hôm nay chưa có lịch hẹn nào"
+              : "Không có khách phù hợp"}
           </p>
-        ) : visible.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm font-medium text-slate-700">
-              {queue.length === 0
-                ? "Hôm nay chưa có lịch hẹn nào"
-                : "Không có khách phù hợp"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              {queue.length === 0
-                ? "Khách vãng lai: dùng nút Check-in ở tab Tất cả khách hoặc Khách mới."
-                : "Thử đổi bộ lọc trạng thái hoặc từ khóa tìm kiếm."}
-            </p>
-          </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
-            {visible.map((appointment) => {
-              const canCheckIn = canCheckInAppointment(
-                appointment.status,
-                appointment.visitId
-              )
-              const badge = statusBadge(appointment)
-              return (
-                <li
-                  key={appointment.id}
-                  className="flex items-center gap-4 px-4 py-3"
-                >
-                  <span className="w-14 shrink-0 text-sm font-semibold text-slate-800 tabular-nums">
-                    {formatTime(appointment.scheduledAt)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-800">
-                      {appointment.patient?.fullName ?? "Khách hàng"}
-                    </p>
-                    <p className="truncate text-xs text-slate-500">
-                      {appointment.patient?.patientCode}
-                      {appointment.serviceName
-                        ? ` · ${appointment.serviceName}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="hidden w-40 shrink-0 truncate text-xs text-slate-600 md:block">
-                    {appointment.doctorName ?? "Chưa phân công"}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={cn("shrink-0", badge.className)}
+          <FlowBoard
+            appointments={visible}
+            onOpenProfile={openProfile}
+            onCheckIn={(appointment) => checkInMutation.mutate(appointment)}
+            checkInBusyId={
+              checkingInId ?? (checkInMutation.isPending ? "" : undefined)
+            }
+          />
+        )
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-slate-100">
+          {isLoading || !clinicId ? (
+            <div className="space-y-3 p-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton key={index} className="h-10 w-full" />
+              ))}
+            </div>
+          ) : isError ? (
+            <p className="p-8 text-center text-sm text-red-600">
+              Không tải được lịch hôm nay. Vui lòng thử lại.
+            </p>
+          ) : visible.length === 0 ? (
+            <div className="p-10 text-center">
+              <p className="text-sm font-medium text-slate-700">
+                {queue.length === 0
+                  ? "Hôm nay chưa có lịch hẹn nào"
+                  : "Không có khách phù hợp"}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {queue.length === 0
+                  ? "Khách vãng lai: dùng nút Check-in ở tab Tất cả khách hoặc Khách mới."
+                  : "Thử đổi bộ lọc trạng thái hoặc từ khóa tìm kiếm."}
+              </p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {visible.map((appointment) => {
+                const canCheckIn = canCheckInAppointment(
+                  appointment.status,
+                  appointment.visitId
+                )
+                const badge = statusBadge(appointment)
+                return (
+                  <li
+                    key={appointment.id}
+                    className="flex items-center gap-4 px-4 py-3"
                   >
-                    {badge.label}
-                  </Badge>
-                  <div className="flex w-28 shrink-0 justify-end">
-                    {canCheckIn ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-8 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                        disabled={checkInMutation.isPending}
-                        onClick={() => checkInMutation.mutate(appointment)}
-                      >
-                        <LogIn className="h-3.5 w-3.5" />
-                        {checkingInId === appointment.id
-                          ? "Đang..."
-                          : "Check-in"}
-                      </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 text-xs"
-                        onClick={() => openProfile(appointment.patientId)}
-                      >
-                        Mở hồ sơ
-                      </Button>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+                    <span className="w-14 shrink-0 text-sm font-semibold text-slate-800 tabular-nums">
+                      {formatTime(appointment.scheduledAt)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-800">
+                        {appointment.patient?.fullName ?? "Khách hàng"}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {appointment.patient?.patientCode}
+                        {appointment.serviceName
+                          ? ` · ${appointment.serviceName}`
+                          : ""}
+                      </p>
+                    </div>
+                    <span className="hidden w-40 shrink-0 truncate text-xs text-slate-600 md:block">
+                      {appointment.doctorName ?? "Chưa phân công"}
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className={cn("shrink-0", badge.className)}
+                    >
+                      {badge.label}
+                    </Badge>
+                    <div className="flex w-28 shrink-0 justify-end">
+                      {canCheckIn ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 gap-1.5 border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                          disabled={checkInMutation.isPending}
+                          onClick={() => checkInMutation.mutate(appointment)}
+                        >
+                          <LogIn className="h-3.5 w-3.5" />
+                          {checkingInId === appointment.id
+                            ? "Đang..."
+                            : "Check-in"}
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 text-xs"
+                          onClick={() => openProfile(appointment.patientId)}
+                        >
+                          Mở hồ sơ
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -20,6 +20,7 @@ const API_PATHS = {
     create: "/appointments",
     update: (id: string) => `/appointments/${id}`,
     checkIn: (id: string) => `/appointments/${id}/check-in`,
+    stage: (id: string) => `/appointments/${id}/stage`,
   },
   serviceCatalog: {
     groups: {
