@@ -1,6 +1,7 @@
-import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useEffect, useMemo } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 
 import { toast } from "sonner"
 
@@ -14,7 +15,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 import { Separator } from "@/components/ui/separator"
-import type { Appointment } from "@/app/appointments/services/appointmentService"
+import type {
+  Appointment,
+  AppointmentStatus,
+} from "@/app/appointments/services/appointmentService"
 import {
   DEFAULT_APPOINTMENT_DURATION_MINUTES,
   canCancelAppointment,
@@ -41,6 +45,19 @@ import {
   staffNameById,
   useStaffPickerOptions,
 } from "@/hooks/use-staff-picker-options"
+import { roomOptionsQueryOptions } from "@/app/rooms/queries/room-query"
+import {
+  NO_ROOM_VALUE,
+  buildBedSelectOptions,
+  buildRoomSelectOptions,
+} from "@/app/rooms/utils/room-options"
+
+/** Lịch đã kết thúc: không xếp phòng nữa. */
+const ROOM_LOCKED_STATUSES: readonly AppointmentStatus[] = [
+  "DONE",
+  "CANCELLED",
+  "NO_SHOW",
+]
 
 export interface AppointmentDialogContext {
   mode: "create" | "edit"
@@ -80,6 +97,8 @@ function buildDefaultValues(
       assistantId: context.appointment.assistantId ?? "",
       note: context.appointment.note ?? "",
       status: context.appointment.status,
+      roomId: context.appointment.roomId ?? "",
+      bedId: context.appointment.bedId ?? "",
     }
   }
 
@@ -100,6 +119,8 @@ function buildDefaultValues(
       assistantId: "",
       note: "",
       status: "BOOKED",
+      roomId: "",
+      bedId: "",
     }
   }
 
@@ -111,6 +132,8 @@ function buildDefaultValues(
     assistantId: "",
     note: "",
     status: "BOOKED",
+    roomId: "",
+    bedId: "",
   }
 }
 
@@ -137,6 +160,36 @@ export function AppointmentDialog({
     resolver: zodResolver(appointmentFormSchema),
     defaultValues: buildDefaultValues(context),
   })
+
+  const { data: roomOptions = [] } = useQuery(
+    roomOptionsQueryOptions(clinicId, open)
+  )
+  const selectedRoomId = useWatch({ control: form.control, name: "roomId" })
+  const selectedRoom = roomOptions.find((room) => room.id === selectedRoomId)
+  // Chưa tiếp nhận: chỉ phòng dùng cho lịch hẹn (BE cũng chặn). Đã tiếp nhận: chuyển phòng nào cũng
+  // được. Giữ phòng lịch đang gán để ô chọn không trống với lịch cũ.
+  const isCheckedIn = appointment?.status === "CHECKED_IN"
+  const currentRoomId = appointment?.roomId ?? null
+  const roomSelectOptions = useMemo(
+    () =>
+      buildRoomSelectOptions(
+        isCheckedIn
+          ? roomOptions
+          : roomOptions.filter(
+              (room) => room.forAppointments || room.id === currentRoomId
+            )
+      ),
+    [roomOptions, isCheckedIn, currentRoomId]
+  )
+  // Lịch đang nằm ở giường đó thì giường không tính là "có người" với chính nó.
+  const ownBedId =
+    appointment?.status === "CHECKED_IN" ? appointment.bedId : null
+  const bedSelectOptions = useMemo(
+    () => buildBedSelectOptions(selectedRoom, ownBedId),
+    [selectedRoom, ownBedId]
+  )
+  const isRoomLocked =
+    appointment != null && ROOM_LOCKED_STATUSES.includes(appointment.status)
 
   useEffect(() => {
     if (!open) return
@@ -179,9 +232,41 @@ export function AppointmentDialog({
   const showStatusSelect =
     isEdit && appointment != null && statusOptions.length > 0
 
+  /**
+   * Phòng/giường từ form. Phòng tính theo giường mà chưa chọn giường thì báo lỗi ở ô
+   * Giường và trả null (BE cũng chặn).
+   */
+  const resolvePlacement = (
+    values: AppointmentFormValues
+  ): { roomId: string | null; bedId: string | null } | null => {
+    const roomId =
+      values.roomId && values.roomId !== NO_ROOM_VALUE ? values.roomId : null
+    const room = roomOptions.find((option) => option.id === roomId)
+    // Phòng không có trong danh sách (đã ngừng, hoặc chưa tải xong): giữ nguyên giường,
+    // để BE coi là không đổi chỗ thay vì báo lỗi khi chỉ sửa ghi chú.
+    const keptBedId = values.bedId || null
+    const bedId = !roomId
+      ? null
+      : room
+        ? room.hasBeds
+          ? keptBedId
+          : null
+        : keptBedId
+    if (room?.hasBeds && !bedId) {
+      form.setError("bedId", { message: "Vui lòng chọn giường" })
+      return null
+    }
+    return { roomId, bedId }
+  }
+
   const handleCheckIn = async () => {
     if (!appointment) return
-    await checkInMutation.mutateAsync(appointment.id)
+    const placement = resolvePlacement(form.getValues())
+    if (!placement) return
+    await checkInMutation.mutateAsync({
+      id: appointment.id,
+      payload: placement,
+    })
     onOpenChange(false)
   }
 
@@ -212,6 +297,9 @@ export function AppointmentDialog({
       return
     }
 
+    const placement = resolvePlacement(values)
+    if (!placement) return
+
     await createMutation.mutateAsync({
       patientId,
       scheduledAt: start.toISOString(),
@@ -222,6 +310,8 @@ export function AppointmentDialog({
       assistantName: staff.assistantName,
       note: values.note?.trim() || undefined,
       clinicId: clinicId ?? undefined,
+      roomId: placement.roomId ?? undefined,
+      bedId: placement.bedId ?? undefined,
     })
     onOpenChange(false)
   }
@@ -239,6 +329,8 @@ export function AppointmentDialog({
     const staff = resolveStaffPayload(values)
 
     if (isEdit && appointment) {
+      const placement = resolvePlacement(values)
+      if (!placement) return
       await updateMutation.mutateAsync({
         id: appointment.id,
         payload: {
@@ -250,6 +342,8 @@ export function AppointmentDialog({
           assistantName: staff.assistantName,
           note: values.note?.trim() || undefined,
           status: values.status,
+          roomId: placement.roomId,
+          bedId: placement.bedId,
         },
       })
       onOpenChange(false)
@@ -395,6 +489,32 @@ export function AppointmentDialog({
             placeholder="Chọn trợ lý (tuỳ chọn)"
             options={assistantOptions}
           />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormSelect
+              control={form.control}
+              name="roomId"
+              label="Phòng"
+              placeholder="Chọn phòng (tuỳ chọn)"
+              options={roomSelectOptions}
+              disabled={isRoomLocked}
+              onValueChange={() => {
+                // Giường thuộc phòng cũ: chọn phòng khác thì chọn lại giường.
+                form.setValue("bedId", "")
+                form.clearErrors("bedId")
+              }}
+            />
+            {selectedRoom?.hasBeds ? (
+              <FormSelect
+                control={form.control}
+                name="bedId"
+                label="Giường"
+                placeholder="Chọn giường"
+                options={bedSelectOptions}
+                disabled={isRoomLocked}
+                required
+              />
+            ) : null}
+          </div>
           <FormTextarea control={form.control} name="note" label="Ghi chú" />
 
           {showStatusSelect ? (

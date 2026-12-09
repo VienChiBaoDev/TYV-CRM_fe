@@ -20,6 +20,7 @@ import {
 } from "@/app/appointments/services/appointmentService"
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
 import { patientKeys } from "@/app/medical-records/queries/patient-query"
+import { roomKeys } from "@/app/rooms/queries/room-query"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -181,10 +182,11 @@ export function TodayQueue({ clinicId, searchText }: TodayQueueProps) {
 
   const checkInMutation = useMutation({
     mutationFn: (appointment: Appointment) =>
-      checkInAppointment(appointment.id),
+      checkInAppointment(appointment.id, {}),
     onSuccess: (_data, appointment) => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
       queryClient.invalidateQueries({ queryKey: patientKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       queryClient.invalidateQueries({
         queryKey: medicalRecordKeys.detail(appointment.patientId),
       })

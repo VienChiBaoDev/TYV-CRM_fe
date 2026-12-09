@@ -31,6 +31,7 @@ export const PERMISSIONS = {
   PHARMACY_REPORT: "pharmacy:report",
   PHARMACY_READ: "pharmacy:read",
   PHARMACY_FULFILL: "pharmacy:fulfill",
+  SETTINGS_ROOMS: "settings:rooms",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -120,6 +121,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         label: "Quản lý tài khoản ngân hàng",
       },
       { code: PERMISSIONS.SETTINGS_ROLES, label: "Quản lý vai trò" },
+      { code: PERMISSIONS.SETTINGS_ROOMS, label: "Quản lý phòng" },
     ],
   },
 ]

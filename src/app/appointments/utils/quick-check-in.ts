@@ -66,5 +66,6 @@ export async function quickCheckIn(
   input: TodayAppointmentInput
 ): Promise<Appointment> {
   const appointment = await createTodayAppointment(input)
-  return checkInAppointment(appointment.id)
+  // Không gửi phòng/giường: BE giữ chỗ đã gán cho lịch
+  return checkInAppointment(appointment.id, {})
 }

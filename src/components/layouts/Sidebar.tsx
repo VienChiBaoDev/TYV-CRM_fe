@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Calendar,
   CalendarClock,
+  DoorOpen,
   Users,
   Briefcase,
   TrendingUp,
@@ -66,6 +67,11 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
     label: "Lịch làm việc",
     icon: <CalendarClock className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.SHIFTS_READ],
+  },
+  {
+    to: urlPaths.roomBoard,
+    label: "Sơ đồ phòng",
+    icon: <DoorOpen className="h-4.5 w-4.5" />,
   },
   {
     to: urlPaths.medicalRecordList,
@@ -137,6 +143,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
       PERMISSIONS.SETTINGS_BANKS,
       PERMISSIONS.SETTINGS_ROLES,
     ],
+  },
+  {
+    to: urlPaths.roomManagement,
+    label: "Quản lý phòng",
+    icon: <DoorOpen className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.SETTINGS_ROOMS],
   },
 ]
 
@@ -250,13 +262,13 @@ interface ScrollFadeState {
 }
 
 function SidebarNavScroll({
-  showSettings,
   operationItems,
   salesItems,
+  adminItems,
 }: {
-  showSettings: boolean
   operationItems: NavItem[]
   salesItems: NavItem[]
+  adminItems: NavItem[]
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [fade, setFade] = useState<ScrollFadeState>({
@@ -294,7 +306,7 @@ function SidebarNavScroll({
     }
 
     return () => resizeObserver.disconnect()
-  }, [showSettings, operationItems, salesItems, updateScrollFade])
+  }, [operationItems, salesItems, adminItems, updateScrollFade])
 
   return (
     <div className="relative min-h-0 overflow-hidden">
@@ -311,8 +323,8 @@ function SidebarNavScroll({
           {salesItems.length > 0 ? (
             <NavGroup title="BÁN HÀNG" items={salesItems} />
           ) : null}
-          {showSettings ? (
-            <NavGroup title="QUẢN TRỊ" items={ADMIN_NAV_ITEMS} />
+          {adminItems.length > 0 ? (
+            <NavGroup title="QUẢN TRỊ" items={adminItems} />
           ) : null}
         </nav>
       </div>
@@ -356,14 +368,9 @@ export function Sidebar({
     useActiveClinic()
   const setActiveClinicId = useClinicStore((state) => state.setActiveClinicId)
   const activeClinicName = activeClinic?.name ?? null
-  const showSettings = userHasAnyPermission(user, [
-    PERMISSIONS.SETTINGS_STAFF,
-    PERMISSIONS.SETTINGS_CLINICS,
-    PERMISSIONS.SETTINGS_BANKS,
-    PERMISSIONS.SETTINGS_ROLES,
-  ])
   const operationItems = filterNavItems(OPERATION_NAV_ITEMS, user)
   const salesItems = filterNavItems(SALES_NAV_ITEMS, user)
+  const adminItems = filterNavItems(ADMIN_NAV_ITEMS, user)
 
   const prevPathRef = useRef(location.pathname)
 
@@ -472,9 +479,9 @@ export function Sidebar({
       </div>
 
       <SidebarNavScroll
-        showSettings={showSettings}
         operationItems={operationItems}
         salesItems={salesItems}
+        adminItems={adminItems}
       />
 
       <div className="border-t border-[#f8e3a3]/40 bg-sidebar-primary/40 p-4 text-[11px] text-sidebar-primary-foreground">

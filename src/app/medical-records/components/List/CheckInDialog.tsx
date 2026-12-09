@@ -20,6 +20,7 @@ import {
 import { quickCheckIn } from "@/app/appointments/utils/quick-check-in"
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
 import { patientKeys } from "@/app/medical-records/queries/patient-query"
+import { roomKeys } from "@/app/rooms/queries/room-query"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -132,6 +133,7 @@ export function CheckInDialog({
 
   const handleSuccess = (message: string) => {
     queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+    queryClient.invalidateQueries({ queryKey: roomKeys.all })
     queryClient.invalidateQueries({ queryKey: patientKeys.all })
     if (patient) {
       queryClient.invalidateQueries({
@@ -145,7 +147,8 @@ export function CheckInDialog({
   }
 
   const confirmMutation = useMutation({
-    mutationFn: (appointmentId: string) => checkInAppointment(appointmentId),
+    mutationFn: (appointmentId: string) =>
+      checkInAppointment(appointmentId, {}),
     onSuccess: () =>
       handleSuccess(`Đã check-in ${patient?.fullName ?? "khách hàng"}`),
     onError: (error) => {

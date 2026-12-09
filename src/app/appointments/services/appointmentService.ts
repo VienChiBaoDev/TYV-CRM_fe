@@ -30,6 +30,8 @@ export interface CreateAppointmentPayload {
   note?: string
   serviceName?: string
   clinicId?: string
+  roomId?: string
+  bedId?: string
 }
 
 export interface UpdateAppointmentPayload {
@@ -42,6 +44,20 @@ export interface UpdateAppointmentPayload {
   clinicId?: string
   status?: AppointmentStatus
   note?: string
+  /** null = bỏ phòng/giường. */
+  roomId?: string | null
+  bedId?: string | null
+}
+
+/** Phòng/giường chọn lúc tiếp nhận. Bỏ trống = giữ chỗ đã gán, null = bỏ chỗ. */
+export interface CheckInAppointmentPayload {
+  roomId?: string | null
+  bedId?: string | null
+}
+
+export interface AppointmentPlaceRef {
+  id: string
+  name: string
 }
 
 export interface Appointment {
@@ -58,11 +74,16 @@ export interface Appointment {
   note: string | null
   serviceName?: string | null
   visitId: string | null
+  /** Phòng bệnh nhân nằm khi đã tiếp nhận; xong lịch thì phòng tự trống. */
+  roomId: string | null
+  bedId: string | null
   createdAt: string
   updatedAt: string
   patient?: AppointmentPatient
   /** Chỉ có ở API danh sách: tiến độ phiếu lâm sàng của lần khám */
   intakeStatus?: "screening" | "ready" | null
+  room?: AppointmentPlaceRef | null
+  bed?: AppointmentPlaceRef | null
 }
 
 interface FetchAppointmentsParams {
@@ -114,9 +135,13 @@ export async function cancelAppointment(id: string): Promise<Appointment> {
   return data
 }
 
-export async function checkInAppointment(id: string): Promise<Appointment> {
+export async function checkInAppointment(
+  id: string,
+  payload: CheckInAppointmentPayload
+): Promise<Appointment> {
   const { data } = await httpService.post<Appointment>(
-    API_PATHS.appointments.checkIn(id)
+    API_PATHS.appointments.checkIn(id),
+    payload
   )
   return data
 }

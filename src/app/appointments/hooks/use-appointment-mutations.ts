@@ -5,10 +5,12 @@ import {
   cancelAppointment,
   createAppointment,
   updateAppointment,
+  type CheckInAppointmentPayload,
   type CreateAppointmentPayload,
   type UpdateAppointmentPayload,
   checkInAppointment,
 } from "@/app/appointments/services/appointmentService"
+import { roomKeys } from "@/app/rooms/queries/room-query"
 import { appointmentKeys } from "../queries/appointment-query"
 import { isAxiosError } from "axios"
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
@@ -42,6 +44,8 @@ export function useUpdateAppointmentMutation() {
     }) => updateAppointment(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      // Đổi phòng/giường hoặc xong lịch (DONE) làm đổi sơ đồ phòng.
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       toast.success("Đã cập nhật lịch hẹn")
     },
     onError: (error) => {
@@ -57,6 +61,7 @@ export function useCancelAppointmentMutation() {
     mutationFn: (id: string) => cancelAppointment(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       toast.success("Đã hủy lịch hẹn")
     },
     onError: (error) => {
@@ -77,9 +82,16 @@ export function useCheckInAppointmentMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => checkInAppointment(id),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: CheckInAppointmentPayload
+    }) => checkInAppointment(id, payload),
     onSuccess: (appointment) => {
       queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      queryClient.invalidateQueries({ queryKey: roomKeys.all })
       queryClient.invalidateQueries({
         queryKey: medicalRecordKeys.detail(appointment.patientId),
       })

@@ -138,6 +138,29 @@ const API_PATHS = {
     pharmacyOrderReport: (patientId: string, visitId: string) =>
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders`,
   },
+  rooms: {
+    list: "/rooms",
+    options: "/rooms/options",
+    board: "/rooms/board",
+    create: "/rooms",
+    update: (id: string) => `/rooms/${id}`,
+    delete: (id: string) => `/rooms/${id}`,
+  },
+  floors: {
+    list: "/floors",
+    create: "/floors",
+    update: (id: string) => `/floors/${id}`,
+    delete: (id: string) => `/floors/${id}`,
+  },
+  beds: {
+    move: (id: string) => `/beds/${id}/move`,
+  },
+  roomTypes: {
+    list: "/room-types",
+    create: "/room-types",
+    update: (id: string) => `/room-types/${id}`,
+    delete: (id: string) => `/room-types/${id}`,
+  },
 }
 
 export default API_PATHS
