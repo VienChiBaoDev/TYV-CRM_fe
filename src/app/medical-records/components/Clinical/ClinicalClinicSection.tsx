@@ -1,14 +1,10 @@
 import { INFECTION_CONTROL_ITEMS } from "@/app/medical-records/constants/clinical-intake"
+import { SelectField } from "@/components/FieldCustom/SelectField"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
-import {
-  ClearableSelect,
-  Field,
-  Section,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Field, Section, type SectionProps } from "./ClinicalFields"
 
 /** Kiểm soát nhiễm khuẩn và phần dành cho phòng khám. */
 export function ClinicalClinicSection({
@@ -71,7 +67,7 @@ export function ClinicalClinicSection({
           />
         )}
         <Field label="Bác sĩ trợ lý kiểm tra" className="mt-3 sm:max-w-xs">
-          <ClearableSelect
+          <SelectField
             value={form.checkedById}
             onChange={(value) => setField("checkedById", value)}
             emptyLabel="— chọn —"

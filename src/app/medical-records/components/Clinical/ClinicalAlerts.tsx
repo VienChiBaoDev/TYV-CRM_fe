@@ -3,7 +3,10 @@ import { AlertTriangle, Info, ShieldAlert } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { Section } from "./ClinicalFields"
-import type { AlertLevel, ClinicalAlert } from "./clinical-form"
+import type {
+  AlertLevel,
+  ClinicalAlert,
+} from "@/app/medical-records/utils/clinical-intake"
 
 const LEVEL_STYLE: Record<AlertLevel, { box: string; icon: typeof Info }> = {
   danger: {

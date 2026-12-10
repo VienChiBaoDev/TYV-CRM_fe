@@ -1,10 +1,5 @@
 import type { ReactNode } from "react"
 
-import { MultiSelect } from "@/components/FieldCustom/MultiSelect"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
-import type { Gender } from "@/app/medical-records/services/patient-api"
 import {
   GENDER_LABELS,
   OCCUPATION_OPTIONS,
@@ -12,9 +7,19 @@ import {
   SERVICE_OPTIONS,
   SOURCE_OPTIONS,
   SPECIAL_NEEDS,
-  type PatientFormState,
-  type SetPatientField,
-} from "./patientForm"
+} from "@/app/medical-records/constants/patient-create"
+import type {
+  PatientFormState,
+  SetPatientField,
+} from "@/app/medical-records/schemas/patient-create-form"
+import type { Gender } from "@/app/medical-records/services/patient-api"
+import { MultiSelect } from "@/components/FieldCustom/MultiSelect"
+import { SelectField } from "@/components/FieldCustom/SelectField"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import { cn } from "@/lib/utils"
 import { AddressPicker } from "./AddressPicker"
 import { AppointmentTimePicker } from "./AppointmentTimePicker"
 import { BirthDatePicker } from "./BirthDatePicker"
@@ -25,25 +30,56 @@ interface PatientIntakeFormProps {
   setField: SetPatientField
 }
 
-const CONTROL_CLASS = "h-9 bg-white text-sm"
-const SELECT_CLASS =
-  "h-9 w-full rounded-lg border border-input bg-white px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+// Cao bằng MultiSelect (min-h-9) để các ô trong một hàng thẳng nhau
+const CONTROL_CLASS = "h-9 bg-white"
+const SELECT_CLASS = "w-full bg-white data-[size=default]:h-9"
+const LABEL_CLASS = "text-xs font-normal text-muted-foreground"
 
+const GENDER_OPTIONS = (["MALE", "FEMALE"] as const).map((value) => ({
+  value,
+  label: GENDER_LABELS[value],
+}))
+const toOptions = (items: readonly string[]) =>
+  items.map((item) => ({ value: item, label: item }))
+
+/** htmlFor: bộ chọn có nhiều nút bên trong nên gắn nhãn theo id thay vì bọc trong <label>. */
 function Field({
   label,
+  htmlFor,
   className,
   children,
 }: {
   label: string
+  htmlFor?: string
   className?: string
   children: ReactNode
 }) {
+  if (htmlFor) {
+    return (
+      <div className={cn("flex min-w-0 flex-col gap-1", className)}>
+        <Label htmlFor={htmlFor} className={LABEL_CLASS}>
+          {label}
+        </Label>
+        {children}
+      </div>
+    )
+  }
   return (
-    <label className={`flex min-w-0 flex-col gap-1 ${className ?? ""}`}>
-      <span className="text-xs text-stone-500">{label}</span>
+    <Label
+      className={cn(
+        "min-w-0 flex-col items-stretch gap-1 font-normal",
+        className
+      )}
+    >
+      <span className="text-xs text-muted-foreground">{label}</span>
       {children}
-    </label>
+    </Label>
   )
+}
+
+/** Nhãn cho MultiSelect: không gắn với ô, vì bấm nhãn sẽ kích hoạt nút xoá badge đầu tiên. */
+function GroupLabel({ children }: { children: ReactNode }) {
+  return <span className="text-xs text-muted-foreground">{children}</span>
 }
 
 export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
@@ -60,31 +96,22 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             onChange={(e) => setField("fullName", e.target.value)}
           />
         </Field>
-        {/* Bộ chọn có nhiều nút bên trong nên không bọc bằng <label> */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="intake-birth" className="text-xs text-stone-500">
-            Ngày sinh
-          </label>
+        <Field label="Ngày sinh" htmlFor="intake-birth">
           <BirthDatePicker
             id="intake-birth"
             value={form.birth}
             onChange={(value) => setField("birth", value)}
           />
-        </div>
+        </Field>
         <Field label="Giới">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.gender}
-            onChange={(e) => setField("gender", e.target.value as Gender)}
-          >
-            <option value="MALE">{GENDER_LABELS.MALE}</option>
-            <option value="FEMALE">{GENDER_LABELS.FEMALE}</option>
-          </select>
+            onChange={(value) => setField("gender", value as Gender)}
+            options={GENDER_OPTIONS}
+          />
         </Field>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="intake-phone" className="text-xs text-stone-500">
-            Số điện thoại
-          </label>
+        <Field label="Số điện thoại" htmlFor="intake-phone">
           <PhoneInput
             id="intake-phone"
             country={form.phoneCountry}
@@ -92,25 +119,17 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             onCountryChange={(code) => setField("phoneCountry", code)}
             onChange={(value) => setField("phone", value)}
           />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="intake-address" className="text-xs text-stone-500">
-            Địa chỉ
-          </label>
+        </Field>
+        <Field label="Địa chỉ" htmlFor="intake-address">
           <AddressPicker id="intake-address" form={form} setField={setField} />
-        </div>
+        </Field>
         <Field label="Nguồn">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.source}
-            onChange={(e) => setField("source", e.target.value)}
-          >
-            {SOURCE_OPTIONS.map((source) => (
-              <option key={source} value={source}>
-                {source}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField("source", value)}
+            options={toOptions(SOURCE_OPTIONS)}
+          />
         </Field>
       </div>
 
@@ -128,13 +147,7 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             }
           />
         </Field>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label
-            htmlFor="intake-relative-phone"
-            className="text-xs text-stone-500"
-          >
-            SĐT người thân
-          </label>
+        <Field label="SĐT người thân" htmlFor="intake-relative-phone">
           <PhoneInput
             id="intake-relative-phone"
             country={form.relativePhoneCountry}
@@ -142,40 +155,30 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             onCountryChange={(code) => setField("relativePhoneCountry", code)}
             onChange={(value) => setField("relativePhone", value)}
           />
-        </div>
+        </Field>
         <Field label="Quan hệ với khách">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.relativeRelationship}
-            onChange={(e) => setField("relativeRelationship", e.target.value)}
-          >
-            <option value="">Chọn quan hệ</option>
-            {RELATIONSHIP_OPTIONS.map((relationship) => (
-              <option key={relationship} value={relationship}>
-                {relationship}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField("relativeRelationship", value)}
+            emptyLabel="Chọn quan hệ"
+            options={toOptions(RELATIONSHIP_OPTIONS)}
+          />
         </Field>
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
         <Field label="Nghề nghiệp">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.occupation}
-            onChange={(e) => setField("occupation", e.target.value)}
-          >
-            <option value="">Chọn nghề nghiệp</option>
-            {OCCUPATION_OPTIONS.map((occupation) => (
-              <option key={occupation} value={occupation}>
-                {occupation}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField("occupation", value)}
+            emptyLabel="Chọn nghề nghiệp"
+            options={toOptions(OCCUPATION_OPTIONS)}
+          />
         </Field>
         <div className="flex min-w-0 flex-col gap-1 sm:col-span-2">
-          <span className="text-xs text-stone-500">Đối tượng khách hàng</span>
+          <GroupLabel>Đối tượng khách hàng</GroupLabel>
           <MultiSelect
             options={SPECIAL_NEEDS.map((need) => ({
               value: need.key,
@@ -213,32 +216,27 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
                 setField("roomTemperature", e.target.value.replace(/\D/g, ""))
               }
             />
-            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-stone-500">
+            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">
               °C
             </span>
           </div>
         </Field>
         <Field label="Giới tính KTV mong muốn">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.preferredTherapistGender}
-            onChange={(e) =>
-              setField(
-                "preferredTherapistGender",
-                e.target.value as Gender | ""
-              )
+            onChange={(value) =>
+              setField("preferredTherapistGender", value as Gender | "")
             }
-          >
-            <option value="">Không yêu cầu</option>
-            <option value="MALE">{GENDER_LABELS.MALE}</option>
-            <option value="FEMALE">{GENDER_LABELS.FEMALE}</option>
-          </select>
+            emptyLabel="Không yêu cầu"
+            options={GENDER_OPTIONS}
+          />
         </Field>
       </div>
 
       <Field label="Ghi chú nhu cầu">
         <Textarea
-          className="min-h-[60px] bg-white text-sm"
+          className="min-h-[60px] bg-white"
           value={form.needsNote}
           onChange={(e) => setField("needsNote", e.target.value)}
         />
@@ -246,56 +244,39 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-6">
         <Field label="Dịch vụ">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.serviceName}
-            onChange={(e) => setField("serviceName", e.target.value)}
-          >
-            {/* Chỉ hiện khi chưa chọn, không nằm trong danh sách xổ xuống */}
-            <option value="" disabled hidden>
-              Chọn dịch vụ
-            </option>
-            {SERVICE_OPTIONS.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField("serviceName", value)}
+            placeholder="Chọn dịch vụ"
+            options={toOptions(SERVICE_OPTIONS)}
+          />
         </Field>
-        <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor="intake-time" className="text-xs text-stone-500">
-            Giờ hẹn
-          </label>
+        <Field label="Giờ hẹn" htmlFor="intake-time">
           <AppointmentTimePicker
             id="intake-time"
             value={form.appointmentTime}
             onChange={(value) => setField("appointmentTime", value)}
           />
-        </div>
+        </Field>
       </div>
 
-      {/* Không dùng <label> ở đây: bấm nhãn sẽ kích hoạt nút xoá badge đầu tiên */}
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
         <Field label="Lễ tân tiếp đón (không bắt buộc)">
-          <select
+          <SelectField
             className={SELECT_CLASS}
             value={form.receptionistId}
-            onChange={(e) => setField("receptionistId", e.target.value)}
-          >
-            <option value="">
-              {receptionistOptions.length
+            onChange={(value) => setField("receptionistId", value)}
+            emptyLabel={
+              receptionistOptions.length
                 ? "Chọn lễ tân"
-                : "Chưa có tài khoản lễ tân"}
-            </option>
-            {receptionistOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+                : "Chưa có tài khoản lễ tân"
+            }
+            options={receptionistOptions}
+          />
         </Field>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-xs text-stone-500">Bác sĩ phụ trách</span>
+          <GroupLabel>Bác sĩ phụ trách</GroupLabel>
           <MultiSelect
             options={doctorOptions}
             value={form.assignedDoctorIds}
@@ -307,9 +288,7 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-xs text-stone-500">
-            Trợ lý phụ trách (không bắt buộc)
-          </span>
+          <GroupLabel>Trợ lý phụ trách (không bắt buộc)</GroupLabel>
           <MultiSelect
             options={assistantOptions}
             value={form.assignedAssistantIds}

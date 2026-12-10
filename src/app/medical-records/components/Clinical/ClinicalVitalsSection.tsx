@@ -1,5 +1,8 @@
 import { Input } from "@/components/ui/input"
-import { computeBmi, sanitizeNumber } from "./clinical-form"
+import {
+  computeBmi,
+  sanitizeNumber,
+} from "@/app/medical-records/utils/clinical-intake"
 import { Field, Section, type SectionProps } from "./ClinicalFields"
 
 type VitalKey =

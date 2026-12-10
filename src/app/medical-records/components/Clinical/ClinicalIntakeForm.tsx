@@ -5,17 +5,17 @@ import {
   useMarkVisitReadyMutation,
   useSaveVisitIntakeMutation,
 } from "@/app/medical-records/hooks/use-visit-intake-mutations"
+import {
+  formToPayload,
+  intakeToForm,
+} from "@/app/medical-records/mappers/map-visit-intake-form"
+import type { ClinicalFormState } from "@/app/medical-records/schemas/clinical-intake-form"
 import type { VisitIntake } from "@/app/medical-records/services/visit-intake-api"
+import { buildClinicalAlerts } from "@/app/medical-records/utils/clinical-intake"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
-import {
-  buildClinicalAlerts,
-  formToPayload,
-  intakeToForm,
-  type ClinicalFormState,
-} from "./clinical-form"
 import { ClinicalAlerts } from "./ClinicalAlerts"
 import { ClinicalClinicSection } from "./ClinicalClinicSection"
 import type { SetClinicalField } from "./ClinicalFields"

@@ -1,6 +1,6 @@
 import { LIFE_GROUPS } from "@/app/medical-records/constants/clinical-intake"
 import { Input } from "@/components/ui/input"
-import { sanitizeNumber } from "./clinical-form"
+import { sanitizeNumber } from "@/app/medical-records/utils/clinical-intake"
 import { ChipGroup, Field, Section, type SectionProps } from "./ClinicalFields"
 
 export function ClinicalLifeSection({

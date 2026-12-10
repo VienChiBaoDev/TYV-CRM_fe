@@ -1,6 +1,13 @@
 import { Check, ChevronDown } from "lucide-react"
 import { useState } from "react"
 
+import { Button } from "@/components/ui/button"
+import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -13,7 +20,7 @@ import {
   phoneCountry,
   sanitizePhone,
   type PhoneCountryCode,
-} from "./phone"
+} from "@/app/medical-records/utils/phone"
 
 interface PhoneInputProps {
   id: string
@@ -37,51 +44,55 @@ export function PhoneInput({
     <div className="flex">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             aria-label={`Mã quốc gia: ${current.name} +${current.dial}`}
-            className="flex h-9 shrink-0 items-center gap-1 rounded-l-lg border border-r-0 border-input bg-stone-50 px-2 text-sm outline-none hover:bg-stone-100 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="gap-1 rounded-r-none border-r-0 border-input bg-muted/50 px-2 font-normal"
           >
             <span className="text-base leading-none">{current.flag}</span>
             <span className="tabular-nums">+{current.dial}</span>
-            <ChevronDown className="h-3.5 w-3.5 opacity-50" />
-          </button>
+            <ChevronDown className="size-3.5 opacity-50" />
+          </Button>
         </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="max-h-60 w-60 gap-0.5 overflow-y-auto p-1"
-        >
-          {PHONE_COUNTRIES.map((item) => (
-            <button
-              key={item.code}
-              type="button"
-              onClick={() => {
-                onCountryChange(item.code)
-                // Cắt lại số đang nhập theo giới hạn của nước mới
-                onChange(sanitizePhone(value, item.code))
-                setOpen(false)
-              }}
-              className={cn(
-                "flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-[#1f4d3a]/10",
-                item.code === country && "bg-[#1f4d3a]/10 font-semibold"
-              )}
-            >
-              <span className="text-base leading-none">{item.flag}</span>
-              <span className="flex-1 truncate">{item.name}</span>
-              <span className="text-stone-500 tabular-nums">+{item.dial}</span>
-              <Check
-                className={cn(
-                  "h-3.5 w-3.5 text-[#1f4d3a]",
-                  item.code !== country && "invisible"
-                )}
-              />
-            </button>
-          ))}
+        <PopoverContent align="start" className="w-60 p-0">
+          <Command>
+            <CommandList className="max-h-60">
+              <CommandGroup>
+                {PHONE_COUNTRIES.map((item) => (
+                  <CommandItem
+                    key={item.code}
+                    value={item.code}
+                    onSelect={() => {
+                      onCountryChange(item.code)
+                      // Cắt lại số đang nhập theo giới hạn của nước mới
+                      onChange(sanitizePhone(value, item.code))
+                      setOpen(false)
+                    }}
+                    className={cn(item.code === country && "font-semibold")}
+                  >
+                    <span className="text-base leading-none">{item.flag}</span>
+                    <span className="flex-1 truncate">{item.name}</span>
+                    <span className="text-muted-foreground tabular-nums">
+                      +{item.dial}
+                    </span>
+                    <Check
+                      className={cn(
+                        "size-3.5 text-[#1f4d3a]",
+                        item.code !== country && "invisible"
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
         </PopoverContent>
       </Popover>
       <Input
         id={id}
-        className="h-9 min-w-0 rounded-l-none bg-white text-sm"
+        className="h-9 min-w-0 rounded-l-none bg-white"
         type="tel"
         inputMode="numeric"
         placeholder={country === "VN" ? "0912345678" : "Số điện thoại"}

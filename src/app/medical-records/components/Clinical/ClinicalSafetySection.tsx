@@ -3,15 +3,10 @@ import {
   SAFETY_ANSWERS,
   SAFETY_QUESTIONS,
 } from "@/app/medical-records/constants/clinical-intake"
+import { SelectField } from "@/components/FieldCustom/SelectField"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import {
-  ClearableSelect,
-  Field,
-  Section,
-  Segmented,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Field, Section, Segmented, type SectionProps } from "./ClinicalFields"
 
 export function ClinicalSafetySection({ form, setField }: SectionProps) {
   return (
@@ -73,7 +68,7 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
           </label>
         </div>
         <Field label="Thai kỳ / cho con bú">
-          <ClearableSelect
+          <SelectField
             value={form.pregnancyStatus}
             onChange={(value) => setField("pregnancyStatus", value)}
             emptyLabel="Chưa hỏi"

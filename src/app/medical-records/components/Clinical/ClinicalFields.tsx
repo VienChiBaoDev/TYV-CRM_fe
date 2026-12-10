@@ -3,15 +3,8 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import type { ClinicalFormState } from "./clinical-form"
+import type { ClinicalFormState } from "@/app/medical-records/schemas/clinical-intake-form"
 
 export type SetClinicalField = <K extends keyof ClinicalFormState>(
   key: K,
@@ -66,41 +59,6 @@ export function Field({
       <span className="text-xs text-muted-foreground">{label}</span>
       {children}
     </Label>
-  )
-}
-
-// Radix Select không nhận value rỗng nên dùng giá trị thay thế cho "chưa chọn"
-const EMPTY = "__empty__"
-
-/** Select có một lựa chọn "trống" để bỏ chọn; value "" nghĩa là chưa chọn. */
-export function ClearableSelect({
-  value,
-  onChange,
-  emptyLabel,
-  options,
-}: {
-  value: string
-  onChange: (next: string) => void
-  emptyLabel: string
-  options: readonly { value: string; label: string }[]
-}) {
-  return (
-    <Select
-      value={value || EMPTY}
-      onValueChange={(next) => onChange(next === EMPTY ? "" : next)}
-    >
-      <SelectTrigger>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={EMPTY}>{emptyLabel}</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   )
 }
 
