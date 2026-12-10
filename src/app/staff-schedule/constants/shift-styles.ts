@@ -41,8 +41,10 @@ export const SHIFT_TYPE_OPTIONS = STAFF_SHIFT_TYPES.map((value) => ({
 export const DEFAULT_VALUES: BulkFormValues = {
   scope: "week",
   weekdays: [1, 2, 3, 4, 5, 6],
-  startTime: "08:00",
-  endTime: "17:00",
+  slots: [
+    { startTime: "08:00", endTime: "12:00" },
+    { startTime: "13:30", endTime: "17:30" },
+  ],
   type: "WORK",
   note: "",
 }

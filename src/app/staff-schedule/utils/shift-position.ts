@@ -212,12 +212,12 @@ export function buildRanges(anchorDate: Date, values: BulkFormValues) {
   const now = new Date()
   return eachDayOfInterval(interval)
     .filter((day) => values.weekdays.includes(day.getDay()))
-    .map((day) => {
+    .flatMap((day) => {
       const ymd = format(day, "yyyy-MM-dd")
-      return {
-        startAt: new Date(`${ymd}T${values.startTime}`),
-        endAt: new Date(`${ymd}T${values.endTime}`),
-      }
+      return values.slots.map((slot) => ({
+        startAt: new Date(`${ymd}T${slot.startTime}`),
+        endAt: new Date(`${ymd}T${slot.endTime}`),
+      }))
     })
     .filter((r) => r.startAt > now)
 }

@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
 import { useEffect, useMemo } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
+import { Plus, Trash2 } from "lucide-react"
 
 import { FormInput } from "@/components/FieldCustom/FormInput"
 import { FormSelect } from "@/components/FieldCustom/FormSelect"
@@ -39,7 +40,7 @@ interface StaffShiftBulkDialogProps {
   anchorDate: Date
 }
 
-/** Form áp dụng một khung giờ cho nhiều ngày trong tuần/tháng. */
+/** Form áp dụng một hoặc nhiều khung giờ (vd. ca sáng + chiều) cho nhiều ngày trong tuần/tháng. */
 export function StaffShiftBulkDialog({
   open,
   onOpenChange,
@@ -52,6 +53,7 @@ export function StaffShiftBulkDialog({
     defaultValues: DEFAULT_VALUES,
   })
   const mutation = useCreateStaffShiftBulkMutation()
+  const slots = useFieldArray({ control: form.control, name: "slots" })
 
   useEffect(() => {
     if (open) form.reset(DEFAULT_VALUES)
@@ -90,7 +92,7 @@ export function StaffShiftBulkDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Áp dụng lịch làm việc"
-      description="Tạo cùng một khung giờ cho nhiều ngày trong tuần hoặc tháng"
+      description="Tạo các khung giờ (vd. ca sáng, ca chiều) cho nhiều ngày trong tuần hoặc tháng"
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           <span className="mr-auto text-sm text-muted-foreground">
@@ -156,21 +158,49 @@ export function StaffShiftBulkDialog({
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <FormInput
-              control={form.control}
-              name="startTime"
-              label="Giờ bắt đầu"
-              type="time"
-              required
-            />
-            <FormInput
-              control={form.control}
-              name="endTime"
-              label="Giờ kết thúc"
-              type="time"
-              required
-            />
+          <div className="space-y-2">
+            {slots.fields.map((slot, index) => (
+              <div key={slot.id} className="flex items-start gap-3">
+                <FormInput
+                  control={form.control}
+                  name={`slots.${index}.startTime`}
+                  label={`Khung ${index + 1}: bắt đầu`}
+                  type="time"
+                  className="flex-1"
+                  required
+                />
+                <FormInput
+                  control={form.control}
+                  name={`slots.${index}.endTime`}
+                  label="Kết thúc"
+                  type="time"
+                  className="flex-1"
+                  required
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="mt-6"
+                  aria-label={`Xóa khung ${index + 1}`}
+                  disabled={slots.fields.length === 1}
+                  onClick={() => slots.remove(index)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                slots.append({ startTime: "18:00", endTime: "20:00" })
+              }
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Thêm khung giờ
+            </Button>
           </div>
           <FormSelect
             control={form.control}
