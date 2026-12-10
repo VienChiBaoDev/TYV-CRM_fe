@@ -1,10 +1,6 @@
+import { Input } from "@/components/ui/input"
 import { computeBmi, sanitizeNumber } from "./clinical-form"
-import {
-  CONTROL_CLASS,
-  Field,
-  Section,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Field, Section, type SectionProps } from "./ClinicalFields"
 
 type VitalKey =
   | "systolic"
@@ -36,8 +32,7 @@ export function ClinicalVitalsSection({ form, setField }: SectionProps) {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {VITALS.map((vital) => (
           <Field key={vital.key} label={vital.label}>
-            <input
-              className={CONTROL_CLASS}
+            <Input
               inputMode={vital.decimal ? "decimal" : "numeric"}
               value={form[vital.key]}
               onChange={(e) =>
@@ -50,7 +45,7 @@ export function ClinicalVitalsSection({ form, setField }: SectionProps) {
           </Field>
         ))}
         <Field label="BMI (tự tính)">
-          <div className="flex h-9 items-center text-sm font-semibold text-slate-700">
+          <div className="flex h-8 items-center text-sm font-semibold text-foreground">
             {bmi ?? "—"}
           </div>
         </Field>

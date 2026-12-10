@@ -1,11 +1,7 @@
 import { SPINE_FIELDS } from "@/app/medical-records/constants/clinical-intake"
+import { Input } from "@/components/ui/input"
 import { sanitizeNumber } from "./clinical-form"
-import {
-  CONTROL_CLASS,
-  Field,
-  Section,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Field, Section, type SectionProps } from "./ClinicalFields"
 
 export function ClinicalSpineSection({ form, setField }: SectionProps) {
   const setSpine = (key: string, value: string) =>
@@ -15,16 +11,14 @@ export function ClinicalSpineSection({ form, setField }: SectionProps) {
     <Section title="Chỉ số máy đo cột sống (nhập tay)">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Field label="Máy / lần đo">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.spine.device ?? ""}
             onChange={(e) => setSpine("device", e.target.value)}
           />
         </Field>
         {SPINE_FIELDS.map((item) => (
           <Field key={item.key} label={item.label}>
-            <input
-              className={CONTROL_CLASS}
+            <Input
               inputMode="decimal"
               value={form.spine[item.key] ?? ""}
               onChange={(e) =>
@@ -34,8 +28,7 @@ export function ClinicalSpineSection({ form, setField }: SectionProps) {
           </Field>
         ))}
         <Field label="Ghi chú" className="col-span-2 sm:col-span-4">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.spine.note ?? ""}
             onChange={(e) => setSpine("note", e.target.value)}
           />

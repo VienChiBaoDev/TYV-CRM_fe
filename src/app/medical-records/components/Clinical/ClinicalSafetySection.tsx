@@ -3,8 +3,10 @@ import {
   SAFETY_ANSWERS,
   SAFETY_QUESTIONS,
 } from "@/app/medical-records/constants/clinical-intake"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Input } from "@/components/ui/input"
 import {
-  CONTROL_CLASS,
+  ClearableSelect,
   Field,
   Section,
   Segmented,
@@ -34,8 +36,8 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
               />
             </div>
             {question.key === "khac" && form.safety.khac === "Có" && (
-              <input
-                className={`${CONTROL_CLASS} mt-2`}
+              <Input
+                className="mt-2"
                 placeholder="Ghi rõ bệnh"
                 value={form.safetyNote}
                 onChange={(e) => setField("safetyNote", e.target.value)}
@@ -52,8 +54,7 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
             <span className="text-xs text-slate-500">
               Dị ứng (thuốc, cồn, kim loại, băng dính, thảo dược…)
             </span>
-            <input
-              className={CONTROL_CLASS}
+            <Input
               placeholder="Để trống nếu không"
               value={form.allergy}
               disabled={form.noAllergy}
@@ -61,8 +62,7 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
             />
           </label>
           <label className="mt-1 flex w-fit items-center gap-1.5 text-xs text-slate-600">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={form.noAllergy}
               onChange={(e) => {
                 setField("noAllergy", e.target.checked)
@@ -73,22 +73,19 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
           </label>
         </div>
         <Field label="Thai kỳ / cho con bú">
-          <select
-            className={CONTROL_CLASS}
+          <ClearableSelect
             value={form.pregnancyStatus}
-            onChange={(e) => setField("pregnancyStatus", e.target.value)}
-          >
-            <option value="">Chưa hỏi</option>
-            {PREGNANCY_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField("pregnancyStatus", value)}
+            emptyLabel="Chưa hỏi"
+            options={PREGNANCY_OPTIONS.map((option) => ({
+              value: option,
+              label: option,
+            }))}
+          />
           {(form.pregnancyStatus === "Đang mang thai" ||
             form.pregnancyStatus === "Nghi ngờ có thai") && (
-            <input
-              className={`${CONTROL_CLASS} mt-1`}
+            <Input
+              className="mt-1"
               placeholder="Số tuần thai (nếu có)"
               inputMode="numeric"
               value={form.pregnancyWeek}
@@ -99,29 +96,25 @@ export function ClinicalSafetySection({ form, setField }: SectionProps) {
           )}
         </Field>
         <Field label="Thuốc, thực phẩm chức năng đang dùng">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.medications}
             onChange={(e) => setField("medications", e.target.value)}
           />
         </Field>
         <Field label="Tiền sử khác / phẫu thuật">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.otherHistory}
             onChange={(e) => setField("otherHistory", e.target.value)}
           />
         </Field>
         <Field label="Thuốc lá / rượu bia">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.habits}
             onChange={(e) => setField("habits", e.target.value)}
           />
         </Field>
         <Field label="Tiền sử gia đình">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.familyHistory}
             onChange={(e) => setField("familyHistory", e.target.value)}
           />

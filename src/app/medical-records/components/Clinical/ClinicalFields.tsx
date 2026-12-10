@@ -1,5 +1,15 @@
 import type { ReactNode } from "react"
 
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import type { ClinicalFormState } from "./clinical-form"
 
@@ -13,26 +23,27 @@ export interface SectionProps {
   setField: SetClinicalField
 }
 
-export const CONTROL_CLASS =
-  "h-9 w-full rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-slate-50 disabled:text-slate-500"
-
 export function Section({
   title,
   hint,
   children,
 }: {
   title: string
-  hint?: string
+  hint?: ReactNode
   children: ReactNode
 }) {
   return (
-    <section className="rounded-xl border border-slate-200/70 bg-white p-4 shadow-xs">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-bold text-slate-800">{title}</h3>
-        {hint && <span className="text-[11px] text-slate-400">{hint}</span>}
-      </div>
-      {children}
-    </section>
+    <Card size="sm">
+      <CardHeader className="flex items-baseline justify-between gap-2">
+        <CardTitle role="heading" aria-level={3} className="font-bold">
+          {title}
+        </CardTitle>
+        {hint && (
+          <span className="text-[11px] text-muted-foreground">{hint}</span>
+        )}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
   )
 }
 
@@ -46,10 +57,50 @@ export function Field({
   children: ReactNode
 }) {
   return (
-    <label className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <span className="text-xs text-slate-500">{label}</span>
+    <Label
+      className={cn(
+        "min-w-0 flex-col items-stretch gap-1 font-normal",
+        className
+      )}
+    >
+      <span className="text-xs text-muted-foreground">{label}</span>
       {children}
-    </label>
+    </Label>
+  )
+}
+
+// Radix Select không nhận value rỗng nên dùng giá trị thay thế cho "chưa chọn"
+const EMPTY = "__empty__"
+
+/** Select có một lựa chọn "trống" để bỏ chọn; value "" nghĩa là chưa chọn. */
+export function ClearableSelect({
+  value,
+  onChange,
+  emptyLabel,
+  options,
+}: {
+  value: string
+  onChange: (next: string) => void
+  emptyLabel: string
+  options: readonly { value: string; label: string }[]
+}) {
+  return (
+    <Select
+      value={value || EMPTY}
+      onValueChange={(next) => onChange(next === EMPTY ? "" : next)}
+    >
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={EMPTY}>{emptyLabel}</SelectItem>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -68,9 +119,11 @@ export function ChipGroup({
       {options.map((option) => {
         const selected = value.includes(option)
         return (
-          <button
+          <Button
             key={option}
             type="button"
+            size="xs"
+            variant={selected ? "default" : "outline"}
             aria-pressed={selected}
             onClick={() =>
               onChange(
@@ -79,15 +132,10 @@ export function ChipGroup({
                   : [...value, option]
               )
             }
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs transition-colors disabled:cursor-not-allowed",
-              selected
-                ? "border-emerald-600 bg-emerald-600 text-white"
-                : "border-slate-200 bg-white text-slate-600 enabled:hover:bg-slate-50"
-            )}
+            className="rounded-full px-3 font-normal"
           >
             {option}
-          </button>
+          </Button>
         )
       })}
     </div>
@@ -107,28 +155,28 @@ export function Segmented({
   tone?: "neutral" | "safety"
 }) {
   return (
-    <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+    <div className="inline-flex rounded-lg bg-muted p-0.5">
       {options.map((option) => {
         const selected = value === option
         const selectedClass =
           tone === "safety" && option === "Có"
-            ? "bg-amber-500 text-white"
-            : "bg-white text-slate-900 shadow-xs"
+            ? "bg-amber-500 text-white hover:bg-amber-500 hover:text-white"
+            : "bg-background text-foreground shadow-xs hover:bg-background"
         return (
-          <button
+          <Button
             key={option}
             type="button"
+            size="xs"
+            variant="ghost"
             aria-pressed={selected}
             onClick={() => onChange(selected ? "" : option)}
             className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed",
-              selected
-                ? selectedClass
-                : "text-slate-500 enabled:hover:text-slate-800"
+              "px-2.5",
+              selected ? selectedClass : "text-muted-foreground"
             )}
           >
             {option}
-          </button>
+          </Button>
         )
       })}
     </div>

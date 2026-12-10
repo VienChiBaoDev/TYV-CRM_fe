@@ -1,18 +1,12 @@
 import { TIME_PREFERENCES } from "@/app/medical-records/constants/clinical-intake"
-import {
-  ChipGroup,
-  CONTROL_CLASS,
-  Field,
-  Section,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Input } from "@/components/ui/input"
+import { ChipGroup, Field, Section, type SectionProps } from "./ClinicalFields"
 
 export function ClinicalWishSection({ form, setField }: SectionProps) {
   return (
     <Section title="Mong muốn của người bệnh" hint="Mẫu 01 · E">
       <Field label="Điều mong cải thiện nhất sau điều trị">
-        <input
-          className={CONTROL_CLASS}
+        <Input
           maxLength={500}
           value={form.goal}
           onChange={(e) => setField("goal", e.target.value)}
