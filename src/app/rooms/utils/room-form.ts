@@ -47,7 +47,6 @@ export function mapRoomToFormValues(room: Room): RoomFormInput {
     hasBeds: room.roomType.hasBeds,
     drawStyle: room.drawStyle ?? room.roomType.drawStyle,
     capacity: room.capacity ?? 1,
-    doctorId: room.doctor?.id ?? "",
     note: room.note ?? "",
     isActive: room.isActive,
     beds: room.beds.map((bed) => ({

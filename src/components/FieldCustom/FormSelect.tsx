@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils"
 export interface FormSelectOption {
   value: string
   label: string
+  /** Hiện nhưng không chọn được (vd. phòng đã kín lịch). */
+  disabled?: boolean
 }
 
 interface FormSelectProps<T extends FieldValues> {
@@ -84,7 +86,11 @@ export function FormSelect<T extends FieldValues>({
               onCloseAutoFocus={(event) => event.preventDefault()}
             >
               {options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                >
                   {option.label}
                 </SelectItem>
               ))}

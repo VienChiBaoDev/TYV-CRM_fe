@@ -20,6 +20,7 @@ import { ConsumablesPage } from "@/app/consumables/components/ConsumablesPage"
 import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
 import { RoomBoardPage } from "@/app/rooms/components/RoomBoardPage"
 import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
+import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
 
 export const router = createBrowserRouter([
   {
@@ -101,6 +102,7 @@ export const router = createBrowserRouter([
       { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },
+      { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
     ],
   },
 ])

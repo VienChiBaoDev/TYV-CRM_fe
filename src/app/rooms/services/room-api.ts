@@ -9,6 +9,7 @@ import type {
   Room,
   RoomBoardItem,
   RoomOption,
+  RoomOptionsSlot,
   RoomPayload,
   RoomType,
   RoomTypePayload,
@@ -25,11 +26,23 @@ export async function fetchRoomBoard(
 }
 
 export async function fetchRoomOptions(
-  clinicId: string
+  clinicId: string,
+  slot?: RoomOptionsSlot | null
 ): Promise<RoomOption[]> {
   const { data } = await httpService.get<RoomOption[]>(
     API_PATHS.rooms.options,
-    { params: { clinicId } }
+    {
+      params: {
+        clinicId,
+        ...(slot
+          ? {
+              from: slot.from,
+              to: slot.to,
+              excludeAppointmentId: slot.excludeAppointmentId,
+            }
+          : {}),
+      },
+    }
   )
   return data
 }

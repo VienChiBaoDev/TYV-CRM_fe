@@ -20,4 +20,5 @@ export const urlPaths = {
   pharmacyOrders: "/pharmacy-orders",
   roomBoard: "/rooms",
   roomManagement: "/room-management",
+  pharmacyOrders: "/pharmacy-orders",
 } as const

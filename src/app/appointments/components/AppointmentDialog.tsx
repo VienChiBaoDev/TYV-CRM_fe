@@ -50,7 +50,9 @@ import {
   NO_ROOM_VALUE,
   buildBedSelectOptions,
   buildRoomSelectOptions,
+  type RoomOccupancyBasis,
 } from "@/app/rooms/utils/room-options"
+import type { RoomOptionsSlot } from "@/app/rooms/types/room"
 
 /** Lịch đã kết thúc: không xếp phòng nữa. */
 const ROOM_LOCKED_STATUSES: readonly AppointmentStatus[] = [
@@ -161,14 +163,36 @@ export function AppointmentDialog({
     defaultValues: buildDefaultValues(context),
   })
 
+  const isCheckedIn = appointment?.status === "CHECKED_IN"
+  // Đã tiếp nhận: chỗ tính theo người đang nằm. Chưa tiếp nhận: theo lịch đã đặt chồng khung giờ
+  // đang chọn (không tính chính lịch đang sửa), BE cũng chặn khi lưu.
+  const occupancyBasis: RoomOccupancyBasis = isCheckedIn ? "now" : "slot"
+  const watchedStart = useWatch({ control: form.control, name: "scheduledAt" })
+  const watchedEnd = useWatch({ control: form.control, name: "endedAt" })
+  const appointmentId = appointment?.id
+  const roomSlot = useMemo<RoomOptionsSlot | null>(() => {
+    if (isCheckedIn) return null
+    const start = parseFormDatetime(watchedStart)
+    const end = parseFormDatetime(watchedEnd)
+    if (!start || !end || start >= end) return null
+    return {
+      from: start.toISOString(),
+      to: end.toISOString(),
+      excludeAppointmentId: appointmentId,
+    }
+  }, [isCheckedIn, watchedStart, watchedEnd, appointmentId])
   const { data: roomOptions = [] } = useQuery(
-    roomOptionsQueryOptions(clinicId, open)
+    roomOptionsQueryOptions(
+      clinicId,
+      // Chưa có khung giờ hợp lệ thì chưa biết phòng nào trống: chờ chọn giờ.
+      open && (isCheckedIn || roomSlot != null),
+      roomSlot
+    )
   )
   const selectedRoomId = useWatch({ control: form.control, name: "roomId" })
   const selectedRoom = roomOptions.find((room) => room.id === selectedRoomId)
   // Chưa tiếp nhận: chỉ phòng dùng cho lịch hẹn (BE cũng chặn). Đã tiếp nhận: chuyển phòng nào cũng
   // được. Giữ phòng lịch đang gán để ô chọn không trống với lịch cũ.
-  const isCheckedIn = appointment?.status === "CHECKED_IN"
   const currentRoomId = appointment?.roomId ?? null
   const roomSelectOptions = useMemo(
     () =>
@@ -177,16 +201,16 @@ export function AppointmentDialog({
           ? roomOptions
           : roomOptions.filter(
               (room) => room.forAppointments || room.id === currentRoomId
-            )
+            ),
+        occupancyBasis
       ),
-    [roomOptions, isCheckedIn, currentRoomId]
+    [roomOptions, isCheckedIn, currentRoomId, occupancyBasis]
   )
   // Lịch đang nằm ở giường đó thì giường không tính là "có người" với chính nó.
-  const ownBedId =
-    appointment?.status === "CHECKED_IN" ? appointment.bedId : null
+  const ownBedId = isCheckedIn ? (appointment?.bedId ?? null) : null
   const bedSelectOptions = useMemo(
-    () => buildBedSelectOptions(selectedRoom, ownBedId),
-    [selectedRoom, ownBedId]
+    () => buildBedSelectOptions(selectedRoom, ownBedId, occupancyBasis),
+    [selectedRoom, ownBedId, occupancyBasis]
   )
   const isRoomLocked =
     appointment != null && ROOM_LOCKED_STATUSES.includes(appointment.status)

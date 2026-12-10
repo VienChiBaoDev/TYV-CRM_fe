@@ -49,15 +49,10 @@ export interface RoomTypeRef {
   drawStyle: RoomDrawStyle
 }
 
-export interface RoomDoctorRef {
-  id: string
-  fullName: string
-}
-
 export interface RoomBed {
   id: string
   name: string
-  /** Đang có bệnh nhân (lịch đã tiếp nhận). */
+  /** Đang có bệnh nhân, hoặc đã có lịch trong khung giờ khi tải ô chọn kèm `RoomOptionsSlot`. */
   occupied: boolean
 }
 
@@ -92,7 +87,6 @@ export interface Room {
   roomType: RoomTypeRef
   /** null = chưa xếp tầng. */
   floor: RoomFloorRef | null
-  doctor: RoomDoctorRef | null
   beds: RoomBed[]
   occupiedCount: number
 }
@@ -112,7 +106,6 @@ export interface RoomPayload {
   capacity?: number
   /** null = theo loại phòng. */
   drawStyle: RoomDrawStyle | null
-  doctorId: string | null
   note: string
   isActive: boolean
   beds?: RoomBedPayload[]
@@ -129,8 +122,19 @@ export interface RoomOption {
   forAppointments: boolean
   /** Sức chứa thực: số giường, hoặc sức chứa phòng. */
   capacity: number
+  /** Số người đang ở, hoặc số chỗ đã đặt trong khung giờ khi tải kèm `RoomOptionsSlot`. */
   occupiedCount: number
   beds: RoomBed[]
+}
+
+/** Khung giờ đang đặt lịch: ô chọn phòng tính chỗ theo lịch đã đặt chồng giờ. */
+export interface RoomOptionsSlot {
+  /** ISO */
+  from: string
+  /** ISO */
+  to: string
+  /** Lịch đang sửa: không tính chỗ của chính nó. */
+  excludeAppointmentId?: string
 }
 
 export interface RoomOccupant {
@@ -159,7 +163,6 @@ export interface RoomBoardItem {
   roomType: RoomTypeRef
   /** null = chưa xếp tầng. */
   floor: RoomFloorRef | null
-  doctor: RoomDoctorRef | null
   capacity: number
   occupiedCount: number
   status: RoomOccupancyStatus

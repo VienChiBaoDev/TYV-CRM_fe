@@ -1,4 +1,4 @@
-import { NO_FLOOR_VALUE, NO_ROOM_DOCTOR_VALUE } from "../constants/room"
+import { NO_FLOOR_VALUE } from "../constants/room"
 import type { FloorFormValues } from "../schemas/floor-form"
 import type { RoomFormValues } from "../schemas/room-form"
 import type { RoomTypeFormValues } from "../schemas/room-type-form"
@@ -49,10 +49,6 @@ export function mapRoomFormValuesToPayload(
         ? values.floorId
         : null,
     name: values.name,
-    doctorId:
-      values.doctorId && values.doctorId !== NO_ROOM_DOCTOR_VALUE
-        ? values.doctorId
-        : null,
     note: values.note,
     isActive: values.isActive,
     ...(values.hasBeds

@@ -54,11 +54,6 @@ export function createRoomTableColumns({
       header: "Đang ở",
     },
     {
-      id: "doctor",
-      header: "Bác sĩ phụ trách",
-      cell: ({ row }) => row.original.doctor?.fullName ?? "—",
-    },
-    {
       accessorKey: "isActive",
       header: "Trạng thái",
       cell: ({ row }) =>
