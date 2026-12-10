@@ -1,9 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 
+import { canCheckInAppointment } from "@/app/appointments/constants/calendar"
+import { useCheckInAppointmentMutation } from "@/app/appointments/hooks/use-appointment-mutations"
+import { todayAppointmentsQueryOptions } from "@/app/appointments/queries/appointment-query"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { visitIntakeQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuthStore } from "@/stores/auth-store"
+import { useClinicStore } from "@/stores/clinic-store"
 import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
 
 const selectClass =
@@ -28,17 +33,44 @@ export function ClinicalTab() {
     isError,
   } = useQuery(visitIntakeQueryOptions(patientId ?? "", activeVisit?.id ?? ""))
 
+  // Khách chưa có lần khám: tìm lịch hẹn hôm nay chưa tiếp nhận để lễ tân tiếp nhận ngay tại đây
+  const clinicId = useClinicStore((state) => state.activeClinicId)
+  const { data: todayAppointments = [] } = useQuery({
+    ...todayAppointmentsQueryOptions(clinicId ?? undefined),
+    enabled: !activeVisit && Boolean(clinicId),
+  })
+  const pendingAppointment = todayAppointments.find(
+    (item) =>
+      item.patientId === patientId &&
+      canCheckInAppointment(item.status, item.visitId)
+  )
+  const checkInMutation = useCheckInAppointmentMutation()
+
   const visits = activePatient.visits
 
   if (!activeVisit) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
         <p className="text-sm font-medium text-slate-700">
-          Khách chưa có lần khám nào
+          Khách chưa được tiếp nhận
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Check-in khách hoặc thêm lần khám để bắt đầu ghi phiếu lâm sàng.
+          {pendingAppointment
+            ? "Tiếp nhận lịch hẹn hôm nay để bắt đầu khám sàng lọc."
+            : "Khách chưa có lịch hẹn hôm nay. Đặt lịch rồi tiếp nhận để bắt đầu khám sàng lọc."}
         </p>
+        {pendingAppointment ? (
+          <Button
+            className="mt-3"
+            disabled={checkInMutation.isPending}
+            onClick={() =>
+              // Không gửi phòng/giường: BE giữ chỗ đã gán khi đặt lịch
+              checkInMutation.mutate({ id: pendingAppointment.id, payload: {} })
+            }
+          >
+            Tiếp nhận &amp; bắt đầu sàng lọc
+          </Button>
+        ) : null}
       </div>
     )
   }
