@@ -1,5 +1,5 @@
-import { z } from "zod"
 import { parseFormDatetime } from "@/lib/date-vi"
+import { z } from "zod"
 import { STAFF_SHIFT_TYPES } from "../services/staffShiftService"
 
 export const staffShiftFormSchema = z
@@ -23,3 +23,19 @@ export const staffShiftFormSchema = z
   })
 
 export type StaffShiftFormValues = z.infer<typeof staffShiftFormSchema>
+
+export const bulkStaffShiftFormSchema = z
+  .object({
+    scope: z.enum(["week", "month"]),
+    weekdays: z.array(z.number()).min(1, "Chọn ít nhất một thứ"),
+    startTime: z.string().min(1, "Vui lòng chọn giờ bắt đầu"),
+    endTime: z.string().min(1, "Vui lòng chọn giờ kết thúc"),
+    type: z.enum(STAFF_SHIFT_TYPES),
+    note: z.string().optional(),
+  })
+  .refine((v) => v.endTime > v.startTime, {
+    message: "Giờ kết thúc phải sau giờ bắt đầu",
+    path: ["endTime"],
+  })
+
+export type BulkFormValues = z.infer<typeof bulkStaffShiftFormSchema>

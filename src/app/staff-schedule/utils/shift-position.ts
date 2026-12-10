@@ -1,4 +1,4 @@
-import { format } from "date-fns"
+import { eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns"
 
 import {
   DAY_END_HOUR,
@@ -6,6 +6,8 @@ import {
   DEFAULT_APPOINTMENT_DURATION_MINUTES,
 } from "@/app/appointments/constants/calendar"
 
+import { getWeekRange } from "@/app/appointments/utils/week-range"
+import type { BulkFormValues } from "../schemas/staff-shift-form"
 import type { StaffShift } from "../services/staffShiftService"
 
 const DAY_START_MINUTES = DAY_START_HOUR * 60
@@ -195,4 +197,27 @@ export function groupShiftsByDay(
   }
 
   return map
+}
+
+/** Các ngày (chưa qua giờ bắt đầu) trong tuần/tháng khớp thứ đã chọn → khoảng giờ ca.
+ * @param anchorDate Ngày chọn để tính toán.
+ * @param values Giá trị form.
+ * @returns Danh sách các khoảng giờ ca.
+ */
+export function buildRanges(anchorDate: Date, values: BulkFormValues) {
+  const interval =
+    values.scope === "week"
+      ? getWeekRange(anchorDate)
+      : { start: startOfMonth(anchorDate), end: endOfMonth(anchorDate) }
+  const now = new Date()
+  return eachDayOfInterval(interval)
+    .filter((day) => values.weekdays.includes(day.getDay()))
+    .map((day) => {
+      const ymd = format(day, "yyyy-MM-dd")
+      return {
+        startAt: new Date(`${ymd}T${values.startTime}`),
+        endAt: new Date(`${ymd}T${values.endTime}`),
+      }
+    })
+    .filter((r) => r.startAt > now)
 }

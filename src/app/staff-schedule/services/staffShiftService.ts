@@ -1,5 +1,5 @@
-import httpService from "@/services/httpService"
 import API_PATHS from "@/constants/apiPaths"
+import httpService from "@/services/httpService"
 
 export const STAFF_SHIFT_TYPES = ["WORK", "OFF"] as const
 export type StaffShiftType = (typeof STAFF_SHIFT_TYPES)[number]
@@ -42,6 +42,13 @@ interface FetchStaffShiftsParams {
   to: string
 }
 
+export interface CreateStaffShiftBulkPayload extends Omit<
+  CreateStaffShiftPayload,
+  "startAt" | "endAt"
+> {
+  ranges: { startAt: string; endAt: string }[]
+}
+
 export async function fetchStaffShifts(
   params: FetchStaffShiftsParams
 ): Promise<StaffShift[]> {
@@ -57,6 +64,16 @@ export async function createStaffShift(
 ): Promise<StaffShift> {
   const { data } = await httpService.post<StaffShift>(
     API_PATHS.staffShifts.create,
+    payload
+  )
+  return data
+}
+
+export async function createStaffShiftBulk(
+  payload: CreateStaffShiftBulkPayload
+): Promise<{ count: number }> {
+  const { data } = await httpService.post<{ count: number }>(
+    API_PATHS.staffShifts.createBulk,
     payload
   )
   return data

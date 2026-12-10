@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { CalendarOff, Plus } from "lucide-react"
+import { CalendarOff, CalendarRange, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
@@ -19,6 +19,7 @@ import {
 import { weekStaffShiftsQueryOptions } from "../queries/staff-shift-query"
 import type { StaffShift } from "../services/staffShiftService"
 import { StaffScheduleGrid } from "./StaffScheduleGrid"
+import { StaffShiftBulkDialog } from "./StaffShiftBulkDialog"
 import { StaffScheduleNavigator } from "./StaffScheduleNavigator"
 import {
   StaffShiftDialog,
@@ -30,6 +31,7 @@ export function StaffSchedulesPage() {
   const [anchorDate, setAnchorDate] = useState(() => new Date())
   const [staffId, setStaffId] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [bulkOpen, setBulkOpen] = useState(false)
   const [dialogContext, setDialogContext] =
     useState<StaffShiftDialogContext | null>(null)
 
@@ -137,6 +139,16 @@ export function StaffSchedulesPage() {
           <CalendarOff className="mr-1.5 h-4 w-4" />
           Nghỉ hôm nay
         </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!staffId}
+          onClick={() => setBulkOpen(true)}
+        >
+          <CalendarRange className="mr-1.5 h-4 w-4" />
+          Áp dụng lịch tuần/tháng
+        </Button>
       </div>
       {!staffId ? (
         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
@@ -156,6 +168,13 @@ export function StaffSchedulesPage() {
         onOpenChange={setDialogOpen}
         clinicId={activeClinicId}
         context={dialogContext}
+      />
+      <StaffShiftBulkDialog
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        clinicId={activeClinicId}
+        staffId={staffId}
+        anchorDate={anchorDate}
       />
     </div>
   )

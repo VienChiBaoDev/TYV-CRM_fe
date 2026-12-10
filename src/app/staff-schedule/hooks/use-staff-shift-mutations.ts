@@ -2,14 +2,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import { toast } from "sonner"
 
+import { staffShiftKeys } from "../queries/staff-shift-query"
 import {
   createStaffShift,
+  createStaffShiftBulk,
   deleteStaffShift,
   updateStaffShift,
+  type CreateStaffShiftBulkPayload,
   type CreateStaffShiftPayload,
   type UpdateStaffShiftPayload,
 } from "../services/staffShiftService"
-import { staffShiftKeys } from "../queries/staff-shift-query"
 
 function getApiErrorMessage(error: unknown, fallback: string): string {
   if (!isAxiosError(error)) return fallback
@@ -29,6 +31,21 @@ export function useCreateStaffShiftMutation() {
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, "Không thể tạo ca làm"))
+    },
+  })
+}
+/** Tạo nhiều ca làm cùng lúc. */
+export function useCreateStaffShiftBulkMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: CreateStaffShiftBulkPayload) =>
+      createStaffShiftBulk(payload),
+    onSuccess: ({ count }) => {
+      queryClient.invalidateQueries({ queryKey: staffShiftKeys.all })
+      toast.success(`Đã tạo ${count} ca`)
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Không thể áp dụng lịch"))
     },
   })
 }

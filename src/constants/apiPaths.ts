@@ -90,6 +90,7 @@ const API_PATHS = {
   staffShifts: {
     list: "/staff-shifts",
     create: "/staff-shifts",
+    createBulk: "/staff-shifts/bulk",
     detail: (id: string) => `/staff-shifts/${id}`,
     update: (id: string) => `/staff-shifts/${id}`,
     delete: (id: string) => `/staff-shifts/${id}`,
