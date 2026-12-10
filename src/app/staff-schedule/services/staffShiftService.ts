@@ -59,16 +59,6 @@ export async function fetchStaffShifts(
   return data
 }
 
-export async function createStaffShift(
-  payload: CreateStaffShiftPayload
-): Promise<StaffShift> {
-  const { data } = await httpService.post<StaffShift>(
-    API_PATHS.staffShifts.create,
-    payload
-  )
-  return data
-}
-
 export async function createStaffShiftBulk(
   payload: CreateStaffShiftBulkPayload
 ): Promise<{ count: number }> {

@@ -4,12 +4,10 @@ import { toast } from "sonner"
 
 import { staffShiftKeys } from "../queries/staff-shift-query"
 import {
-  createStaffShift,
   createStaffShiftBulk,
   deleteStaffShift,
   updateStaffShift,
   type CreateStaffShiftBulkPayload,
-  type CreateStaffShiftPayload,
   type UpdateStaffShiftPayload,
 } from "../services/staffShiftService"
 
@@ -21,20 +19,6 @@ function getApiErrorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
-export function useCreateStaffShiftMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (payload: CreateStaffShiftPayload) => createStaffShift(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: staffShiftKeys.all })
-      toast.success("Đã tạo ca làm")
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Không thể tạo ca làm"))
-    },
-  })
-}
-/** Tạo nhiều ca làm cùng lúc. */
 export function useCreateStaffShiftBulkMutation() {
   const queryClient = useQueryClient()
   return useMutation({

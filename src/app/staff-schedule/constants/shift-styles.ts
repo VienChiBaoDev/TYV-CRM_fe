@@ -37,14 +37,17 @@ export const SHIFT_TYPE_OPTIONS = STAFF_SHIFT_TYPES.map((value) => ({
   label: STAFF_SHIFT_TYPE_LABELS[value],
 }))
 
+/** Ca sáng + ca chiều mặc định. */
+export const DEFAULT_SLOTS = [
+  { startTime: "08:00", endTime: "12:00" },
+  { startTime: "13:30", endTime: "17:30" },
+]
+
 /** Giá trị mặc định. */
 export const DEFAULT_VALUES: BulkFormValues = {
   scope: "week",
   weekdays: [1, 2, 3, 4, 5, 6],
-  slots: [
-    { startTime: "08:00", endTime: "12:00" },
-    { startTime: "13:30", endTime: "17:30" },
-  ],
+  slots: DEFAULT_SLOTS,
   type: "WORK",
   note: "",
 }
