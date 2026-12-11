@@ -1,6 +1,10 @@
 import { z } from "zod"
 
 import {
+  DASHBOARD_WIDGET_KEYS,
+  getDefaultDashboardWidgets,
+} from "@/constants/dashboard-widgets"
+import {
   ALL_PERMISSION_CODES,
   getRoleDefaultPermissions,
 } from "@/constants/permissions"
@@ -16,6 +20,7 @@ export const roleFormSchema = z.object({
   description: z.string().trim().max(500, "Mô tả tối đa 500 ký tự"),
   type: z.enum(ROLE_TYPES, { message: "Vui lòng chọn loại" }),
   permissionCodes: z.array(z.enum(ALL_PERMISSION_CODES)),
+  dashboardWidgets: z.array(z.enum(DASHBOARD_WIDGET_KEYS)),
 })
 
 export type RoleFormInput = z.input<typeof roleFormSchema>
@@ -26,4 +31,5 @@ export const roleFormDefaultValues: RoleFormInput = {
   description: "",
   type: "STAFF",
   permissionCodes: getRoleDefaultPermissions("STAFF"),
+  dashboardWidgets: getDefaultDashboardWidgets("STAFF"),
 }

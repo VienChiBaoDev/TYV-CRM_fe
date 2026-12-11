@@ -7,6 +7,7 @@ import { FormSelect } from "@/components/FieldCustom/FormSelect"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
+import { getDefaultDashboardWidgets } from "@/constants/dashboard-widgets"
 import { getRoleDefaultPermissions } from "@/constants/permissions"
 import { ROLE_LABEL, type StaffRole } from "@/interfaces/auth"
 
@@ -18,6 +19,7 @@ import {
 } from "../schemas/role-form"
 import type { Role } from "../types/role"
 import { mapRoleToFormValues } from "../utils/role-form"
+import { DashboardWidgetsField } from "./DashboardWidgetsField"
 import { StaffPermissionsField } from "./StaffPermissionsField"
 
 /** Loại được chọn cho vai trò tự tạo. Quản trị viên chỉ có vai trò hệ thống. */
@@ -32,7 +34,7 @@ const ROLE_TYPE_OPTIONS = [
 ] as const
 
 const TYPE_DESCRIPTION =
-  "Loại Bác sĩ hiện trong danh sách chọn bác sĩ, loại Trợ lý hiện trong danh sách chọn trợ lý. Loại Cố vấn y khoa hiện trong danh sách chọn cố vấn. Đổi loại sẽ tick lại quyền theo mặc định của loại đó."
+  "Loại Bác sĩ hiện trong danh sách chọn bác sĩ, loại Trợ lý hiện trong danh sách chọn trợ lý. Loại Cố vấn y khoa hiện trong danh sách chọn cố vấn. Đổi loại sẽ tick lại quyền và ô dashboard theo mặc định của loại đó."
 
 // Vai trò hệ thống, hoặc vai trò đang có nhân sự, không đổi được loại.
 function getTypeLockedReason(role: Role | null): string | null {
@@ -117,13 +119,18 @@ export function RoleFormDialog({
             options={typeOptions}
             disabled={typeLockedReason !== null}
             description={typeLockedReason ?? TYPE_DESCRIPTION}
-            onValueChange={(value) =>
-              // Đổi loại: tick lại theo bộ mặc định của loại mới.
+            onValueChange={(value) => {
+              // Đổi loại: tick lại quyền và ô dashboard theo mặc định của loại mới.
+              const nextType = value as StaffRole
               form.setValue(
                 "permissionCodes",
-                getRoleDefaultPermissions(value as StaffRole)
+                getRoleDefaultPermissions(nextType)
               )
-            }
+              form.setValue(
+                "dashboardWidgets",
+                getDefaultDashboardWidgets(nextType)
+              )
+            }}
             required
           />
 
@@ -141,6 +148,21 @@ export function RoleFormDialog({
               <FormItem>
                 <StaffPermissionsField
                   role={type}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="dashboardWidgets"
+            render={({ field }) => (
+              <FormItem>
+                <DashboardWidgetsField
+                  roleType={type}
                   value={field.value}
                   onChange={field.onChange}
                 />

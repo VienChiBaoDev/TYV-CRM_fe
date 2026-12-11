@@ -11,11 +11,13 @@ import { roleKeys } from "../queries/role-query"
 import { createRole, deleteRole, updateRole } from "../services/role-api"
 import type { RolePayload } from "../types/role"
 
-// Tên vai trò hiện ở bảng nhân sự và ở Sidebar (auth/me).
+// Tên vai trò hiện ở bảng nhân sự và ở Sidebar (auth/me). Ô dashboard của vai
+// trò đọc từ DB nên dashboard cần tải lại ngay.
 function invalidateRoleQueries(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: roleKeys.all })
   queryClient.invalidateQueries({ queryKey: ["staff"] })
   queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
+  queryClient.invalidateQueries({ queryKey: ["dashboard"] })
 }
 
 export function useCreateRoleMutation() {
