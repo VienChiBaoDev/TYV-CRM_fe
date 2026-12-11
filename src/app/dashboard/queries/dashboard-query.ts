@@ -20,7 +20,6 @@ export function myDashboardQueryOptions(params: {
     queryKey: dashboardKeys.me(params.clinicId, params.period),
     queryFn: () => fetchMyDashboard(params),
     enabled: Boolean(params.clinicId),
-    staleTime: 30_000,
     placeholderData: keepPreviousData,
   })
 }

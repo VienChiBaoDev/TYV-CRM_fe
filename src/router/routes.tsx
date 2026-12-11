@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom"
+import { createBrowserRouter } from "react-router-dom"
 
 import { AppointmentsPage } from "@/app/appointments/components/AppointmentsPage"
 import LoginPage from "@/app/auth/LoginPage"
@@ -17,6 +17,7 @@ import SettingsPage from "@/app/settings/components/SettingsPage"
 import { StaffSchedulesPage } from "@/app/staff-schedule/components/StaffSchedulesPage"
 import { StandardMedicalRecord } from "@/app/standard-medical-record/components/StandardMedicalRecord"
 import { TreatmentServices } from "@/app/treatment-services/components/TreatmentServices"
+import { HomeRedirect } from "@/components/auth/HomeRedirect"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import MainLayout from "@/components/layouts/MainLayout"
 import { ComingSoonPage } from "@/components/pages/coming-soon-page"
@@ -36,7 +37,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to={urlPaths.medicalRecordList} replace />,
+        element: <HomeRedirect />,
       },
       {
         path: urlPaths.referrers,

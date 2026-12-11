@@ -79,12 +79,9 @@ export function DoctorAppointmentsCard({
                       className="flex items-center justify-between gap-3 py-2"
                     >
                       <div className="min-w-0">
-                        <Link
-                          to={urlPaths.medicalRecords(patient.id)}
-                          className="block truncate font-medium hover:underline"
-                        >
+                        <p className="truncate font-medium">
                           {patient.fullName}
-                        </Link>
+                        </p>
                         <p className="truncate text-xs text-muted-foreground">
                           {patient.patientCode}
                         </p>

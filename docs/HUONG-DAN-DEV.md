@@ -216,7 +216,7 @@ LoginPage
   → BE set cookie access_token, return { user }
   → setAuth(user) + setQueryData(authKeys.me(), user)
   → syncClinicFromUser(user)
-  → navigate /medical-record
+  → navigate getHomePath(user): không có patients:read → /dashboard, còn lại → /medical-record
 ```
 
 ### 5.3. Luồng bảo vệ route & 401
@@ -401,7 +401,7 @@ File: `src/router/routes.tsx`.
 ```
 /login                     LoginPage (public)
 ProtectedRoute → MainLayout
-  /                        → redirect /medical-record
+  /                        → HomeRedirect: không có patients:read → /dashboard, còn lại → /medical-record
   /medical-record          danh sách
   /medical-record/create   tạo hồ sơ
   /medical-record/:id      hồ sơ bệnh án
@@ -413,7 +413,8 @@ ProtectedRoute → MainLayout
   /herbs-products
   /prescription-formulas
   /settings                (UI gate ADMIN trong page/Sidebar)
-  /dashboard, /revenue-kpi, /commission-payroll  → ComingSoonPage
+  /dashboard               DashboardPage
+  /revenue-kpi, /commission-payroll  → ComingSoonPage
   /patients                alias MedicalRecords
   /referrers               stub
 ```
@@ -476,7 +477,7 @@ Clinic helpers:
 | `FormDialog` / `DialogConfirm` | Form / xác nhận xoá     |
 | `PageHeader`                   | Tiêu đề trang           |
 | `AppointmentStatusBadge`       | Badge trạng thái lịch   |
-| `ComingSoonPage`               | Dashboard / KPI / lương |
+| `ComingSoonPage`               | KPI / lương             |
 
 ---
 

@@ -180,6 +180,12 @@ export function DashboardPage() {
         </p>
       ) : null}
 
+      {me.data?.widgets.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Vai trò của bạn chưa có ô dashboard.
+        </p>
+      ) : null}
+
       {me.data ? (
         <MyDashboardSection
           me={me.data}
