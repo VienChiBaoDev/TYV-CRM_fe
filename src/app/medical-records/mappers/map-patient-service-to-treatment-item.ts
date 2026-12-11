@@ -14,6 +14,9 @@ export interface TreatmentServiceItem {
   activeSession: number
 }
 
+/** Dòng tiền thuốc (tạo khi báo dược sĩ) — không có buổi điều trị. Khớp PHARMACY_CATALOG_SERVICE_CODE bên BE */
+export const PHARMACY_SERVICE_CODE = "DON_THUOC"
+
 export function isPatientServicePaid(service: PatientService): boolean {
   return (service.amount.paidAmount ?? 0) > 0
 }
@@ -56,7 +59,9 @@ export function mapPatientServicesToTreatmentItems(
   return services
     .filter(
       (service) =>
-        isPatientServiceActive(service.status) && isPatientServicePaid(service)
+        service.serviceCode !== PHARMACY_SERVICE_CODE &&
+        isPatientServiceActive(service.status) &&
+        isPatientServicePaid(service)
     )
     .map(mapPatientServiceToTreatmentItem)
 }

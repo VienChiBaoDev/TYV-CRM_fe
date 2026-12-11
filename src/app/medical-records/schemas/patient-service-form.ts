@@ -8,28 +8,40 @@ export const PATIENT_SERVICE_MODE = {
 export type PatientServiceMode =
   (typeof PATIENT_SERVICE_MODE)[keyof typeof PATIENT_SERVICE_MODE]
 
-export const patientServiceFormSchema = z.object({
-  consultantId: z.string().min(1, "Vui lòng chọn người tư vấn"),
-  telesaleId: z.string(),
-  serviceMode: z.enum([
-    PATIENT_SERVICE_MODE.SERVICE,
-    PATIENT_SERVICE_MODE.COMBO,
-  ]),
-  groupId: z.string().min(1, "Vui lòng chọn nhóm dịch vụ"),
-  serviceId: z.string().min(1, "Vui lòng chọn dịch vụ"),
-  unitPrice: z.coerce.number().min(0, "Đơn giá không được âm"),
-  vatPercent: z.coerce.number().min(0, "VAT không được âm"),
-  vatAmount: z.coerce.number().min(0),
-  unitPriceAfterVat: z.coerce.number().min(0, "Giá sau VAT không được âm"),
-  quantity: z.coerce
-    .number()
-    .int("Số buổi phải là số nguyên")
-    .min(1, "Số buổi tối thiểu là 1"),
-  discount: z.coerce.number().min(0, "Chiết khấu không được âm"),
-  treatmentCount: z.coerce.number().int().min(0),
-  expiryDate: z.string(),
-  note: z.string(),
-})
+export const patientServiceFormSchema = z
+  .object({
+    consultantId: z.string().min(1, "Vui lòng chọn người tư vấn"),
+    telesaleId: z.string(),
+    serviceMode: z.enum([
+      PATIENT_SERVICE_MODE.SERVICE,
+      PATIENT_SERVICE_MODE.COMBO,
+    ]),
+    groupId: z.string(),
+    serviceId: z.string(),
+    comboId: z.string(),
+    unitPrice: z.coerce.number().min(0, "Đơn giá không được âm"),
+    vatPercent: z.coerce.number().min(0, "VAT không được âm"),
+    vatAmount: z.coerce.number().min(0),
+    unitPriceAfterVat: z.coerce.number().min(0, "Giá sau VAT không được âm"),
+    quantity: z.coerce
+      .number()
+      .int("Số buổi phải là số nguyên")
+      .min(1, "Số buổi tối thiểu là 1"),
+    discount: z.coerce.number().min(0, "Chiết khấu không được âm"),
+    treatmentCount: z.coerce.number().int().min(0),
+    expiryDate: z.string(),
+    note: z.string(),
+  })
+  .superRefine((values, ctx) => {
+    const required = (path: string, message: string) =>
+      ctx.addIssue({ code: "custom", path: [path], message })
+    if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
+      if (!values.comboId) required("comboId", "Vui lòng chọn combo")
+      return
+    }
+    if (!values.groupId) required("groupId", "Vui lòng chọn nhóm dịch vụ")
+    if (!values.serviceId) required("serviceId", "Vui lòng chọn dịch vụ")
+  })
 
 export type PatientServiceFormInput = z.input<typeof patientServiceFormSchema>
 export type PatientServiceFormValues = z.output<typeof patientServiceFormSchema>
@@ -40,6 +52,7 @@ export const patientServiceFormDefaultValues: PatientServiceFormInput = {
   serviceMode: PATIENT_SERVICE_MODE.SERVICE,
   groupId: "",
   serviceId: "",
+  comboId: "",
   unitPrice: 0,
   vatPercent: 0,
   vatAmount: 0,
