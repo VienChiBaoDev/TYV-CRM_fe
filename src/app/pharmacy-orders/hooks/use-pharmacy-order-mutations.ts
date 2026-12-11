@@ -3,7 +3,15 @@ import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
+import { patientPaymentKeys } from "@/app/medical-records/queries/patient-payment-query"
+import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
 import { pharmacyOrderKeys } from "../queries/pharmacy-order-query"
+
+// Báo/huỷ phiếu dược tạo/huỷ dòng tiền thuốc bên Thanh toán
+function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: patientServiceKeys.all })
+  void queryClient.invalidateQueries({ queryKey: patientPaymentKeys.all })
+}
 import {
   reportPharmacyOrder,
   updatePharmacyOrderStatus,
@@ -30,6 +38,7 @@ export function useReportPharmacyOrderMutation() {
         ),
       })
       void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      invalidateBilling(queryClient)
       toast.success("Đã báo đơn cho dược sĩ.")
     },
     onError: (error) =>
@@ -48,6 +57,7 @@ export function useUpdatePharmacyOrderStatusMutation() {
         queryKey: pharmacyOrderKeys.detail(data.id),
       })
       void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      invalidateBilling(queryClient)
       toast.success("Đã cập nhật trạng thái phiếu.")
     },
     onError: (error) =>

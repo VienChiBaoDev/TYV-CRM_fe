@@ -14,6 +14,7 @@ export const urlPaths = {
   medicalRecordCreate: "/medical-record/create",
   referrers: "/referrers",
   treatmentServices: "/treatment-services",
+  treatmentCombos: "/treatment-combos",
   settings: "/settings",
   staffSchedules: "/staff-schedules",
   consumables: "/consumables",

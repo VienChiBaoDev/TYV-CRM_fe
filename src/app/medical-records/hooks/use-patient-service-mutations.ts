@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import {
+  applyComboToPatient,
   cancelPatientService,
   createPatientService,
   deletePatientService,
@@ -35,6 +36,34 @@ export function useCreatePatientServiceMutation(patientId: string) {
         refetchType: "all",
       })
       toast.success("Thêm dịch vụ thành công")
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error))
+    },
+  })
+}
+
+export function useApplyComboMutation(patientId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (values: PatientServiceFormValues) =>
+      applyComboToPatient(patientId, {
+        comboId: values.comboId,
+        consultantId: values.consultantId,
+        telesaleId: values.telesaleId || undefined,
+        note: values.note.trim() || undefined,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: patientServiceKeys.list(patientId),
+        refetchType: "all",
+      })
+      queryClient.invalidateQueries({
+        queryKey: patientPaymentKeys.byPatient(patientId),
+        refetchType: "all",
+      })
+      toast.success("Đã thêm combo dịch vụ")
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error))

@@ -16,6 +16,7 @@ import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
 import SettingsPage from "@/app/settings/components/SettingsPage"
 import { StaffSchedulesPage } from "@/app/staff-schedule/components/StaffSchedulesPage"
 import { StandardMedicalRecord } from "@/app/standard-medical-record/components/StandardMedicalRecord"
+import { TreatmentCombosPage } from "@/app/treatment-combos/components/TreatmentCombosPage"
 import { TreatmentServices } from "@/app/treatment-services/components/TreatmentServices"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import MainLayout from "@/components/layouts/MainLayout"
@@ -81,6 +82,10 @@ export const router = createBrowserRouter([
       {
         path: urlPaths.treatmentServices,
         element: <TreatmentServices />,
+      },
+      {
+        path: urlPaths.treatmentCombos,
+        element: <TreatmentCombosPage />,
       },
       {
         path: urlPaths.revenueKpi,
