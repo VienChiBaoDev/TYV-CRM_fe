@@ -57,6 +57,7 @@ const EMPTY_PATIENT: Patient = {
   avatarInitials: "",
   assignedDoctors: [],
   assignedAssistants: [],
+  assignedAdvisors: [],
   visits: [],
 }
 

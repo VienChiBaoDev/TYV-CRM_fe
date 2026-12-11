@@ -19,6 +19,7 @@ export const initialPatients: Patient[] = [
     avatarInitials: "HT",
     assignedDoctors: [],
     assignedAssistants: [],
+    assignedAdvisors: [],
     visits: [
       {
         id: "1",
@@ -240,6 +241,7 @@ export const initialPatients: Patient[] = [
     avatarInitials: "MA",
     assignedDoctors: [],
     assignedAssistants: [],
+    assignedAdvisors: [],
     visits: [
       {
         id: "1",

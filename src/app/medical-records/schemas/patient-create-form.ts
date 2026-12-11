@@ -40,6 +40,7 @@ export interface PatientFormState {
   receptionistId: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
+  assignedAdvisorIds: string[]
 }
 
 export const emptyPatientForm: PatientFormState = {
@@ -70,6 +71,7 @@ export const emptyPatientForm: PatientFormState = {
   receptionistId: "",
   assignedDoctorIds: [],
   assignedAssistantIds: [],
+  assignedAdvisorIds: [],
 }
 
 export type SetPatientField = <K extends keyof PatientFormState>(
