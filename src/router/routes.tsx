@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom"
 import { AppointmentsPage } from "@/app/appointments/components/AppointmentsPage"
 import LoginPage from "@/app/auth/LoginPage"
 import { ConsumablesPage } from "@/app/consumables/components/ConsumablesPage"
+import { DashboardPage } from "@/app/dashboard/components/DashboardPage"
 import MedicalRecordList from "@/app/medical-records/components/MedicalRecordList"
 import MedicalRecords from "@/app/medical-records/components/MedicalRecords"
 import PatientCreatePage from "@/app/medical-records/components/PatientCreate/PatientCreatePage"
@@ -59,7 +60,7 @@ export const router = createBrowserRouter([
       },
       {
         path: urlPaths.dashboard,
-        element: <ComingSoonPage title="Dashboard" />,
+        element: <DashboardPage />,
       },
       {
         path: urlPaths.appointments,
