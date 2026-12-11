@@ -1,15 +1,21 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
-import type { VisitIntake } from "@/app/medical-records/services/visit-intake-api"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 import {
-  buildClinicalAlerts,
+  useMarkVisitReadyMutation,
+  useSaveVisitIntakeMutation,
+} from "@/app/medical-records/hooks/use-visit-intake-mutations"
+import {
   formToPayload,
   intakeToForm,
-  type ClinicalFormState,
-} from "./clinical-form"
+} from "@/app/medical-records/mappers/map-visit-intake-form"
+import type { ClinicalFormState } from "@/app/medical-records/schemas/clinical-intake-form"
+import type { VisitIntake } from "@/app/medical-records/services/visit-intake-api"
+import { buildClinicalAlerts } from "@/app/medical-records/utils/clinical-intake"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 import { ClinicalAlerts } from "./ClinicalAlerts"
 import { ClinicalClinicSection } from "./ClinicalClinicSection"
 import type { SetClinicalField } from "./ClinicalFields"
@@ -20,10 +26,6 @@ import { ClinicalSafetySection } from "./ClinicalSafetySection"
 import { ClinicalSpineSection } from "./ClinicalSpineSection"
 import { ClinicalVitalsSection } from "./ClinicalVitalsSection"
 import { ClinicalWishSection } from "./ClinicalWishSection"
-import {
-  useMarkVisitReadyMutation,
-  useSaveVisitIntakeMutation,
-} from "./use-clinical-intake-mutation"
 
 interface ClinicalIntakeFormProps {
   patientId: string
@@ -116,20 +118,18 @@ export function ClinicalIntakeForm({
       </fieldset>
 
       <div className="sticky bottom-0 z-10 -mx-1 space-y-2 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur">
-        <label
+        <Label
           className={cn(
-            "flex items-center gap-2 text-sm",
-            hasDanger ? "font-medium text-red-700" : "text-slate-600"
+            hasDanger ? "text-red-700" : "font-normal text-muted-foreground"
           )}
         >
-          <input
-            type="checkbox"
+          <Checkbox
             disabled={!canEdit}
             checked={form.alertAcknowledged}
             onChange={(e) => setField("alertAcknowledged", e.target.checked)}
           />
           Đã báo trực tiếp bác sĩ về cảnh báo đỏ (nếu có)
-        </label>
+        </Label>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-slate-500">{status}</span>
           {canEdit && (
@@ -138,14 +138,16 @@ export function ClinicalIntakeForm({
                 variant="outline"
                 onClick={handleSave}
                 disabled={!dirty || busy}
-                className="h-9 px-5 text-xs font-bold"
+                size="lg"
+                className="px-5 text-xs font-bold"
               >
                 {saveMutation.isPending ? "Đang lưu..." : "Lưu"}
               </Button>
               <Button
                 onClick={handleReady}
                 disabled={busy || (!dirty && Boolean(intake?.readyAt))}
-                className="h-9 px-5 text-xs font-bold"
+                size="lg"
+                className="px-5 text-xs font-bold"
               >
                 ✓ Sẵn sàng – báo bác sĩ
               </Button>

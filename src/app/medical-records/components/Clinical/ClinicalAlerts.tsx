@@ -1,7 +1,12 @@
 import { AlertTriangle, Info, ShieldAlert } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import type { AlertLevel, ClinicalAlert } from "./clinical-form"
+import { Section } from "./ClinicalFields"
+import type {
+  AlertLevel,
+  ClinicalAlert,
+} from "@/app/medical-records/utils/clinical-intake"
 
 const LEVEL_STYLE: Record<AlertLevel, { box: string; icon: typeof Info }> = {
   danger: {
@@ -20,18 +25,16 @@ export function ClinicalAlerts({ alerts }: { alerts: ClinicalAlert[] }) {
   const dangerCount = alerts.filter((a) => a.level === "danger").length
 
   return (
-    <section
-      aria-label="Cảnh báo tự động"
-      className="rounded-xl border border-slate-200/70 bg-white p-4 shadow-xs"
-    >
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800">
-        Cảnh báo tự động
-        {dangerCount > 0 && (
-          <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+    <Section
+      title="Cảnh báo tự động"
+      hint={
+        dangerCount > 0 ? (
+          <Badge className="bg-red-600 text-white">
             {dangerCount} cần báo bác sĩ
-          </span>
-        )}
-      </h3>
+          </Badge>
+        ) : undefined
+      }
+    >
       <ul className="space-y-1.5">
         {alerts.map((alert) => {
           const { box, icon: Icon } = LEVEL_STYLE[alert.level]
@@ -49,6 +52,6 @@ export function ClinicalAlerts({ alerts }: { alerts: ClinicalAlert[] }) {
           )
         })}
       </ul>
-    </section>
+    </Section>
   )
 }

@@ -1,15 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import type { AdminUnit } from "@/app/medical-records/utils/address"
+
 /**
  * Danh mục hành chính 2 cấp (từ 07/2025), API công khai, không cần key.
  * Dùng fetch thuần để không gửi kèm token đăng nhập ra ngoài.
  */
 const API_URL = "https://provinces.open-api.vn/api/v2"
-
-export interface AdminUnit {
-  code: number
-  name: string
-}
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_URL}${path}`)
@@ -34,24 +31,4 @@ export function wardsQueryOptions(provinceCode: number | undefined) {
     enabled: provinceCode !== undefined,
     staleTime: Infinity,
   })
-}
-
-/** Bỏ dấu để gõ "ha dong" vẫn tìm ra "Hà Đông". */
-export function removeAccents(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase()
-}
-
-export function composeAddress(parts: {
-  street: string
-  ward: string
-  province: AdminUnit | null
-}): string {
-  return [parts.street.trim(), parts.ward, parts.province?.name]
-    .filter(Boolean)
-    .join(", ")
 }

@@ -1,12 +1,7 @@
 import { LIFE_GROUPS } from "@/app/medical-records/constants/clinical-intake"
-import { sanitizeNumber } from "./clinical-form"
-import {
-  ChipGroup,
-  CONTROL_CLASS,
-  Field,
-  Section,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Input } from "@/components/ui/input"
+import { sanitizeNumber } from "@/app/medical-records/utils/clinical-intake"
+import { ChipGroup, Field, Section, type SectionProps } from "./ClinicalFields"
 
 export function ClinicalLifeSection({
   form,
@@ -38,8 +33,7 @@ export function ClinicalLifeSection({
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2.5 sm:max-w-md">
         <Field label="Tiểu đêm (lần)">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             inputMode="numeric"
             value={form.nocturia}
             onChange={(e) =>
@@ -50,8 +44,7 @@ export function ClinicalLifeSection({
         {isFemale && (
           <>
             <Field label="Chu kỳ kinh (ngày)">
-              <input
-                className={CONTROL_CLASS}
+              <Input
                 inputMode="numeric"
                 value={form.cycle}
                 onChange={(e) =>
@@ -60,8 +53,7 @@ export function ClinicalLifeSection({
               />
             </Field>
             <Field label="Tiền sử sản khoa (PARA)" className="col-span-2">
-              <input
-                className={CONTROL_CLASS}
+              <Input
                 value={form.obstetricHistory}
                 onChange={(e) => setField("obstetricHistory", e.target.value)}
               />

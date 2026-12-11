@@ -111,6 +111,34 @@ export function findVisitToPrefillFrom(visits: Visit[]): Visit | null {
   return visits.at(-1) ?? null
 }
 
+/** Lần khám ngay trước `current` (visitNumber lớn nhất nhỏ hơn nó). */
+export function findPreviousVisit(
+  visits: Visit[],
+  current: Visit
+): Visit | null {
+  return visits.reduce<Visit | null>(
+    (best, visit) =>
+      visit.visitNumber < current.visitNumber &&
+      (!best || visit.visitNumber > best.visitNumber)
+        ? visit
+        : best,
+    null
+  )
+}
+
+/** Nội dung khám chép sang lần khám khác: triệu chứng, mạch chẩn, đơn thuốc, cận lâm sàng. */
+export function copyExamFromVisit(source: Visit): Partial<Visit> {
+  return {
+    symptoms: source.symptoms,
+    pulseDiagnosis: { ...source.pulseDiagnosis },
+    prescriptions:
+      source.prescriptions.length > 0
+        ? clonePrescriptions(source.prescriptions)
+        : [emptyVisitPrescription()],
+    labResults: source.labResults ?? "",
+  }
+}
+
 export function buildVisitFormFromPrevious(source: Visit): Partial<Visit> {
   const defaults = getDefaultVisitForm()
   return {
@@ -120,13 +148,7 @@ export function buildVisitFormFromPrevious(source: Visit): Partial<Visit> {
     location: source.location,
     bloodPressure: source.bloodPressure,
     pulse: source.pulse,
-    symptoms: source.symptoms,
-    pulseDiagnosis: { ...source.pulseDiagnosis },
-    prescriptions:
-      source.prescriptions.length > 0
-        ? clonePrescriptions(source.prescriptions)
-        : [emptyVisitPrescription()],
-    labResults: source.labResults ?? "",
+    ...copyExamFromVisit(source),
     followUpPlan: {
       ...getDefaultFollowUpPlan(),
       reminderDaysBefore: source.followUpPlan?.reminderDaysBefore ?? 3,

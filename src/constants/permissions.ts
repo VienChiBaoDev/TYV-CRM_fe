@@ -32,9 +32,6 @@ export const PERMISSIONS = {
   PHARMACY_READ: "pharmacy:read",
   PHARMACY_FULFILL: "pharmacy:fulfill",
   SETTINGS_ROOMS: "settings:rooms",
-  PHARMACY_REPORT: "pharmacy:report",
-  PHARMACY_READ: "pharmacy:read",
-  PHARMACY_FULFILL: "pharmacy:fulfill",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]

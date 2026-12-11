@@ -9,23 +9,28 @@ import { useCreatePatientMutation } from "@/app/medical-records/hooks/use-patien
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 import { patientKeys } from "@/app/medical-records/queries/patient-query"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { urlPaths } from "@/constants/urlPaths"
 import {
   staffNameById,
   useStaffPickerOptions,
 } from "@/hooks/use-staff-picker-options"
 import { useClinicStore } from "@/stores/clinic-store"
-import { composeAddress } from "./address"
+import { composeAddress } from "@/app/medical-records/utils/address"
 import { PatientIntakeForm } from "./PatientIntakeForm"
 import {
   emptyPatientForm,
-  parseBirth,
   type PatientFormState,
   type SetPatientField,
   validateNationalId,
   validatePatientAssignments,
-} from "./patientForm"
-import { sanitizePhone, toStoredPhone, validatePhone } from "./phone"
+} from "@/app/medical-records/schemas/patient-create-form"
+import { parseBirth } from "@/app/medical-records/utils/birth-input"
+import {
+  sanitizePhone,
+  toStoredPhone,
+  validatePhone,
+} from "@/app/medical-records/utils/phone"
 
 /** Điền sẵn SĐT/tên khi chuyển từ ô tìm kiếm ở danh sách khách hàng sang tạo mới. */
 function prefillFromSearch(
@@ -174,40 +179,52 @@ export default function PatientCreatePage() {
 
   return (
     <div className="h-full overflow-y-auto bg-[#f5f2ec] p-4">
-      <section className="rounded-xl border border-stone-200 bg-white p-4">
-        <h2 className="mb-3 text-base font-bold text-[#1f4d3a]">Khách hàng</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle
+            role="heading"
+            aria-level={2}
+            className="font-bold text-[#1f4d3a]"
+          >
+            Khách hàng
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PatientIntakeForm form={form} setField={setField} />
 
-        <PatientIntakeForm form={form} setField={setField} />
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            onClick={() => handleSubmit(true)}
-            disabled={submitting}
-            className="h-9 bg-[#b08d57] px-4 font-semibold text-white hover:bg-[#9a7a49]"
-          >
-            Đặt lịch
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleSubmit(false)}
-            disabled={submitting}
-            className="h-9 border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
-          >
-            {submitting ? "Đang lưu..." : "Lưu"}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => navigate(urlPaths.medicalRecordList)}
-            disabled={submitting}
-            className="ml-auto h-9 px-4 text-stone-600"
-          >
-            Đóng
-          </Button>
-        </div>
-      </section>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              onClick={() => handleSubmit(true)}
+              disabled={submitting}
+              size="lg"
+              className="bg-[#b08d57] px-4 font-semibold text-white hover:bg-[#9a7a49]"
+            >
+              Đặt lịch
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleSubmit(false)}
+              disabled={submitting}
+              size="lg"
+              className="border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
+            >
+              {submitting ? "Đang lưu..." : "Lưu"}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => navigate(urlPaths.medicalRecordList)}
+              disabled={submitting}
+              size="lg"
+              className="ml-auto px-4 text-stone-600"
+            >
+              Đóng
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

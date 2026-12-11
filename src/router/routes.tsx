@@ -1,26 +1,26 @@
 import { createBrowserRouter, Navigate } from "react-router-dom"
 
-import MainLayout from "@/components/layouts/MainLayout"
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
-import { ComingSoonPage } from "@/components/pages/coming-soon-page"
-import { urlPaths } from "@/constants/urlPaths"
+import { AppointmentsPage } from "@/app/appointments/components/AppointmentsPage"
 import LoginPage from "@/app/auth/LoginPage"
-import SettingsPage from "@/app/settings/components/SettingsPage"
-import MedicalRecords from "@/app/medical-records/components/MedicalRecords"
-import { StandardMedicalRecord } from "@/app/standard-medical-record/components/StandardMedicalRecord"
+import { ConsumablesPage } from "@/app/consumables/components/ConsumablesPage"
+import { DashboardPage } from "@/app/dashboard/components/DashboardPage"
 import MedicalRecordList from "@/app/medical-records/components/MedicalRecordList"
+import MedicalRecords from "@/app/medical-records/components/MedicalRecords"
 import PatientCreatePage from "@/app/medical-records/components/PatientCreate/PatientCreatePage"
 import ReferrersPage from "@/app/medical-records/components/Referrers/ReferrersPage"
-import { AppointmentsPage } from "@/app/appointments/components/AppointmentsPage"
-import { StaffSchedulesPage } from "@/app/staff-schedule/components/StaffSchedulesPage"
-import { TreatmentServices } from "@/app/treatment-services/components/TreatmentServices"
 import { MedicinesPage } from "@/app/medicines/components/MedicinesPage"
-import { PrescriptionFormulasPage } from "@/app/prescription-formulas/components/PrescriptionFormulasPage"
-import { ConsumablesPage } from "@/app/consumables/components/ConsumablesPage"
 import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
+import { PrescriptionFormulasPage } from "@/app/prescription-formulas/components/PrescriptionFormulasPage"
 import { RoomBoardPage } from "@/app/rooms/components/RoomBoardPage"
 import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
-import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
+import SettingsPage from "@/app/settings/components/SettingsPage"
+import { StaffSchedulesPage } from "@/app/staff-schedule/components/StaffSchedulesPage"
+import { StandardMedicalRecord } from "@/app/standard-medical-record/components/StandardMedicalRecord"
+import { TreatmentServices } from "@/app/treatment-services/components/TreatmentServices"
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
+import MainLayout from "@/components/layouts/MainLayout"
+import { ComingSoonPage } from "@/components/pages/coming-soon-page"
+import { urlPaths } from "@/constants/urlPaths"
 
 export const router = createBrowserRouter([
   {
@@ -60,7 +60,7 @@ export const router = createBrowserRouter([
       },
       {
         path: urlPaths.dashboard,
-        element: <ComingSoonPage title="Dashboard" />,
+        element: <DashboardPage />,
       },
       {
         path: urlPaths.appointments,

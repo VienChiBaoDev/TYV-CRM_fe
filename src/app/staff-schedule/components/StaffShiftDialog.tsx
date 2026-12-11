@@ -9,15 +9,7 @@ import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 
-import {
-  DAY_END_HOUR,
-  DAY_START_HOUR,
-  DEFAULT_APPOINTMENT_DURATION_MINUTES,
-} from "@/app/appointments/constants/calendar"
-
-import { slotToDatetimeLocal } from "@/app/appointments/utils/time-slots"
-
-import { addMinutesToFormDatetime } from "@/lib/date-vi"
+import { DEFAULT_APPOINTMENT_DURATION_MINUTES } from "@/app/appointments/constants/calendar"
 
 import {
   staffShiftFormSchema,
@@ -25,14 +17,14 @@ import {
 } from "../schemas/staff-shift-form"
 
 import {
-  useCreateStaffShiftMutation,
   useDeleteStaffShiftMutation,
   useUpdateStaffShiftMutation,
 } from "../hooks/use-staff-shift-mutations"
 
 import type { StaffShift, StaffShiftType } from "../services/staffShiftService"
 
-import { STAFF_SHIFT_TYPE_LABELS } from "../constants/shift-styles"
+import { SHIFT_TYPE_OPTIONS } from "../constants/shift-styles"
+import { StaffShiftCreateDialog } from "./StaffShiftCreateDialog"
 
 export interface StaffShiftDialogContext {
   mode: "create" | "edit"
@@ -51,114 +43,69 @@ interface StaffShiftDialogProps {
   context: StaffShiftDialogContext | null
 }
 
-const SHIFT_TYPE_OPTIONS = [
-  { value: "WORK", label: STAFF_SHIFT_TYPE_LABELS.WORK },
-  { value: "OFF", label: STAFF_SHIFT_TYPE_LABELS.OFF },
-] as const
-
 function toFormDatetime(iso: string): string {
   const d = new Date(iso)
   const pad = (n: number) => String(n).padStart(2, "0")
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function buildDefaultValues(
-  context: StaffShiftDialogContext | null
-): StaffShiftFormValues {
-  if (context?.mode === "edit" && context.shift) {
-    return {
-      type: context.shift.type,
-      startAt: toFormDatetime(context.shift.startAt),
-      endAt: toFormDatetime(context.shift.endAt),
-      note: context.shift.note ?? "",
-    }
+function buildDefaultValues(shift?: StaffShift): StaffShiftFormValues {
+  if (!shift) return { type: "WORK", startAt: "", endAt: "", note: "" }
+  return {
+    type: shift.type,
+    startAt: toFormDatetime(shift.startAt),
+    endAt: toFormDatetime(shift.endAt),
+    note: shift.note ?? "",
   }
-
-  if (context?.mode === "create" && context.day) {
-    if (context.presetType === "OFF") {
-      const startAt = slotToDatetimeLocal(
-        context.day,
-        DAY_START_HOUR,
-        0
-      )
-      const endAt = slotToDatetimeLocal(context.day, DAY_END_HOUR, 0)
-      return { type: "OFF", startAt, endAt, note: "" }
-    }
-
-    const startAt = slotToDatetimeLocal(
-      context.day,
-      context.hour ?? 9,
-      context.minute ?? 0
-    )
-    return {
-      type: context.presetType ?? "WORK",
-      startAt,
-      endAt: addMinutesToFormDatetime(
-        startAt,
-        DEFAULT_APPOINTMENT_DURATION_MINUTES
-      ),
-      note: "",
-    }
-  }
-
-  return { type: "WORK", startAt: "", endAt: "", note: "" }
 }
 
-export function StaffShiftDialog({
+/** Tạo ca (nhiều khung giờ) hoặc sửa một ca có sẵn. */
+export function StaffShiftDialog(props: StaffShiftDialogProps) {
+  return props.context?.mode === "edit" ? (
+    <StaffShiftEditDialog {...props} />
+  ) : (
+    <StaffShiftCreateDialog {...props} />
+  )
+}
+
+function StaffShiftEditDialog({
   open,
   onOpenChange,
   clinicId,
   context,
 }: StaffShiftDialogProps) {
+  const shift = context?.shift
   const form = useForm<StaffShiftFormValues>({
     resolver: zodResolver(staffShiftFormSchema),
-    defaultValues: buildDefaultValues(context),
+    defaultValues: buildDefaultValues(shift),
   })
 
-  const createMutation = useCreateStaffShiftMutation()
   const updateMutation = useUpdateStaffShiftMutation()
   const deleteMutation = useDeleteStaffShiftMutation()
-
-  const isEdit = context?.mode === "edit"
-  const isPending =
-    createMutation.isPending ||
-    updateMutation.isPending ||
-    deleteMutation.isPending
+  const isPending = updateMutation.isPending || deleteMutation.isPending
 
   useEffect(() => {
-    if (open) form.reset(buildDefaultValues(context))
-  }, [open, context, form])
+    if (open) form.reset(buildDefaultValues(shift))
+  }, [open, shift, form])
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (!context) return
-
-    const payload = {
-      type: values.type,
-      startAt: new Date(values.startAt).toISOString(),
-      endAt: new Date(values.endAt).toISOString(),
-      note: values.note || undefined,
-    }
-
-    if (!clinicId) return
-
-    if (isEdit && context.shift) {
-      await updateMutation.mutateAsync({
-        id: context.shift.id,
-        payload: { ...payload, clinicId },
-      })
-    } else {
-      await createMutation.mutateAsync({
-        staffId: context.staffId,
+    if (!shift || !clinicId) return
+    await updateMutation.mutateAsync({
+      id: shift.id,
+      payload: {
+        type: values.type,
+        startAt: new Date(values.startAt).toISOString(),
+        endAt: new Date(values.endAt).toISOString(),
+        note: values.note || undefined,
         clinicId,
-        ...payload,
-      })
-    }
+      },
+    })
     onOpenChange(false)
   })
 
   const handleDelete = async () => {
-    if (!context?.shift) return
-    await deleteMutation.mutateAsync(context.shift.id)
+    if (!shift) return
+    await deleteMutation.mutateAsync(shift.id)
     onOpenChange(false)
   }
 
@@ -166,22 +113,18 @@ export function StaffShiftDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={isEdit ? "Sửa ca làm" : "Thêm ca làm"}
-      description={
-        isEdit ? "Cập nhật khung giờ làm việc" : "Tạo ca làm cho nhân viên"
-      }
+      title="Sửa ca làm"
+      description="Cập nhật khung giờ làm việc"
       footer={
         <div className="flex w-full flex-wrap justify-end gap-2">
-          {isEdit ? (
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={isPending}
-            >
-              Xóa ca
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isPending}
+          >
+            Xóa ca
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -191,7 +134,7 @@ export function StaffShiftDialog({
             Hủy
           </Button>
           <Button type="button" onClick={onSubmit} disabled={isPending}>
-            {isEdit ? "Lưu" : "Tạo ca"}
+            Lưu
           </Button>
         </div>
       }
