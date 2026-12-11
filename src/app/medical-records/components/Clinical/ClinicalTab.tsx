@@ -16,7 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAuthStore } from "@/stores/auth-store"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { useClinicStore } from "@/stores/clinic-store"
 import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
 
@@ -29,9 +30,8 @@ export function ClinicalTab() {
     selectedVisitIndex,
     setSelectedVisitIndex,
   } = useMedicalRecordContext()
-  const role = useAuthStore((state) => state.user?.role)
-  // Lễ tân chỉ xem; BE cũng chặn ghi nếu thiếu quyền visits:write
-  const canEdit = role !== "STAFF"
+  // Chỉ người có quyền visits:write mới sửa; BE cũng chặn ghi nếu thiếu quyền
+  const canEdit = useCan(PERMISSIONS.VISITS_WRITE)
 
   const {
     data: intake,

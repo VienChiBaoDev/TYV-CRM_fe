@@ -25,10 +25,14 @@ const ROLE_TYPE_OPTIONS = [
   { value: "DOCTOR", label: ROLE_LABEL.DOCTOR },
   { value: "ASSISTANT", label: ROLE_LABEL.ASSISTANT },
   { value: "STAFF", label: ROLE_LABEL.STAFF },
+  { value: "MANAGER", label: ROLE_LABEL.MANAGER },
+  { value: "ADVISOR", label: ROLE_LABEL.ADVISOR },
+  { value: "PHARMACIST", label: ROLE_LABEL.PHARMACIST },
+  { value: "ACCOUNTANT", label: ROLE_LABEL.ACCOUNTANT },
 ] as const
 
 const TYPE_DESCRIPTION =
-  "Loại Bác sĩ hiện trong danh sách chọn bác sĩ, loại Trợ lý hiện trong danh sách chọn trợ lý. Đổi loại sẽ tick lại quyền theo mặc định của loại đó."
+  "Loại Bác sĩ hiện trong danh sách chọn bác sĩ, loại Trợ lý hiện trong danh sách chọn trợ lý. Loại Cố vấn y khoa hiện trong danh sách chọn cố vấn. Đổi loại sẽ tick lại quyền theo mặc định của loại đó."
 
 // Vai trò hệ thống, hoặc vai trò đang có nhân sự, không đổi được loại.
 function getTypeLockedReason(role: Role | null): string | null {

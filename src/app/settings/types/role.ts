@@ -2,7 +2,16 @@ import type { PermissionCode } from "@/constants/permissions"
 import type { StaffRole } from "@/interfaces/auth"
 
 /** Loại nghiệp vụ của vai trò (cùng giá trị với `StaffRole`). */
-export const ROLE_TYPES = ["ADMIN", "DOCTOR", "ASSISTANT", "STAFF"] as const
+export const ROLE_TYPES = [
+  "ADMIN",
+  "DOCTOR",
+  "ASSISTANT",
+  "STAFF",
+  "MANAGER",
+  "ADVISOR",
+  "PHARMACIST",
+  "ACCOUNTANT",
+] as const
 
 export interface Role {
   id: string
