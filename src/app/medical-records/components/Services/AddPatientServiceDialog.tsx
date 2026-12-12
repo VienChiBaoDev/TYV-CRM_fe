@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Plus, Trash2 } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
@@ -58,15 +59,14 @@ import { Input } from "@/components/ui/input"
 import type { Staff } from "@/interfaces/auth"
 import { cn } from "@/lib/utils"
 import { fetchStaffList } from "@/services/staffService"
+import { ComboFormDialog } from "@/app/treatment-combos/components/ComboFormDialog"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSave: (
-    values: PatientServiceFormValues,
-    service: TreatmentService | null
-  ) => void
+  /** Thêm mới dịch vụ lẻ có thể gửi nhiều dòng; combo / sửa luôn là 1 dòng */
+  onSave: (items: PatientServiceFormValues[]) => void
   isSubmitting?: boolean
   editingService?: PatientService | null
 }
@@ -101,6 +101,21 @@ export function AddPatientServiceDialog({
     useWatch({ control: form.control, name: "unitPriceAfterVat" }) ?? 0
   const vatAmount = useWatch({ control: form.control, name: "vatAmount" }) ?? 0
   const previousGroupIdRef = useRef<string | null>(null)
+  // Các dịch vụ đã chọn xong, chờ lưu cùng dịch vụ đang nhập
+  const [pendingItems, setPendingItems] = useState<
+    { values: PatientServiceFormValues; name: string }[]
+  >([])
+  // Mở lại dialog thì bắt đầu danh sách mới
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setPendingItems([])
+  }
+  // Khác null: đang mở form lưu các dịch vụ đã chọn thành combo
+  const [comboDraft, setComboDraft] = useState<{
+    price: number
+    items: { catalogServiceId: string; quantity: number }[]
+  } | null>(null)
   const skipNextGroupChangeRef = useRef(false)
 
   const { data: groupsApi = [] as ServiceGroupApi[] } = useQuery({
@@ -240,6 +255,18 @@ export function AddPatientServiceDialog({
     })
   }, [unitPrice, vatPercent, form])
 
+  const clearServiceFields = useCallback(() => {
+    form.setValue("serviceId", "")
+    form.setValue("unitPrice", 0)
+    form.setValue("vatPercent", 0)
+    form.setValue("vatAmount", 0)
+    form.setValue("unitPriceAfterVat", 0)
+    form.setValue("quantity", 1)
+    form.setValue("treatmentCount", 0)
+    form.setValue("expiryDate", "")
+    form.setValue("note", "")
+  }, [form])
+
   useEffect(() => {
     if (!open) return
 
@@ -250,19 +277,11 @@ export function AddPatientServiceDialog({
     }
 
     if (previousGroupIdRef.current && previousGroupIdRef.current !== groupId) {
-      form.setValue("serviceId", "")
-      form.setValue("unitPrice", 0)
-      form.setValue("vatPercent", 0)
-      form.setValue("vatAmount", 0)
-      form.setValue("unitPriceAfterVat", 0)
-      form.setValue("quantity", 1)
-      form.setValue("treatmentCount", 0)
-      form.setValue("expiryDate", "")
-      form.setValue("note", "")
+      clearServiceFields()
     }
 
     previousGroupIdRef.current = groupId || null
-  }, [groupId, open, form])
+  }, [groupId, open, form, clearServiceFields])
 
   const handleServiceSelect = (service: TreatmentService) => {
     const pricing = applyCatalogPricing(service)
@@ -285,28 +304,113 @@ export function AddPatientServiceDialog({
     }
   }
 
-  const handleSave = form.handleSubmit((values) => {
-    if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
-      onSave(values, null)
+  // Người tư vấn / telesale lấy theo lúc bấm lưu, áp cho mọi dòng
+  const withCurrentStaff = (values: PatientServiceFormValues) => ({
+    ...values,
+    consultantId: form.getValues("consultantId"),
+    telesaleId: form.getValues("telesaleId"),
+  })
+
+  const handleSave = async () => {
+    // Đã có dịch vụ trong danh sách và để trống ô đang nhập: chỉ cần người tư vấn
+    if (
+      serviceMode === PATIENT_SERVICE_MODE.SERVICE &&
+      pendingItems.length > 0 &&
+      !form.getValues("serviceId")
+    ) {
+      if (!(await form.trigger("consultantId"))) return
+      onSave(pendingItems.map((item) => withCurrentStaff(item.values)))
       return
     }
 
-    const service = services.find((item) => item.id === values.serviceId)
-    if (!service && !isEditMode) return
+    await form.handleSubmit((values) => {
+      if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
+        onSave([values])
+        return
+      }
 
-    onSave(values, service ?? null)
+      const service = services.find((item) => item.id === values.serviceId)
+      if (!service && !isEditMode) return
+
+      onSave([
+        ...pendingItems.map((item) => withCurrentStaff(item.values)),
+        values,
+      ])
+    })()
+  }
+
+  // Đưa dịch vụ đang nhập vào danh sách rồi để trống ô nhập cho dịch vụ tiếp theo
+  const handleAddAnother = form.handleSubmit((values) => {
+    const service = services.find((item) => item.id === values.serviceId)
+    if (!service) return
+    setPendingItems((prev) => [...prev, { values, name: service.name }])
+    clearServiceFields()
   })
 
+  const currentServiceName = services.find(
+    (item) => item.id === serviceId
+  )?.name
+  const selectedItems = [
+    ...pendingItems,
+    ...(serviceId && currentServiceName
+      ? [
+          {
+            values: {
+              ...form.getValues(),
+              quantity: Number(quantity),
+              unitPriceAfterVat: Number(unitPriceAfterVat),
+              discount: Number(discount),
+            } as PatientServiceFormValues,
+            name: currentServiceName,
+          },
+        ]
+      : []),
+  ]
+  const itemTotal = (values: PatientServiceFormValues) =>
+    calculatePatientServiceTotal({
+      unitPriceAfterVat: Number(values.unitPriceAfterVat),
+      quantity: Number(values.quantity),
+      discount: Number(values.discount),
+    })
+
+  const openSaveAsCombo = () => {
+    // Combo không cho trùng dịch vụ: gộp số buổi của các dòng trùng
+    const quantities = new Map<string, number>()
+    for (const { values } of selectedItems) {
+      quantities.set(
+        values.serviceId,
+        (quantities.get(values.serviceId) ?? 0) + Number(values.quantity)
+      )
+    }
+    setComboDraft({
+      price: selectedItems.reduce(
+        (sum, item) => sum + itemTotal(item.values),
+        0
+      ),
+      items: [...quantities].map(([catalogServiceId, itemQuantity]) => ({
+        catalogServiceId,
+        quantity: itemQuantity,
+      })),
+    })
+  }
+
   const isServiceMode = serviceMode === PATIENT_SERVICE_MODE.SERVICE
+  const canAddMany = isServiceMode && !isEditMode
 
   return (
     <DialogCommon
       open={open}
       onOpenChange={onOpenChange}
       title={isEditMode ? "Sửa dịch vụ" : "Thêm mới dịch vụ"}
-      onSubmit={handleSave}
+      onSubmit={() => void handleSave()}
       loading={isSubmitting}
-      submitText={isEditMode ? "Lưu" : "Thêm mới"}
+      submitText={
+        isEditMode
+          ? "Lưu"
+          : selectedItems.length > 1
+            ? `Thêm ${selectedItems.length} dịch vụ`
+            : "Thêm mới"
+      }
       contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[960px]"
     >
       <Form {...form}>
@@ -480,6 +584,40 @@ export function AddPatientServiceDialog({
             </>
           ) : (
             <>
+              {canAddMany && pendingItems.length > 0 ? (
+                <div className="rounded-lg border border-slate-200 text-sm sm:col-span-3">
+                  {pendingItems.map((item, index) => (
+                    <div
+                      key={`${item.values.serviceId}-${index}`}
+                      className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2 last:border-b-0"
+                    >
+                      <span className="min-w-0 truncate">
+                        {item.name} × {item.values.quantity} buổi
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-500">
+                          {formatPrice(itemTotal(item.values))} đ
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                          aria-label={`Bỏ ${item.name}`}
+                          onClick={() =>
+                            setPendingItems((prev) =>
+                              prev.filter((_, i) => i !== index)
+                            )
+                          }
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
               <FormSelect
                 control={form.control}
                 name="groupId"
@@ -507,16 +645,7 @@ export function AddPatientServiceDialog({
                         }
                         onChange={(value) => {
                           field.onChange(value)
-                          if (!value) {
-                            form.setValue("unitPrice", 0)
-                            form.setValue("vatPercent", 0)
-                            form.setValue("vatAmount", 0)
-                            form.setValue("unitPriceAfterVat", 0)
-                            form.setValue("quantity", 1)
-                            form.setValue("treatmentCount", 0)
-                            form.setValue("expiryDate", "")
-                            form.setValue("note", "")
-                          }
+                          if (!value) clearServiceFields()
                         }}
                         onSelectService={handleServiceSelect}
                       />
@@ -621,8 +750,58 @@ export function AddPatientServiceDialog({
             disabled={isServiceMode && !serviceId}
             className="sm:col-span-3"
           />
+
+          {canAddMany ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!serviceId}
+                onClick={() => void handleAddAnother()}
+              >
+                <Plus className="mr-1 size-4" />
+                Thêm dịch vụ khác
+              </Button>
+              <div className="flex items-center gap-3">
+                {selectedItems.length > 1 ? (
+                  <span className="text-sm text-slate-600">
+                    {selectedItems.length} dịch vụ ·{" "}
+                    <strong className="text-emerald-800">
+                      {formatPrice(
+                        selectedItems.reduce(
+                          (sum, item) => sum + itemTotal(item.values),
+                          0
+                        )
+                      )}{" "}
+                      đ
+                    </strong>
+                  </span>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={selectedItems.length === 0}
+                  onClick={openSaveAsCombo}
+                >
+                  Lưu thành combo
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
       </Form>
+
+      {/* Lồng trong dialog cha để Radix coi là dialog con, không đóng dialog cha */}
+      <ComboFormDialog
+        open={comboDraft != null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setComboDraft(null)
+        }}
+        combo={null}
+        initialValues={comboDraft ?? undefined}
+      />
     </DialogCommon>
   )
 }

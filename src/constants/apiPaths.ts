@@ -53,6 +53,7 @@ const API_PATHS = {
   patientServices: {
     list: (patientId: string) => `/patients/${patientId}/services`,
     create: (patientId: string) => `/patients/${patientId}/services`,
+    createMany: (patientId: string) => `/patients/${patientId}/services/bulk`,
     applyCombo: (patientId: string) => `/patients/${patientId}/services/combo`,
     update: (patientId: string, serviceId: string) =>
       `/patients/${patientId}/services/${serviceId}`,

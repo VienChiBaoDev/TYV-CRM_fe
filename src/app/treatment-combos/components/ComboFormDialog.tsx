@@ -73,12 +73,15 @@ interface ComboFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   combo: TreatmentCombo | null
+  /** Điền sẵn khi tạo combo mới (VD lưu các dịch vụ vừa chọn cho khách thành combo) */
+  initialValues?: Pick<ComboFormInput, "price" | "items">
 }
 
 export function ComboFormDialog({
   open,
   onOpenChange,
   combo,
+  initialValues,
 }: ComboFormDialogProps) {
   const saveMutation = useSaveTreatmentComboMutation()
   const form = useForm<ComboFormInput, unknown, ComboFormValues>({
@@ -136,9 +139,9 @@ export function ComboFormDialog({
               quantity: item.quantity,
             })),
           }
-        : DEFAULT_VALUES
+        : { ...DEFAULT_VALUES, ...initialValues }
     )
-  }, [open, combo, form])
+  }, [open, combo, initialValues, form])
 
   const handleSave = form.handleSubmit((values) => {
     saveMutation.mutate(
