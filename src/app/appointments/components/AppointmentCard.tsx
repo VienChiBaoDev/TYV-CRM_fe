@@ -19,7 +19,7 @@ interface AppointmentCardProps {
   appointment: Appointment
   variant?: "default" | "overlay"
   showDoctor?: boolean
-  /** Thẻ rộng: hiện trạng thái và bác sĩ ngay trên thẻ */
+  /** Thẻ rộng: hiện trạng thái ngay trên thẻ */
   detailed?: boolean
   onClick: () => void
 }
@@ -97,7 +97,6 @@ export function AppointmentCard({
           appointment.scheduledAt,
           appointment.endedAt
         )}
-        {detailed && doctorName ? ` · ${doctorName}` : null}
       </p>
 
       {!isOverlay && appointment.patient?.id ? (

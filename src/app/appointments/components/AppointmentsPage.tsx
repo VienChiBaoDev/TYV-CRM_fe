@@ -105,7 +105,12 @@ export function AppointmentsPage() {
     }))
   }, [doctorSelectOptions, visibleAppointments])
 
-  const openCreateDialog = (day?: Date, hour?: number, minute?: number) => {
+  const openCreateDialog = (
+    day?: Date,
+    hour?: number,
+    minute?: number,
+    slotDoctorId?: string
+  ) => {
     if (day != null && hour != null && minute != null) {
       const slotDate = new Date(day)
       slotDate.setHours(hour, minute, 0, 0)
@@ -121,7 +126,7 @@ export function AppointmentsPage() {
 
       minute: minute ?? 0,
 
-      defaultDoctorId: doctorId || undefined,
+      defaultDoctorId: slotDoctorId || doctorId || undefined,
     })
 
     setDialogOpen(true)
@@ -175,16 +180,24 @@ export function AppointmentsPage() {
         </div>
       </div>
 
-      {showAllDoctors ? <DoctorColorLegend doctors={legendDoctors} /> : null}
+      {/* Hôm nay: mỗi bác sĩ một cột, tiêu đề cột đã có màu và số ca */}
+      {showAllDoctors && !todayView ? (
+        <DoctorColorLegend doctors={legendDoctors} />
+      ) : null}
 
       <WeeklyCalendarGrid
         anchorDate={anchorDate}
-        days={todayView ? [today] : undefined}
-        detailed={todayView}
+        doctorColumns={
+          todayView
+            ? doctorSelectOptions
+                .filter((option) => !doctorId || option.value === doctorId)
+                .map((option) => ({ id: option.value, name: option.label }))
+            : undefined
+        }
         appointments={visibleAppointments}
         loading={isLoading}
         showDoctor={showAllDoctors}
-        onSlotClick={(day, hour, minute) => openCreateDialog(day, hour, minute)}
+        onSlotClick={openCreateDialog}
         onAppointmentClick={openEditDialog}
       />
 
