@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Plus, Trash2 } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
+import { Plus, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -19,6 +19,7 @@ import {
   formatExpiryDateFromDays,
   recalculateFromVatPercent,
 } from "@/app/medical-records/utils/patient-service-pricing"
+import { ComboFormDialog } from "@/app/treatment-combos/components/ComboFormDialog"
 import { treatmentComboListQueryOptions } from "@/app/treatment-combos/queries/treatment-combo-query"
 import { getComboListTotal } from "@/app/treatment-combos/types/treatment-combo"
 import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
@@ -59,7 +60,6 @@ import { Input } from "@/components/ui/input"
 import type { Staff } from "@/interfaces/auth"
 import { cn } from "@/lib/utils"
 import { fetchStaffList } from "@/services/staffService"
-import { ComboFormDialog } from "@/app/treatment-combos/components/ComboFormDialog"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
