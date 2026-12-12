@@ -53,6 +53,7 @@ export function useApplyComboMutation(patientId: string) {
         consultantId: values.consultantId,
         telesaleId: values.telesaleId || undefined,
         note: values.note.trim() || undefined,
+        items: values.comboItems,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({

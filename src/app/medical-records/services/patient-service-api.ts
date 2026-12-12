@@ -64,6 +64,7 @@ export async function applyComboToPatient(
     consultantId: string
     telesaleId?: string
     note?: string
+    items?: { catalogServiceId: string; quantity: number }[]
   }
 ): Promise<PatientServiceApi[]> {
   const { data } = await httpService.post<PatientServiceApi[]>(

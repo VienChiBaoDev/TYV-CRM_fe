@@ -1,46 +1,8 @@
-import { useEffect, useMemo, useRef } from "react"
-import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
+import { useEffect, useMemo, useRef } from "react"
+import { useForm, useWatch } from "react-hook-form"
 
-import { FormDate } from "@/components/FieldCustom/FormDate"
-import { FormInput } from "@/components/FieldCustom/FormInput"
-import { FormSelect } from "@/components/FieldCustom/FormSelect"
-import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
-import { DialogCommon } from "@/components/UiCustom/DialogCommon"
-import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
-import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
-import { fetchStaffList } from "@/services/staffService"
-import { formatPrice } from "@/app/treatment-services/utils/format-price"
-import {
-  mapCatalogServiceFromApi,
-  mapServiceGroupFromApi,
-} from "@/app/treatment-services/mappers/map-service-catalog"
-import {
-  catalogServicesQueryOptions,
-  serviceGroupQueryOptions,
-} from "@/app/treatment-services/queries/treatment-service-query"
-import type {
-  CatalogServiceApi,
-  ServiceGroupApi,
-} from "@/app/treatment-services/interfaces/treatment-services.interfaces"
-import {
-  CATALOG_SERVICE_STATUS,
-  SERVICE_ITEM_TYPE,
-  type ServiceGroup,
-  type TreatmentService,
-} from "@/app/treatment-services/types/treatment-service"
-import type { Staff } from "@/interfaces/auth"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import { mapPatientServiceToFormInput } from "@/app/medical-records/mappers/map-patient-service-request"
 import {
@@ -58,6 +20,44 @@ import {
 } from "@/app/medical-records/utils/patient-service-pricing"
 import { treatmentComboListQueryOptions } from "@/app/treatment-combos/queries/treatment-combo-query"
 import { getComboListTotal } from "@/app/treatment-combos/types/treatment-combo"
+import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
+import type {
+  CatalogServiceApi,
+  ServiceGroupApi,
+} from "@/app/treatment-services/interfaces/treatment-services.interfaces"
+import {
+  mapCatalogServiceFromApi,
+  mapServiceGroupFromApi,
+} from "@/app/treatment-services/mappers/map-service-catalog"
+import {
+  catalogServicesQueryOptions,
+  serviceGroupQueryOptions,
+} from "@/app/treatment-services/queries/treatment-service-query"
+import {
+  CATALOG_SERVICE_STATUS,
+  SERVICE_ITEM_TYPE,
+  type ServiceGroup,
+  type TreatmentService,
+} from "@/app/treatment-services/types/treatment-service"
+import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { FormDate } from "@/components/FieldCustom/FormDate"
+import { FormInput } from "@/components/FieldCustom/FormInput"
+import { FormSelect } from "@/components/FieldCustom/FormSelect"
+import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
+import { DialogCommon } from "@/components/UiCustom/DialogCommon"
+import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import type { Staff } from "@/interfaces/auth"
+import { cn } from "@/lib/utils"
+import { fetchStaffList } from "@/services/staffService"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
@@ -133,6 +133,27 @@ export function AddPatientServiceDialog({
     [combos]
   )
   const selectedCombo = activeCombos.find((combo) => combo.id === comboId)
+  const comboItems =
+    useWatch({ control: form.control, name: "comboItems" }) ?? []
+  const comboQuantity = (catalogServiceId: string, fallback: number) =>
+    Number(
+      comboItems.find((item) => item.catalogServiceId === catalogServiceId)
+        ?.quantity ?? fallback
+    ) || 0
+  // Giữ giá combo theo buổi: cùng tỷ lệ ưu đãi với combo gốc (BE chia tới từng dòng)
+  const comboPricing = (() => {
+    if (!selectedCombo) return null
+    const comboListTotal = getComboListTotal(selectedCombo.items)
+    const ratio =
+      comboListTotal > 0 ? Math.min(1, selectedCombo.price / comboListTotal) : 1
+    const listTotal = selectedCombo.items.reduce(
+      (sum, item) =>
+        sum +
+        item.unitPrice * comboQuantity(item.catalogServiceId, item.quantity),
+      0
+    )
+    return { listTotal, finalTotal: Math.round(listTotal * ratio) }
+  })()
 
   const { data: staffList = [] as Staff[] } = useQuery({
     queryKey: ["staff"],
@@ -368,33 +389,92 @@ export function AddPatientServiceDialog({
                 }))}
                 className="sm:col-span-3"
                 required
+                // Chọn combo khác thì lấy lại số buổi mặc định của combo đó
+                onValueChange={(value) =>
+                  form.setValue(
+                    "comboItems",
+                    (
+                      activeCombos.find((combo) => combo.id === value)?.items ??
+                      []
+                    ).map((item) => ({
+                      catalogServiceId: item.catalogServiceId,
+                      quantity: item.quantity,
+                    }))
+                  )
+                }
               />
-              {selectedCombo ? (
+              {selectedCombo && comboPricing ? (
                 <div className="rounded-lg border border-slate-200 text-sm sm:col-span-3">
-                  {selectedCombo.items.map((item) => (
-                    <div
-                      key={item.catalogServiceId}
-                      className="flex justify-between border-b border-slate-100 px-4 py-2"
-                    >
-                      <span>
-                        {item.code} · {item.name} × {item.quantity} buổi
-                      </span>
-                      <span className="text-slate-500">
-                        {formatPrice(item.unitPrice * item.quantity)}
-                      </span>
-                    </div>
-                  ))}
+                  {comboItems.map((comboItem, index) => {
+                    const item = selectedCombo.items.find(
+                      (entry) =>
+                        entry.catalogServiceId === comboItem.catalogServiceId
+                    )
+                    if (!item) return null
+                    const quantity = comboQuantity(
+                      item.catalogServiceId,
+                      item.quantity
+                    )
+                    return (
+                      <FormField
+                        key={item.catalogServiceId}
+                        control={form.control}
+                        name={`comboItems.${index}.quantity`}
+                        render={({ field }) => (
+                          <FormItem className="flex flex-wrap items-center justify-between gap-2 space-y-0 border-b border-slate-100 px-4 py-2">
+                            <FormLabel className="font-normal">
+                              {item.code} · {item.name}
+                            </FormLabel>
+                            <div className="flex items-center gap-3">
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  step={1}
+                                  aria-label={`Số buổi ${item.name}`}
+                                  className="h-8 w-20"
+                                  name={field.name}
+                                  ref={field.ref}
+                                  onBlur={field.onBlur}
+                                  value={String(field.value ?? "")}
+                                  onChange={(event) =>
+                                    field.onChange(event.target.value)
+                                  }
+                                />
+                              </FormControl>
+                              <span className="w-10 text-slate-500">buổi</span>
+                              {quantity !== item.quantity && (
+                                <span className="text-xs text-amber-600">
+                                  (gốc {item.quantity})
+                                </span>
+                              )}
+                              <span className="w-28 text-right text-slate-500">
+                                {formatPrice(item.unitPrice * quantity)}
+                              </span>
+                            </div>
+                            <FormMessage className="w-full text-right" />
+                          </FormItem>
+                        )}
+                      />
+                    )
+                  })}
                   <div className="flex justify-between px-4 py-2">
                     <span className="text-slate-500">
                       Tổng giá lẻ{" "}
                       <span className="line-through">
-                        {formatPrice(getComboListTotal(selectedCombo.items))}
+                        {formatPrice(comboPricing.listTotal)}
                       </span>
                     </span>
                     <span className="font-bold text-emerald-800">
-                      Giá combo: {formatPrice(selectedCombo.price)} đ
+                      Giá áp dụng: {formatPrice(comboPricing.finalTotal)} đ
                     </span>
                   </div>
+                  {comboPricing.finalTotal !== selectedCombo.price && (
+                    <p className="px-4 pb-2 text-xs text-slate-500">
+                      Giá combo gốc {formatPrice(selectedCombo.price)} đ; đã đổi
+                      số buổi nên giá tính theo đơn giá combo mỗi buổi.
+                    </p>
+                  )}
                 </div>
               ) : null}
             </>

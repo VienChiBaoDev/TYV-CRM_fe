@@ -21,6 +21,7 @@ interface DayTimeColumnProps {
   isToday: boolean
   now: Date
   showDoctor?: boolean
+  detailed?: boolean
   className?: string
   onSlotClick: (hour: number, minute: number) => void
   onAppointmentClick: (appointment: Appointment) => void
@@ -33,6 +34,7 @@ export function DayTimeColumn({
   isToday,
   now,
   showDoctor = false,
+  detailed = false,
   className,
   onSlotClick,
   onAppointmentClick,
@@ -79,6 +81,7 @@ export function DayTimeColumn({
               appointment={layout.appointment}
               variant="overlay"
               showDoctor={showDoctor}
+              detailed={detailed}
               onClick={() => onAppointmentClick(layout.appointment)}
             />
           </div>
