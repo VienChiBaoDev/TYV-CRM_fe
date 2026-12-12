@@ -13,13 +13,18 @@ const ACTION_LABEL: Record<PharmacyQueueStatus, string> = {
   PACKED: "Gửi khách",
 }
 
-/** Nút chuyển phiếu sang bước kế tiếp. Không có nút hủy phiếu ở dashboard. */
+/**
+ * Nút chuyển phiếu sang bước kế tiếp. Không có nút hủy phiếu ở dashboard.
+ * Nhiều phiếu cùng hiện một nhãn nút, nên tên đọc màn hình ghi thêm tên khách: "Đóng gói phiếu của {tên khách}".
+ */
 export function PharmacyOrderAction({
   id,
   status,
+  patientName,
 }: {
   id: string
   status: PharmacyQueueStatus
+  patientName: string
 }) {
   const queryClient = useQueryClient()
   const mutation = useUpdatePharmacyOrderStatusMutation()
@@ -30,6 +35,7 @@ export function PharmacyOrderAction({
     <Button
       type="button"
       size="lg"
+      aria-label={`${ACTION_LABEL[status]} phiếu của ${patientName}`}
       disabled={mutation.isPending}
       onClick={() =>
         mutation.mutate(

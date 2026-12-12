@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
@@ -6,7 +8,12 @@ import type { AdvisorMyPatientsData } from "../../types/dashboard"
 import { CallsTable } from "./CallsTable"
 import { UpcomingTable } from "./UpcomingTable"
 
-/** Thẻ hai tab: "Cần gọi tái khám" (có nút sao chép số điện thoại) và "Lịch hẹn sắp tới". Luôn là hiện tại, không theo kỳ. */
+type CallTab = "calls" | "upcoming"
+
+/**
+ * Thẻ hai tab: "Cần gọi tái khám" (6 dòng, chuyển trang, nút sao chép số điện thoại) và "Lịch hẹn sắp tới"
+ * (6 dòng, link "Xem tất cả →" sang trang Lịch hẹn). Luôn là hiện tại, không theo kỳ.
+ */
 export function CallListCard({
   calls,
   upcoming,
@@ -16,9 +23,16 @@ export function CallListCard({
   upcoming: AdvisorMyPatientsData["upcoming"]
   className?: string
 }) {
+  const [tab, setTab] = useState<CallTab>("calls")
+
   return (
-    <Tabs defaultValue="calls" className={cn("min-w-0", className)}>
+    <Tabs
+      value={tab}
+      onValueChange={(value) => setTab(value as CallTab)}
+      className={cn("min-w-0", className)}
+    >
       <SectionCard
+        className="h-full"
         ariaLabel="Khách cần gọi tái khám và lịch hẹn sắp tới"
         header={
           <CardTabsList>
@@ -31,10 +45,10 @@ export function CallListCard({
           </CardTabsList>
         }
       >
-        <TabsContent value="calls">
-          <CallsTable calls={calls} />
+        <TabsContent value="calls" className="flex min-h-0 flex-1 flex-col">
+          <CallsTable calls={calls} resetKey={tab} />
         </TabsContent>
-        <TabsContent value="upcoming">
+        <TabsContent value="upcoming" className="flex min-h-0 flex-1 flex-col">
           <UpcomingTable upcoming={upcoming} />
         </TabsContent>
       </SectionCard>

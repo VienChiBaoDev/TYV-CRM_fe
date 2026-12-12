@@ -40,10 +40,17 @@ export function TodayAppointmentsTable({ rows }: { rows: DoctorTodayRow[] }) {
     <FixedList
       rows={APPOINTMENT_LIST_PAGE_SIZE}
       headHeight={LIST_HEAD_HEIGHT}
+      minWidthClass="min-w-[560px]"
       empty={rows.length === 0 ? "Hôm nay chưa có lịch khám." : undefined}
-      footer={<ListFooter paged={paged} linkTo={urlPaths.appointments} />}
+      footer={
+        <ListFooter
+          paged={paged}
+          linkTo={urlPaths.appointments}
+          label="lịch hôm nay"
+        />
+      }
     >
-      <Table className="min-w-[560px] table-fixed">
+      <Table className="table-fixed">
         <TableHeader>
           <TableRow>
             <TableHead className={cn(TABLE_HEAD_CLASS, "w-[72px]")}>

@@ -6,28 +6,40 @@ import type { PagerState } from "./use-paged-rows"
 
 /**
  * Thanh đáy của danh sách khung cố định, luôn có và luôn cao 48px dù chỉ một trang.
- * Trái: "{từ}–{đến} / {n}", thêm " · đã tải a/b" khi BE đã cắt danh sách (`capped.loaded < capped.total`).
+ * Trái: "{từ}–{đến} / {n}", thêm " · đã tải a/b" khi BE đã cắt danh sách (`capped.loaded < capped.total`);
+ * thẻ không có danh sách để đếm dòng (chỉ có số liệu và link) thì bỏ `paged` và ghi câu `summary`.
  * Phải: link "Xem tất cả →" khi có `linkTo` (danh sách có trang riêng), không thì nút ‹ trang/số trang ›
  * cao 36px, khoá khi hết trang (một trang thì cả hai nút đều khoá).
+ * `label` là tên danh sách ("tái khám tới hạn"), đưa vào nhãn đọc màn hình của nút chuyển trang và của link để các thanh đáy
+ * trên cùng một trang không trùng tên nhau.
  */
 export function ListFooter({
   paged,
+  summary,
   capped,
   linkTo,
   linkLabel = "Xem tất cả →",
+  label,
 }: {
-  paged: PagerState
+  /** Bắt buộc khi không có `linkTo` (cần nút chuyển trang). */
+  paged?: PagerState
+  summary?: string
   /** `loaded` là số dòng FE có, `total` là số đầy đủ BE báo. */
   capped?: { loaded: number; total: number }
   linkTo?: string
   linkLabel?: string
+  label?: string
 }) {
-  const range =
-    paged.total === 0 ? "0 / 0" : `${paged.from}–${paged.to} / ${paged.total}`
+  const range = !paged
+    ? ""
+    : paged.total === 0
+      ? "0 / 0"
+      : `${paged.from}–${paged.to} / ${paged.total}`
   const text =
-    capped && capped.loaded < capped.total
+    summary ??
+    (capped && capped.loaded < capped.total
       ? `${range} · đã tải ${capped.loaded}/${capped.total}`
-      : range
+      : range)
 
   return (
     <div className="mt-3 flex h-12 shrink-0 items-center justify-between gap-3 border-t pt-2">
@@ -40,13 +52,14 @@ export function ListFooter({
       {linkTo ? (
         <Link
           to={linkTo}
+          aria-label={label ? `Xem tất cả ${label}` : undefined}
           className="inline-flex h-9 shrink-0 items-center text-sm font-medium text-primary hover:underline"
         >
           {linkLabel}
         </Link>
-      ) : (
+      ) : paged ? (
         <nav
-          aria-label="Chuyển trang"
+          aria-label={label ? `Chuyển trang, ${label}` : "Chuyển trang"}
           className="flex shrink-0 items-center gap-1"
         >
           <Button
@@ -76,7 +89,7 @@ export function ListFooter({
             <ChevronRight aria-hidden="true" />
           </Button>
         </nav>
-      )}
+      ) : null}
     </div>
   )
 }

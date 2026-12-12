@@ -31,9 +31,35 @@ function formatDay(date: string, withWeekday: boolean): string {
 }
 
 /**
+ * Nhãn trục hai dòng cho `labelFormat="weekday"`: thứ ở trên, ngày/tháng ở dưới. Chỉ rộng bằng "dd/MM" nên cả 7 nhãn vẫn vừa
+ * trong thẻ hẹp (1/3 hàng ở 1280px) mà không bị Recharts bỏ bớt nhãn.
+ */
+function WeekdayTick({
+  x = 0,
+  y = 0,
+  payload,
+}: {
+  x?: number
+  y?: number
+  payload?: { value?: string }
+}) {
+  const [weekday = "", dayMonth = ""] = String(payload?.value ?? "").split(" ")
+  return (
+    <text x={x} y={y} textAnchor="middle" fill="var(--muted-foreground)">
+      <tspan x={x} dy="0.71em">
+        {weekday}
+      </tspan>
+      <tspan x={x} dy="1.25em">
+        {dayMonth}
+      </tspan>
+    </text>
+  )
+}
+
+/**
  * Biểu đồ cột theo ngày, một chuỗi. `data[].date` là `yyyy-MM-dd`.
  * Cột cuối (hôm nay) đậm hơn khi `highlightLast` (mặc định bật); tắt thì mọi cột cùng màu đậm.
- * `labelFormat`: `dd/MM` (mặc định) hoặc `weekday` ("T2 14/12"). Tooltip: "dd/MM: n {unit}".
+ * `labelFormat`: `dd/MM` (mặc định) hoặc `weekday` (nhãn hai dòng "T2" / "14/12", luôn đủ nhãn). Tooltip: "dd/MM: n {unit}".
  * `fill`: biểu đồ giãn theo chiều cao còn lại của thẻ (đặt trong `SectionCard`, hàng `CardRow`), `height` là chiều cao tối thiểu;
  * không có thì cao đúng `height`.
  */
@@ -84,6 +110,9 @@ export function DayBarChart({
           tickLine={false}
           axisLine={false}
           tickMargin={8}
+          {...(labelFormat === "weekday"
+            ? { interval: 0, height: 46, tick: <WeekdayTick /> }
+            : {})}
         />
         <YAxis hide allowDecimals={false} />
         <ChartTooltip

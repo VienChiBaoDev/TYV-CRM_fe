@@ -831,7 +831,7 @@ src/dashboard/
 | `KpiTile`                         | Ô số: nhãn, icon, số lớn, nhãn so sánh kỳ (`delta`), dòng phụ (`sub`)                                             |
 | `SectionCard`                     | Thẻ có tiêu đề (hoặc hàng tab ở `header`), khu thao tác bên phải; là cột dọc nên phần thân `flex-1` giãn theo thẻ |
 | `CardTabsList`, `CardTabsTrigger` | Hàng tab trong thẻ, mỗi tab cao 36px, tự xuống dòng khi hẹp                                                       |
-| `DayBarChart`                     | Biểu đồ cột theo ngày (Recharts qua `ChartContainer`); `fill` cho biểu đồ co theo chiều cao thẻ                   |
+| `DayBarChart`                     | Biểu đồ cột theo ngày (Recharts qua `ChartContainer`); `fill` cho biểu đồ co theo chiều cao thẻ; `labelFormat="weekday"` nhãn hai dòng "T2" / "14/12", luôn đủ 7 nhãn trong thẻ hẹp |
 | `HBarList`                        | Thanh ngang bằng `div`; `dense` mỗi mục một dòng 28px, `spread` giãn đều theo thẻ                                 |
 | `StatusBadge`                     | Nhãn trạng thái, luôn có chữ; màu theo `tone` (`constants/status-colors.ts`)                                      |
 | Bộ khung cố định (xem 17.8)       | `usePagedRows`, `ListFooter`, `FixedList`, `CardRow`, `list-layout.ts`                                            |
@@ -872,9 +872,9 @@ Bảng đầy đủ (kể cả cách xếp từng hàng) ở spec đợt 2, mụ
 | Thành phần       | Việc                                                                                                                                                                                                                                                                                            |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list-layout.ts` | Hằng số chiều cao: `LIST_ROW_HEIGHT` 56px (dòng bảng), `LIST_ITEM_HEIGHT` 52px (dòng gọn không phải bảng), `LIST_HEAD_HEIGHT` 36px (đầu bảng), `LIST_CELL_CLASS`; đầu file có cách chia cột                                                                                                     |
-| `usePagedRows`   | `usePagedRows(rows, pageSize, resetKeys?)` trả `{ rows, page, pageCount, total, from, to, canPrev, canNext, prev, next }`; đổi một giá trị trong `resetKeys` thì về trang 1                                                                                                                     |
+| `usePagedRows`   | `usePagedRows(rows, pageSize, resetKeys?)` trả `{ rows, page, pageCount, total, from, to, canPrev, canNext, prev, next }`; đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm) thì về trang 1; danh sách ngắn đi thì trang lùi về trang cuối và nhớ luôn trang đó |
 | `ListFooter`     | Thanh đáy 48px. `paged` (kết quả của `usePagedRows`), `capped={{ loaded, total }}` khi BE cắt, `linkTo` (và `linkLabel`) khi có trang riêng, không có thì hiện nút chuyển trang; `summary` thay chữ "{từ}–{đến} / {n}" cho thẻ không có danh sách để đếm; `label` đặt tên cho nhãn đọc màn hình |
-| `FixedList`      | Giữ chỗ cho thân danh sách: `rows`, `headHeight`, `empty` (câu rỗng), `footer`; truyền `minWidthClass` để bảng cuộn ngang trên điện thoại                                                                                                                                                       |
+| `FixedList`      | Giữ chỗ cho thân danh sách: `rows`, `rowHeight` (mặc định 56), `headHeight`, `empty` (câu rỗng), `footer`; truyền `minWidthClass` để bảng cuộn ngang trên điện thoại. Thanh cuộn ngang kiểu cũ (Windows) chiếm thêm chiều cao nên khung đo và cộng bề dày đó vào chỗ giữ, trang cuối ít dòng vẫn cao bằng trang đầy; thanh nổi (macOS) thì không đổi |
 | `CardRow`        | Hàng hai hoặc ba thẻ cao bằng nhau: `ratio="2:1"` hoặc `"2:1:1"`                                                                                                                                                                                                                                |
 
 **Thêm một danh sách vào thẻ**:
@@ -892,8 +892,13 @@ function ExampleListCard({ rows, total }: { rows: Row[]; total: number }) {
         minWidthClass="min-w-[560px]"
         empty={rows.length === 0 ? "Câu rỗng theo spec 5.6." : undefined}
         footer={
-          // Có trang riêng: <ListFooter paged={paged} linkTo={urlPaths.appointments} />
-          <ListFooter paged={paged} capped={{ loaded: rows.length, total }} />
+          // Có trang riêng: <ListFooter paged={paged} linkTo={urlPaths.appointments} label="tên danh sách" />
+          // `label` làm nhãn đọc màn hình của nút chuyển trang, để các thanh đáy trên cùng một trang không trùng tên.
+          <ListFooter
+            paged={paged}
+            capped={{ loaded: rows.length, total }}
+            label="tên danh sách"
+          />
         }
       >
         <Table className="table-fixed">
@@ -915,6 +920,11 @@ function ExampleListCard({ rows, total }: { rows: Row[]; total: number }) {
 - Đặt hai thẻ cạnh nhau trong `<CardRow>`. Thẻ nằm trong `Tabs` cần `className="h-full"` trên `SectionCard` và mỗi `TabsContent` là `className="flex min-h-0 flex-1 flex-col"`, nếu không thanh đáy nổi lên giữa thẻ khi thẻ bên cạnh cao hơn.
 - Danh sách chỉ có link "Xem tất cả →" vẫn dùng `usePagedRows` để lấy `PAGE_SIZE` dòng đầu, chỉ là không gọi `next`, `prev`.
 - Bảng thấp hơn khung (trang cuối ít dòng) thì phần dư để trống; `FixedList` đã giữ chiều cao nên không đặt chiều cao riêng cho bảng.
+- Bảng phải vừa thẻ ở 1280px (thẻ 2/3 hàng rộng khoảng 598px) mà không cuộn ngang: `minWidthClass` của bảng nhỏ hơn 598px (520 đến 560px), và cột chữ phụ đặt `%` nhỏ.
+- Ba chỗ chọn bố cục riêng để giữ điều kiện đó (đổi thì kiểm lại ở 1280px):
+  - Cố vấn, "Khách tôi đang chăm sóc": cột "Gói đang chạy" chỉ hiện từ 1800px (gói đã có ở thẻ "Gói dịch vụ đang chạy" ngay trên) và "Đơn thuốc gần nhất" chỉ hiện từ 1536px; hẹp hơn `xl` thẻ chiếm cả hàng nên hiện đủ 7 cột (`MY_PATIENTS_MIN_WIDTH_CLASS` đổi theo số cột đang hiện).
+  - Cố vấn, "Cần gọi tái khám": ngày hẹn tái khám và nhãn tình trạng xếp hai dòng trong cột "Tái khám".
+  - Dược sĩ, "Phiếu cần xử lý": nhãn trạng thái và nút thao tác xếp dọc trong cùng cột "Trạng thái"; dòng có nút cao 72px (`QUEUE_ROW_HEIGHT_WITH_ACTION`), người không có `pharmacy:fulfill` thì dòng 56px.
 
 ### 17.9. Phần liên hệ khách dùng chung (`widgets/shared/`)
 

@@ -27,9 +27,9 @@ function sameKeys(a: readonly unknown[], b: readonly unknown[]): boolean {
 }
 
 /**
- * Chia `rows` thành trang `pageSize` dòng. Đổi một giá trị trong `resetKeys` (tab, ô tìm kiếm...) thì quay lại trang 1;
- * danh sách ngắn đi thì trang tự lùi về trang cuối còn dòng. Danh sách chỉ có link "Xem tất cả" cũng dùng hook này,
- * chỉ không gọi `next` / `prev`, để luôn lấy `pageSize` dòng đầu.
+ * Chia `rows` thành trang `pageSize` dòng. Đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm kiếm...) thì quay lại trang 1;
+ * danh sách ngắn đi thì trang lùi về trang cuối còn dòng và nhớ luôn trang đó (danh sách dài ra lại cũng không nhảy về trang cũ).
+ * Danh sách chỉ có link "Xem tất cả" cũng dùng hook này, chỉ không gọi `next` / `prev`, để luôn lấy `pageSize` dòng đầu.
  */
 export function usePagedRows<T>(
   rows: readonly T[],
@@ -37,16 +37,16 @@ export function usePagedRows<T>(
   resetKeys: readonly unknown[] = []
 ): PagedRows<T> {
   const [state, setState] = useState({ index: 0, keys: resetKeys })
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
 
-  let index = state.index
-  if (!sameKeys(state.keys, resetKeys)) {
-    // Đổi khoá thì về trang 1 ngay trong lần vẽ này, không để lộ một lần vẽ sai trang.
-    index = 0
-    setState({ index: 0, keys: resetKeys })
+  // Chỉnh trạng thái ngay trong lần vẽ này (không qua effect) để không lộ một lần vẽ sai trang:
+  // đổi khoá thì về trang 1, trang vượt số trang hiện có thì lưu lại trang cuối.
+  const keysChanged = !sameKeys(state.keys, resetKeys)
+  const current = keysChanged ? 0 : Math.min(state.index, pageCount - 1)
+  if (keysChanged || current !== state.index) {
+    setState({ index: current, keys: keysChanged ? resetKeys : state.keys })
   }
 
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
-  const current = Math.min(index, pageCount - 1)
   const start = current * pageSize
   const pageRows = rows.slice(start, start + pageSize)
 
@@ -60,14 +60,11 @@ export function usePagedRows<T>(
     canPrev: current > 0,
     canNext: current < pageCount - 1,
     prev: () =>
-      setState((prev) => ({
-        ...prev,
-        index: Math.max(0, Math.min(prev.index, pageCount - 1) - 1),
-      })),
+      setState((prev) => ({ ...prev, index: Math.max(0, prev.index - 1) })),
     next: () =>
       setState((prev) => ({
         ...prev,
-        index: Math.min(pageCount - 1, Math.min(prev.index, pageCount - 1) + 1),
+        index: Math.min(pageCount - 1, prev.index + 1),
       })),
   }
 }

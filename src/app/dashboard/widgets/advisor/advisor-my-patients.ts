@@ -50,7 +50,7 @@ function tiles({ me }: WidgetInput): KpiTileProps[] {
   ]
 }
 
-/** `advisor-my-patients`: câu chào, 4 ô số và thân 3 hàng (việc cần làm và gói, bảng khách, biểu đồ 7 ngày tới). Luôn là hiện tại. */
+/** `advisor-my-patients`: câu chào, 4 ô số và thân 2 hàng 2:1 cao bằng nhau (việc cần làm và gói; bảng khách và biểu đồ 7 ngày tới). Luôn là hiện tại. */
 export const advisorMyPatientsView: WidgetView = {
   size: "full",
   headline: ({ me }) => {

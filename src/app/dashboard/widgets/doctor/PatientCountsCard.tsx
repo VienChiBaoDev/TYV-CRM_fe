@@ -43,7 +43,9 @@ export function PatientCountsCard({
             ? `Chưa có bệnh nhân nào hẹn ${PERIOD_WORD[period]}.`
             : undefined
         }
-        footer={<ListFooter paged={paged} />}
+        footer={
+          <ListFooter paged={paged} label="số lịch hẹn của từng bệnh nhân" />
+        }
       >
         <ul>
           {paged.rows.map((patient) => (

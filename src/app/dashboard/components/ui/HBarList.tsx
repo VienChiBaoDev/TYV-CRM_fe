@@ -5,20 +5,31 @@ const BAR_STYLE = {
 /**
  * Danh sách thanh ngang: nhãn, số và thanh độ dài theo `value / max` (mặc định `max` là giá trị lớn nhất).
  * `dense`: mỗi mục một dòng cao 28px (nhãn, thanh, số cạnh nhau) cho hàng thẻ gọn.
+ * `spread`: danh sách giãn theo chiều cao còn lại của thẻ (đặt trong cột `flex`), các mục cách đều nhau.
  */
 export function HBarList({
   items,
   max,
   dense = false,
+  spread = false,
 }: {
   items: { label: string; value: number }[]
   max?: number
   dense?: boolean
+  spread?: boolean
 }) {
   const top = max ?? Math.max(0, ...items.map((item) => item.value))
 
   return (
-    <ul className={dense ? "space-y-0" : "space-y-3"}>
+    <ul
+      className={
+        spread
+          ? "flex flex-1 flex-col justify-around gap-3"
+          : dense
+            ? "space-y-0"
+            : "space-y-3"
+      }
+    >
       {items.map((item, index) => {
         const ratio = top > 0 ? Math.min(Math.max(item.value / top, 0), 1) : 0
         const bar = (

@@ -41,7 +41,13 @@ export function UpcomingCard({
             ? "Không có lịch hẹn nào trong 7 ngày tới."
             : undefined
         }
-        footer={<ListFooter paged={paged} linkTo={urlPaths.appointments} />}
+        footer={
+          <ListFooter
+            paged={paged}
+            linkTo={urlPaths.appointments}
+            label="lịch hẹn sắp tới của khách tôi"
+          />
+        }
       >
         <ul>
           {paged.rows.map((item) => {

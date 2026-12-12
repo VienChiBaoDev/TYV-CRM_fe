@@ -37,7 +37,7 @@ export interface TodayStats {
   noShow: number
   inClinic: number
   byStage: Record<AppointmentStage, number>
-  /** Lịch còn ở bước "Đã đặt", sớm nhất trước, tối đa 6. */
+  /** Lịch còn ở bước "Đã đặt", sớm nhất trước. Đủ mọi lịch: danh sách chỉ hiện vài dòng đầu và ghi tổng số ở đáy. */
   upcoming: Appointment[]
 }
 
@@ -147,7 +147,6 @@ export function useClinicDashboardData({
     const upcoming = list
       .filter((a) => a.stage === "booked")
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
-      .slice(0, 6)
     return {
       total: list.length,
       active: list.length - cancelled - noShow,

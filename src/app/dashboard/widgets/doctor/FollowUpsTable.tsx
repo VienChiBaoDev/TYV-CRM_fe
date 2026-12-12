@@ -25,26 +25,34 @@ import { APPOINTMENT_LIST_PAGE_SIZE } from "./doctor-stats"
 /** Bệnh nhân tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước: 6 dòng mỗi trang, nút chuyển trang ở đáy. */
 export function FollowUpsTable({
   followUps,
+  resetKey,
 }: {
   followUps: DoctorAppointmentsData["followUpsDue"]
+  /** Tab đang mở: đổi tab thì về trang 1. */
+  resetKey: string
 }) {
   const { items, total } = followUps
-  const paged = usePagedRows(items, APPOINTMENT_LIST_PAGE_SIZE)
+  const paged = usePagedRows(items, APPOINTMENT_LIST_PAGE_SIZE, [resetKey])
 
   return (
     <FixedList
       rows={APPOINTMENT_LIST_PAGE_SIZE}
       headHeight={LIST_HEAD_HEIGHT}
+      minWidthClass="min-w-[540px]"
       empty={
         items.length === 0
           ? "Không có bệnh nhân nào tới hạn tái khám."
           : undefined
       }
       footer={
-        <ListFooter paged={paged} capped={{ loaded: items.length, total }} />
+        <ListFooter
+          paged={paged}
+          capped={{ loaded: items.length, total }}
+          label="tái khám tới hạn"
+        />
       }
     >
-      <Table className="min-w-[540px] table-fixed">
+      <Table className="table-fixed">
         <TableHeader>
           <TableRow>
             <TableHead className={TABLE_HEAD_CLASS}>Bệnh nhân</TableHead>

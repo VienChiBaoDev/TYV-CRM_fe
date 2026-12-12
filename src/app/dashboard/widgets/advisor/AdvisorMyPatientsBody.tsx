@@ -1,3 +1,4 @@
+import { CardRow } from "../../components/ui/CardRow"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { WidgetInput } from "../types"
 import { CallListCard } from "./CallListCard"
@@ -5,7 +6,11 @@ import { MyPatientsCard } from "./MyPatientsCard"
 import { PackagesCard } from "./PackagesCard"
 import { UpcomingChartCard } from "./UpcomingChartCard"
 
-/** Thân `advisor-my-patients`: hàng 1 là việc cần làm và gói đang chạy; hàng 2 là bảng khách; hàng 3 là biểu đồ 7 ngày tới. */
+/**
+ * Thân `advisor-my-patients`: hai hàng 2:1, mỗi hàng hai thẻ cao bằng nhau (spec dashboard 5.8).
+ * Hàng 1: việc cần làm (tab gọi tái khám / lịch hẹn sắp tới) và gói đang chạy.
+ * Hàng 2: bảng khách tôi đang chăm sóc và biểu đồ lịch hẹn 7 ngày tới, cao theo bảng.
+ */
 export function AdvisorMyPatientsBody({ input }: { input: WidgetInput }) {
   const data = input.me.data["advisor-my-patients"]
   if (!data) {
@@ -20,16 +25,14 @@ export function AdvisorMyPatientsBody({ input }: { input: WidgetInput }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start gap-4">
-        <CallListCard
-          calls={data.calls}
-          upcoming={data.upcoming}
-          className="flex-[2_1_560px]"
-        />
-        <PackagesCard packages={data.packages} className="flex-[1_1_300px]" />
-      </div>
-      <MyPatientsCard patients={data.patients} />
-      <UpcomingChartCard byDay={data.upcoming.byDay} />
+      <CardRow ratio="2:1">
+        <CallListCard calls={data.calls} upcoming={data.upcoming} />
+        <PackagesCard packages={data.packages} />
+      </CardRow>
+      <CardRow ratio="2:1">
+        <MyPatientsCard patients={data.patients} />
+        <UpcomingChartCard byDay={data.upcoming.byDay} />
+      </CardRow>
     </div>
   )
 }
