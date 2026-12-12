@@ -2,20 +2,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
-import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
+import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
 import { patientPaymentKeys } from "@/app/medical-records/queries/patient-payment-query"
 import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
+import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
 import { pharmacyOrderKeys } from "../queries/pharmacy-order-query"
+import {
+  reportPharmacyOrder,
+  updatePharmacyOrderStatus,
+} from "../services/pharmacy-order-api"
 
 // Báo/huỷ phiếu dược tạo/huỷ dòng tiền thuốc bên Thanh toán
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: patientServiceKeys.all })
   void queryClient.invalidateQueries({ queryKey: patientPaymentKeys.all })
 }
-import {
-  reportPharmacyOrder,
-  updatePharmacyOrderStatus,
-} from "../services/pharmacy-order-api"
 
 export function useReportPharmacyOrderMutation() {
   const queryClient = useQueryClient()
@@ -25,12 +26,18 @@ export function useReportPharmacyOrderMutation() {
       patientId,
       visitId,
       note,
+      address,
     }: {
       patientId: string
       visitId: string
       note?: string
-    }) => reportPharmacyOrder(patientId, visitId, note ? { note } : undefined),
+      address?: string
+    }) => reportPharmacyOrder(patientId, visitId, { note, address }),
     onSuccess: (_, variables) => {
+      // BE có thể vừa lưu địa chỉ vào hồ sơ bệnh nhân
+      void queryClient.invalidateQueries({
+        queryKey: medicalRecordKeys.detail(variables.patientId),
+      })
       void queryClient.invalidateQueries({
         queryKey: pharmacyOrderKeys.activeByVisit(
           variables.patientId,

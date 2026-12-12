@@ -93,7 +93,7 @@ export async function fetchActivePharmacyOrderForVisit(
 export async function reportPharmacyOrder(
   patientId: string,
   visitId: string,
-  body?: { note?: string }
+  body?: { note?: string; address?: string }
 ): Promise<PharmacyOrderDetail> {
   const { data } = await httpService.post(
     API_PATHS.patientVisits.pharmacyOrderReport(patientId, visitId),

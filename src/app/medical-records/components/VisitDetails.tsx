@@ -8,17 +8,28 @@ import type {
   VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
-import { useReportPharmacyOrderMutation } from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
 import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
+import { useReportPharmacyOrderMutation } from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
 import { activePharmacyOrderByVisitQueryOptions } from "@/app/pharmacy-orders/queries/pharmacy-order-query"
 import { SaveFormulaDialog } from "@/app/prescription-formulas/components/SaveFormulaDialog"
-import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
+import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { PERMISSIONS } from "@/constants/permissions"
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
 import { useQuery } from "@tanstack/react-query"
-import { Activity, Edit, Eye, Heart, Info, Leaf, Loader2, Pill } from "lucide-react"
+import {
+  Activity,
+  Edit,
+  Eye,
+  Heart,
+  Info,
+  Leaf,
+  Loader2,
+  Pill,
+} from "lucide-react"
 import { useMemo, useState } from "react"
 
 const CLINICAL_IMAGE_SECTIONS: ClinicalImageCategory[] = [
@@ -41,7 +52,9 @@ function createEmptyClinicalImagesByCategory(): Record<
 export default function VisitDetails() {
   const [savingRx, setSavingRx] = useState<VisitPrescription | null>(null)
   const [confirmReportOpen, setConfirmReportOpen] = useState(false)
+  const [shippingAddress, setShippingAddress] = useState("")
   const {
+    activePatient,
     activeVisit,
     patientId,
     openEditVisitModal,
@@ -305,9 +318,9 @@ export default function VisitDetails() {
                           </p>
                           <p className="text-xs leading-relaxed text-slate-600">
                             Sau khi bác sĩ kê xong, bấm báo đơn để dược sĩ nhận
-                            phiếu, cân đong thuốc và gói gửi cho khách (giao
-                            tận nơi hoặc tại quầy). Mỗi lần khám chỉ báo một
-                            phiếu cho toàn bộ các bài thuốc bên trên.
+                            phiếu, cân đong thuốc và gói gửi cho khách (giao tận
+                            nơi hoặc tại quầy). Mỗi lần khám chỉ báo một phiếu
+                            cho toàn bộ các bài thuốc bên trên.
                           </p>
                           {!hasHerbs ? (
                             <p className="text-xs font-medium text-amber-800">
@@ -320,7 +333,10 @@ export default function VisitDetails() {
                             size="lg"
                             className="mt-1 h-10 w-full gap-2 bg-emerald-700 font-semibold shadow-md hover:bg-emerald-800 sm:w-auto sm:min-w-[240px]"
                             disabled={!hasHerbs || reportMutation.isPending}
-                            onClick={() => setConfirmReportOpen(true)}
+                            onClick={() => {
+                              setShippingAddress(activePatient.address ?? "")
+                              setConfirmReportOpen(true)
+                            }}
                           >
                             {reportMutation.isPending ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -387,20 +403,51 @@ export default function VisitDetails() {
         herbs={savingRx?.herbs ?? []}
       />
 
-      <ConfirmDialog
+      <DialogCommon
         open={confirmReportOpen}
         onOpenChange={setConfirmReportOpen}
         title="Báo đơn cho dược sĩ?"
-        message="Dược sĩ sẽ đóng gói theo đơn tại thời điểm báo. Sửa lần khám sau không đổi nội dung phiếu đã báo."
+        submitText="Xác nhận"
         loading={reportMutation.isPending}
-        onConfirm={() => {
+        onSubmit={() => {
           if (!patientId || !activeVisit?.id) return
           reportMutation.mutate(
-            { patientId, visitId: activeVisit.id },
+            {
+              patientId,
+              visitId: activeVisit.id,
+              address: shippingAddress.trim() || undefined,
+            },
             { onSuccess: () => setConfirmReportOpen(false) }
           )
         }}
-      />
+      >
+        <div className="space-y-3 text-sm">
+          <p>
+            Dược sĩ sẽ đóng gói theo đơn tại thời điểm báo. Sửa lần khám sau
+            không đổi nội dung phiếu đã báo.
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="pharmacy-shipping-address">Địa chỉ gửi thuốc</Label>
+            <Textarea
+              id="pharmacy-shipping-address"
+              rows={2}
+              maxLength={500}
+              placeholder="Số nhà, đường, phường/xã, tỉnh/thành"
+              value={shippingAddress}
+              onChange={(e) => setShippingAddress(e.target.value)}
+            />
+            {!shippingAddress.trim() ? (
+              <p className="text-xs text-amber-800">
+                Chưa có địa chỉ: bỏ trống nếu khách nhận tại quầy.
+              </p>
+            ) : !activePatient.address?.trim() ? (
+              <p className="text-xs text-slate-500">
+                Địa chỉ này sẽ được lưu vào hồ sơ bệnh nhân.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </DialogCommon>
     </section>
   )
 }
