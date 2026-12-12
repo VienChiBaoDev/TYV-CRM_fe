@@ -10,7 +10,8 @@ const COLUMNS = {
 
 /**
  * Hàng thẻ cao bằng nhau (spec dashboard 5.8): các thẻ con kéo giãn theo thẻ cao nhất (`items-stretch`, thẻ con `h-full`).
- * Mỗi con trực tiếp là một thẻ (`SectionCard`, hoặc `Tabs` bọc một `SectionCard`).
+ * Mỗi con trực tiếp là một thẻ (`SectionCard`, hoặc `Tabs` bọc một `SectionCard`). Thẻ có tab: `SectionCard className="h-full"`
+ * và `TabsContent className="flex min-h-0 flex-1 flex-col"`, nếu không thanh đáy của thẻ có tab nổi lên giữa thẻ khi thẻ bên cạnh cao hơn.
  */
 export function CardRow({
   ratio = "2:1",

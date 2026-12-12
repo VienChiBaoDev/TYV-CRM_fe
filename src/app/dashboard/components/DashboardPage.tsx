@@ -19,20 +19,11 @@ import {
   type WidgetInput,
   type WidgetSize,
 } from "../widgets/types"
+import { bodySpans, SPAN_CLASS } from "./body-spans"
 import { DashboardSkeleton } from "./DashboardSkeleton"
 import { DashboardHeader } from "./ui/DashboardHeader"
 import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
 import { WidgetErrorBoundary } from "./WidgetErrorBoundary"
-
-/**
- * Cỡ thân ô trên lưới 3 cột: `full` chiếm cả hàng, `wide` rộng gấp đôi `narrow` (2:1). Từ `xl` (1280px) các thân
- * nằm cạnh nhau và cao bằng nhau (spec dashboard 5.8); hẹp hơn thì mỗi thân một hàng.
- */
-const SIZE_CLASS: Record<WidgetSize, string> = {
-  full: "xl:col-span-3",
-  wide: "xl:col-span-2",
-  narrow: "xl:col-span-1",
-}
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -115,6 +106,8 @@ export function DashboardPage() {
           : []
       })
     : []
+  // Lưới 6 cột từ `xl` (1280px): `full` 6, `wide` 4, `narrow` 2 (tỉ lệ 2:1); thân lẻ trong hàng thì giãn cho kín hàng.
+  const spans = bodySpans(bodies.map((body) => body.size))
   // Đang tải kỳ hoặc cơ sở mới: số đang hiện là của lần trước.
   const dim = cn("transition-opacity", me.isPlaceholderData && "opacity-60")
 
@@ -170,14 +163,17 @@ export function DashboardPage() {
               <div
                 aria-busy={me.isPlaceholderData}
                 className={cn(
-                  "grid grid-cols-1 items-stretch gap-4 xl:grid-cols-3",
+                  "grid grid-cols-1 items-stretch gap-4 xl:grid-cols-6",
                   dim
                 )}
               >
-                {bodies.map(({ key, Body, size }) => (
+                {bodies.map(({ key, Body }, index) => (
                   <div
                     key={key}
-                    className={cn("min-w-0 [&>*]:h-full", SIZE_CLASS[size])}
+                    className={cn(
+                      "min-w-0 [&>*]:h-full",
+                      SPAN_CLASS[spans[index]]
+                    )}
                   >
                     <WidgetErrorBoundary
                       resetKey={`${period}:${me.dataUpdatedAt}`}

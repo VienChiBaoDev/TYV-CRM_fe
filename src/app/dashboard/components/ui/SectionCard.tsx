@@ -21,7 +21,9 @@ type SectionCardHeading =
  * Thẻ có phần đầu và khu thao tác bên phải (tuỳ chọn).
  * Thẻ có tab: bọc `Tabs` ngoài thẻ, đặt `TabsList` vào `header` và `TabsContent` vào nội dung.
  * Thẻ là cột dọc: phần nội dung có `flex-1` (như `FixedList`) giãn theo chiều cao thẻ. Muốn thẻ cao bằng thẻ bên cạnh thì đặt trong
- * `CardRow` (nó đặt `h-full` cho thẻ con trực tiếp); thẻ nằm trong `Tabs` thì truyền thêm `className="h-full"`.
+ * `CardRow` (nó đặt `h-full` cho thẻ con trực tiếp). Thẻ nằm trong `Tabs` cần thêm hai chỗ để thanh đáy luôn nằm sát đáy thẻ:
+ * `className="h-full"` trên `SectionCard`, và mỗi `TabsContent` là `className="flex min-h-0 flex-1 flex-col"` (có `flex-1`)
+ * để `FixedList` bên trong giãn theo thẻ.
  */
 export function SectionCard({
   title,

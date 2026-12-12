@@ -32,10 +32,13 @@ export function AppointmentListsCard({
           </CardTabsList>
         }
       >
-        <TabsContent value="today" className="flex min-h-0 flex-col">
+        <TabsContent value="today" className="flex min-h-0 flex-1 flex-col">
           <TodayAppointmentsTable rows={today} />
         </TabsContent>
-        <TabsContent value="follow-ups" className="flex min-h-0 flex-col">
+        <TabsContent
+          value="follow-ups"
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <FollowUpsTable followUps={followUpsDue} />
         </TabsContent>
       </SectionCard>

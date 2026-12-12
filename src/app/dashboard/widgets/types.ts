@@ -16,7 +16,8 @@ export interface WidgetInput {
 
 export interface WidgetView {
   /**
-   * `full` chiếm cả hàng, `wide` là `flex: 2 1 560px`, `narrow` là `flex: 1 1 300px`.
+   * Từ `xl`: `full` chiếm cả hàng, `wide` rộng gấp đôi `narrow` (2:1), thân lẻ trong hàng thì giãn kín hàng (xem `components/body-spans.ts`);
+   * hẹp hơn thì mỗi thân một hàng.
    * Ô có hai dạng (như `clinic-pharmacy`) cho một hàm để chọn cỡ theo dạng đang hiện.
    */
   size: WidgetSize | ((input: WidgetInput) => WidgetSize)
