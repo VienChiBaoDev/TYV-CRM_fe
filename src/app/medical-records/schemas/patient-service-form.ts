@@ -19,6 +19,16 @@ export const patientServiceFormSchema = z
     groupId: z.string(),
     serviceId: z.string(),
     comboId: z.string(),
+    /** Số buổi từng dịch vụ trong combo, sửa riêng cho khách này */
+    comboItems: z.array(
+      z.object({
+        catalogServiceId: z.string(),
+        quantity: z.coerce
+          .number()
+          .int("Số buổi phải là số nguyên")
+          .min(1, "Số buổi tối thiểu là 1"),
+      })
+    ),
     unitPrice: z.coerce.number().min(0, "Đơn giá không được âm"),
     vatPercent: z.coerce.number().min(0, "VAT không được âm"),
     vatAmount: z.coerce.number().min(0),
@@ -53,6 +63,7 @@ export const patientServiceFormDefaultValues: PatientServiceFormInput = {
   groupId: "",
   serviceId: "",
   comboId: "",
+  comboItems: [],
   unitPrice: 0,
   vatPercent: 0,
   vatAmount: 0,

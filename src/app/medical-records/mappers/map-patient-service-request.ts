@@ -69,6 +69,7 @@ export function mapPatientServiceToFormInput(
     groupId: service.form.groupId,
     serviceId: service.form.catalogServiceId,
     comboId: "",
+    comboItems: [],
     unitPrice: service.form.unitPrice,
     vatPercent: service.form.vatPercent,
     vatAmount: service.form.vatAmount,
