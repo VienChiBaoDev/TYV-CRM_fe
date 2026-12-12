@@ -1,13 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PERIOD_LABEL, PERIODS } from "../../constants/period"
 import type { DashboardPeriod } from "../../types/dashboard"
-
-const PERIOD_LABEL: Record<DashboardPeriod, string> = {
-  today: "Hôm nay",
-  week: "Tuần này",
-  month: "Tháng này",
-}
-
-const PERIODS = Object.keys(PERIOD_LABEL) as DashboardPeriod[]
 
 /**
  * Đầu trang dashboard: dòng nhỏ màu vàng, câu chào `h1`, dòng ngày và cơ sở.

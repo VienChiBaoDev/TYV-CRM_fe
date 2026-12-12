@@ -8,7 +8,7 @@ import { DASHBOARD_WIDGETS } from "@/constants/dashboard-widgets"
 import { urlPaths } from "@/constants/urlPaths"
 import { cn } from "@/lib/utils"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
-import { StatCard } from "../StatCard"
+import { KpiTile } from "../ui/KpiTile"
 
 export function DoctorAppointmentsCard({
   data,
@@ -35,14 +35,14 @@ export function DoctorAppointmentsCard({
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <StatCard
-            icon={<CalendarCheck className="h-4 w-4" />}
+          <KpiTile
+            icon={CalendarCheck}
             label="Lịch khám"
             value={(all - cancelled).toLocaleString("vi-VN")}
             sub={`${periodLabel} · ${cancelled} đã hủy`}
           />
-          <StatCard
-            icon={<Users className="h-4 w-4" />}
+          <KpiTile
+            icon={Users}
             label="Bệnh nhân được hẹn"
             value={data.patientCount.toLocaleString("vi-VN")}
             sub={periodLabel}

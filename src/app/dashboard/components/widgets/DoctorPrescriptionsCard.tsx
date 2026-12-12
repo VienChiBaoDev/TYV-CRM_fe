@@ -2,7 +2,7 @@ import { Pill } from "lucide-react"
 
 import { DASHBOARD_WIDGETS } from "@/constants/dashboard-widgets"
 import type { DoctorPrescriptionsData } from "../../types/dashboard"
-import { StatCard } from "../StatCard"
+import { KpiTile } from "../ui/KpiTile"
 
 export function DoctorPrescriptionsCard({
   data,
@@ -12,8 +12,8 @@ export function DoctorPrescriptionsCard({
   periodLabel: string
 }) {
   return (
-    <StatCard
-      icon={<Pill className="h-4 w-4" />}
+    <KpiTile
+      icon={Pill}
       label={DASHBOARD_WIDGETS["doctor-prescriptions"].label}
       value={data.total.toLocaleString("vi-VN")}
       sub={periodLabel}

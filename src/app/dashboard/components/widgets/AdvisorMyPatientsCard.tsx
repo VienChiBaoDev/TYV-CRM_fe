@@ -9,7 +9,7 @@ import type {
   AdvisorMyPatientsData,
   AdvisorPatientItem,
 } from "../../types/dashboard"
-import { StatCard } from "../StatCard"
+import { KpiTile } from "../ui/KpiTile"
 
 function describePackage(pkg: AdvisorPatientItem["packages"][number]) {
   const remaining = `còn ${Math.max(0, pkg.remainingSessions)} buổi`
@@ -41,8 +41,8 @@ export function AdvisorMyPatientsCard({
         <CardTitle>{label}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <StatCard
-          icon={<Users className="h-4 w-4" />}
+        <KpiTile
+          icon={Users}
           label="Tổng số khách"
           value={data.total.toLocaleString("vi-VN")}
           sub="Đang chăm sóc"

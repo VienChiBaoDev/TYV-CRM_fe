@@ -10,7 +10,7 @@ import type {
   AssistantCheckInsData,
   CheckInReason,
 } from "../../types/dashboard"
-import { StatCard } from "../StatCard"
+import { KpiTile } from "../ui/KpiTile"
 
 const CHECK_IN_REASON_LABEL: Record<CheckInReason, string> = {
   FOLLOW_UP_DUE: "Tới hạn tái khám",
@@ -31,8 +31,8 @@ export function AssistantCheckInsCard({
         <CardTitle>{label}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <StatCard
-          icon={<HeartHandshake className="h-4 w-4" />}
+        <KpiTile
+          icon={HeartHandshake}
           label="Cần hỏi thăm"
           value={data.total.toLocaleString("vi-VN")}
           sub="Hôm nay"
