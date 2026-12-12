@@ -23,6 +23,12 @@ import { WeeklyCalendarSkeleton } from "./WeeklyCalendarSkeleton"
 interface WeeklyCalendarGridProps {
   anchorDate: Date
 
+  /** Chỉ hiện các ngày này (VD chế độ Hôm nay); mặc định cả tuần của anchorDate */
+  days?: Date[]
+
+  /** Thẻ lịch hẹn hiện thêm bác sĩ, trạng thái (dùng khi cột đủ rộng) */
+  detailed?: boolean
+
   appointments: Appointment[]
 
   loading: boolean
@@ -38,15 +44,14 @@ interface WeeklyCalendarGridProps {
 
 const TIME_SLOTS = buildTimeSlots()
 
-const GRID_STYLE = {
-  gridTemplateColumns: "72px repeat(7, minmax(120px, 1fr))",
-  gridTemplateRows: "auto minmax(0, 1fr)",
-} as const
-
 const CALENDAR_MIN_HEIGHT = "min-h-[calc(100dvh-10.5rem)]"
 
 export function WeeklyCalendarGrid({
   anchorDate,
+
+  days,
+
+  detailed = false,
 
   appointments,
 
@@ -60,7 +65,11 @@ export function WeeklyCalendarGrid({
 
   className,
 }: WeeklyCalendarGridProps) {
-  const weekDays = getWeekDays(anchorDate)
+  const weekDays = days ?? getWeekDays(anchorDate)
+  const gridStyle = {
+    gridTemplateColumns: `72px repeat(${weekDays.length}, minmax(120px, 1fr))`,
+    gridTemplateRows: "auto minmax(0, 1fr)",
+  }
 
   const dayMap = groupAppointmentsByDay(appointments)
 
@@ -79,8 +88,12 @@ export function WeeklyCalendarGrid({
             <WeeklyCalendarSkeleton />
           ) : (
             <div
-              className={cn("grid h-full min-w-[900px]", CALENDAR_MIN_HEIGHT)}
-              style={GRID_STYLE}
+              className={cn(
+                "grid h-full",
+                weekDays.length > 1 && "min-w-[900px]",
+                CALENDAR_MIN_HEIGHT
+              )}
+              style={gridStyle}
             >
               <div className="sticky left-0 z-20 border-r border-b border-border bg-muted" />
 
@@ -133,9 +146,8 @@ export function WeeklyCalendarGrid({
                   isToday={isSameDay(day, now)}
                   now={now}
                   showDoctor={showDoctor}
-                  onSlotClick={(hour, minute) =>
-                    onSlotClick(day, hour, minute)
-                  }
+                  detailed={detailed}
+                  onSlotClick={(hour, minute) => onSlotClick(day, hour, minute)}
                   onAppointmentClick={onAppointmentClick}
                 />
               ))}

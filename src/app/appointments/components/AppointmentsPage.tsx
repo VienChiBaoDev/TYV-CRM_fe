@@ -21,7 +21,7 @@ import type { Appointment } from "@/app/appointments/services/appointmentService
 
 import { weekAppointmentsQueryOptions } from "../queries/appointment-query"
 
-import { getWeekRange, toApiRangeIso } from "../utils/week-range"
+import { getWeekRange, isSameDay, toApiRangeIso } from "../utils/week-range"
 
 import { WeekNavigator } from "./WeekNavigator"
 
@@ -40,6 +40,7 @@ export function AppointmentsPage() {
   const { activeClinicId, activeClinic } = useActiveClinic()
 
   const [anchorDate, setAnchorDate] = useState(() => new Date())
+  const [todayView, setTodayView] = useState(false)
   const [doctorId, setDoctorId] = useState("")
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -77,12 +78,20 @@ export function AppointmentsPage() {
     })
   )
 
+  // Chế độ Hôm nay: dữ liệu tuần đã gồm hôm nay, chỉ lọc lại
+  const today = new Date()
+  const visibleAppointments = todayView
+    ? appointments.filter((item) =>
+        isSameDay(new Date(item.scheduledAt), today)
+      )
+    : appointments
+
   const legendDoctors = useMemo(() => {
     const counts = new Map(
       doctorSelectOptions.map((option) => [option.label, 0])
     )
 
-    for (const appointment of appointments) {
+    for (const appointment of visibleAppointments) {
       if (!appointment.doctorName) continue
       counts.set(
         appointment.doctorName,
@@ -94,7 +103,7 @@ export function AppointmentsPage() {
       name: option.label,
       count: counts.get(option.label) ?? 0,
     }))
-  }, [doctorSelectOptions, appointments])
+  }, [doctorSelectOptions, visibleAppointments])
 
   const openCreateDialog = (day?: Date, hour?: number, minute?: number) => {
     if (day != null && hour != null && minute != null) {
@@ -130,8 +139,10 @@ export function AppointmentsPage() {
         <WeekNavigator
           anchorDate={anchorDate}
           onAnchorChange={setAnchorDate}
+          todayView={todayView}
+          onTodayViewChange={setTodayView}
           activeClinicName={activeClinic?.name ?? "Chưa chọn cơ sở"}
-          appointmentCount={appointments.length}
+          appointmentCount={visibleAppointments.length}
         />
 
         <div className="flex flex-wrap items-end gap-3">
@@ -168,7 +179,9 @@ export function AppointmentsPage() {
 
       <WeeklyCalendarGrid
         anchorDate={anchorDate}
-        appointments={appointments}
+        days={todayView ? [today] : undefined}
+        detailed={todayView}
+        appointments={visibleAppointments}
         loading={isLoading}
         showDoctor={showAllDoctors}
         onSlotClick={(day, hour, minute) => openCreateDialog(day, hour, minute)}

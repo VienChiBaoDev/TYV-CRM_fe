@@ -19,6 +19,8 @@ interface AppointmentCardProps {
   appointment: Appointment
   variant?: "default" | "overlay"
   showDoctor?: boolean
+  /** Thẻ rộng: hiện trạng thái và bác sĩ ngay trên thẻ */
+  detailed?: boolean
   onClick: () => void
 }
 
@@ -26,6 +28,7 @@ export function AppointmentCard({
   appointment,
   variant = "default",
   showDoctor = false,
+  detailed = false,
   onClick,
 }: AppointmentCardProps) {
   const patientName =
@@ -81,7 +84,7 @@ export function AppointmentCard({
           {patientName}
         </p>
 
-        {!isOverlay ? (
+        {!isOverlay || detailed ? (
           <AppointmentStatusBadge
             status={appointment.status}
             className="hidden shrink-0 sm:inline-flex"
@@ -94,6 +97,7 @@ export function AppointmentCard({
           appointment.scheduledAt,
           appointment.endedAt
         )}
+        {detailed && doctorName ? ` · ${doctorName}` : null}
       </p>
 
       {!isOverlay && appointment.patient?.id ? (
