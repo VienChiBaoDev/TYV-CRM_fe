@@ -71,7 +71,7 @@ export const DASHBOARD_WIDGETS: Record<
     roleTypes: ["ADMIN", "MANAGER", "STAFF", "PHARMACIST"],
     defaultFor: ["ADMIN", "MANAGER", "PHARMACIST"],
     permissions: [PERMISSIONS.PHARMACY_READ],
-    source: "client",
+    source: "server",
   },
   "advisor-my-patients": {
     label: "Khách tôi đang chăm sóc",
