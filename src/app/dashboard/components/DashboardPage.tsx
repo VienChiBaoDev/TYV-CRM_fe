@@ -120,7 +120,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-5 px-4 py-4 md:px-6 md:py-8">
+      <div className="mx-auto flex w-full max-w-[2400px] flex-col gap-5 px-4 py-4 md:px-6 md:py-8">
         <DashboardHeader
           eyebrow={eyebrow}
           title={title}
