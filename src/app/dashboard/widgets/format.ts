@@ -11,6 +11,12 @@ export function formatDayMonth(date: string): string {
   return isValid(parsed) ? format(parsed, "dd/MM") : date
 }
 
+/** `yyyy-MM-dd` thành `dd/MM/yyyy`; chuỗi sai định dạng thì giữ nguyên. */
+export function formatDate(date: string): string {
+  const parsed = parseISO(date)
+  return isValid(parsed) ? format(parsed, "dd/MM/yyyy") : date
+}
+
 /** Mô tả chuỗi theo ngày cho `aria-label` của biểu đồ, ví dụ "06/12: 3 lịch hẹn, 07/12: 5 lịch hẹn". */
 export function describeDaySeries(
   data: { date: string; count: number }[],

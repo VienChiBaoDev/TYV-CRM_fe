@@ -21,7 +21,8 @@ import {
 } from "../widgets/types"
 import { DashboardSkeleton } from "./DashboardSkeleton"
 import { DashboardHeader } from "./ui/DashboardHeader"
-import { KpiTile } from "./ui/KpiTile"
+import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
+import { WidgetErrorBoundary } from "./WidgetErrorBoundary"
 
 /** Cỡ thân ô: `full` chiếm cả hàng, `wide` rộng gấp đôi `narrow`; không đủ chỗ thì xuống dòng. */
 const SIZE_CLASS: Record<WidgetSize, string> = {
@@ -32,6 +33,16 @@ const SIZE_CLASS: Record<WidgetSize, string> = {
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Chạy hàm của một ô; ô lỗi thì bỏ qua phần đó (ghi log) để một ô hỏng không làm vỡ cả trang. */
+function guard<T>(key: string, fallback: T, run: () => T): T {
+  try {
+    return run()
+  } catch (error) {
+    console.error(`Dashboard widget "${key}" failed`, error)
+    return fallback
+  }
 }
 
 export function DashboardPage() {
@@ -65,19 +76,39 @@ export function DashboardPage() {
 
   const title = input
     ? (visible
-        .map((key) => WIDGET_VIEWS[key].headline?.(input))
+        .map((key) =>
+          guard<string | null>(
+            key,
+            null,
+            () => WIDGET_VIEWS[key].headline?.(input) ?? null
+          )
+        )
         .find((text): text is string => typeof text === "string") ??
       "Dashboard")
     : "Dashboard"
   const hasPeriodic = visible.some((key) => WIDGET_VIEWS[key].periodic)
-  const tiles = input
-    ? visible.flatMap((key) => WIDGET_VIEWS[key].tiles?.(input) ?? [])
+  const tiles: KpiTileProps[] = input
+    ? visible.flatMap((key) =>
+        guard<KpiTileProps[]>(
+          key,
+          [],
+          () => WIDGET_VIEWS[key].tiles?.(input) ?? []
+        )
+      )
     : []
   const bodies = input
     ? visible.flatMap((key) => {
         const view = WIDGET_VIEWS[key]
         return view.Body
-          ? [{ key, Body: view.Body, size: resolveWidgetSize(view, input) }]
+          ? [
+              {
+                key,
+                Body: view.Body,
+                size: guard<WidgetSize>(key, "full", () =>
+                  resolveWidgetSize(view, input)
+                ),
+              },
+            ]
           : []
       })
     : []
@@ -122,7 +153,7 @@ export function DashboardPage() {
               <div
                 aria-busy={me.isPlaceholderData}
                 className={cn(
-                  "grid [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))] gap-4",
+                  "grid [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))] gap-4",
                   dim
                 )}
               >
@@ -139,7 +170,11 @@ export function DashboardPage() {
               >
                 {bodies.map(({ key, Body, size }) => (
                   <div key={key} className={cn("min-w-0", SIZE_CLASS[size])}>
-                    <Body input={input} />
+                    <WidgetErrorBoundary
+                      resetKey={`${period}:${me.dataUpdatedAt}`}
+                    >
+                      <Body input={input} />
+                    </WidgetErrorBoundary>
                   </div>
                 ))}
               </div>

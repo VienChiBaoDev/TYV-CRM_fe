@@ -3,12 +3,9 @@ import { clinicTodayFlowView } from "./clinic/today-flow"
 import { clinicTodaySummaryView } from "./clinic/today-summary"
 import { clinicUpcomingView } from "./clinic/upcoming"
 import { clinicWeekChartView } from "./clinic/week-chart"
-import {
-  advisorMyPatientsView,
-  assistantCheckInsView,
-  doctorAppointmentsView,
-  doctorPrescriptionsView,
-} from "./legacy"
+import { doctorAppointmentsView } from "./doctor/doctor-appointments"
+import { doctorPrescriptionsView } from "./doctor/doctor-prescriptions"
+import { advisorMyPatientsView, assistantCheckInsView } from "./legacy"
 import { clinicPharmacyView } from "./pharmacy/clinic-pharmacy"
 import type { WidgetView } from "./types"
 

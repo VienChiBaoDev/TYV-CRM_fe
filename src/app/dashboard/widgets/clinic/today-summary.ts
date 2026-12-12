@@ -6,16 +6,17 @@ import { showCount } from "../format"
 import type { WidgetView } from "../types"
 
 /**
- * So với hôm qua chỉ khi dữ liệu 7 ngày đã tải (trang có `clinic-week-chart`).
- * Hôm qua là ngày áp chót của chuỗi 7 ngày. Chuỗi này tính mọi lịch không hủy (có cả "không đến"),
- * còn `todayStats.active` loại cả "không đến", nên số hôm nay có thể thấp hơn một chút so với
- * cùng cách đếm. Dùng nguyên hai số này theo quyết định của spec, không đổi cách đếm.
+ * Nhãn so với hôm qua, chỉ khi dữ liệu 7 ngày đã tải (trang có `clinic-week-chart`).
+ * Là hôm nay trừ hôm qua, lấy từ hai điểm cuối của chính chuỗi 7 ngày (cùng cách đếm: mọi lịch
+ * không hủy, có cả "không đến"). Số lớn của ô là `todayStats.active` (loại cả "không đến") nên có
+ * thể thấp hơn điểm cuối của chuỗi; nhãn so hai ngày với nhau, không phải hiệu của số lớn.
  */
 function todayDelta(clinic: ClinicDashboardData): KpiTileProps["delta"] {
   if (!clinic.today.isLoaded || !clinic.week.isLoaded) return undefined
+  const today = clinic.weekly.at(-1)
   const yesterday = clinic.weekly.at(-2)
-  if (!yesterday) return undefined
-  const diff = clinic.todayStats.active - yesterday.count
+  if (!today || !yesterday) return undefined
+  const diff = today.count - yesterday.count
   if (diff === 0) return undefined
   return diff > 0
     ? { text: `+${diff} so với hôm qua`, tone: "up" }
