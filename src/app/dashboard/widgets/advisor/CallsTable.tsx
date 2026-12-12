@@ -17,6 +17,8 @@ import {
   TABLE_HEAD_CLASS,
 } from "../format"
 import { CallButton } from "./CallButton"
+import { PatientNameLink } from "./PatientNameLink"
+import { PhoneLink } from "./PhoneLink"
 
 /** Khách tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước, kèm nút gọi. */
 export function CallsTable({
@@ -59,13 +61,18 @@ export function CallsTable({
             render={(item) => (
               <TableRow>
                 <TableCell className={TABLE_CELL_CLASS}>
-                  <p className="font-medium">{item.fullName}</p>
+                  <p>
+                    <PatientNameLink
+                      patientId={item.id}
+                      fullName={item.fullName}
+                    />
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {item.patientCode}
                   </p>
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
-                  {item.phone}
+                  <PhoneLink phone={item.phone} />
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
                   {formatDate(item.dueDate)}

@@ -22,6 +22,8 @@ import {
   TABLE_HEAD_CLASS,
 } from "../format"
 import { lastVisitText } from "./advisor-stats"
+import { PatientNameLink } from "./PatientNameLink"
+import { PhoneLink } from "./PhoneLink"
 
 const COLUMN_COUNT = 7
 
@@ -59,13 +61,18 @@ export function MyPatientsTable({ rows }: { rows: AdvisorPatientRow[] }) {
             return (
               <TableRow>
                 <TableCell className={TABLE_CELL_CLASS}>
-                  <p className="font-medium">{row.fullName}</p>
+                  <p>
+                    <PatientNameLink
+                      patientId={row.id}
+                      fullName={row.fullName}
+                    />
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {row.patientCode}
                   </p>
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
-                  {row.phone || <Dash />}
+                  <PhoneLink phone={row.phone} />
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
                   {lastVisit ?? <Dash />}

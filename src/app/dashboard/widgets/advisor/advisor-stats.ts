@@ -17,15 +17,24 @@ export function filterPatients(
   )
 }
 
-/** Cột "Khám gần nhất": "Hôm nay · {bước}" khi hôm nay có lịch, không thì ngày khám mới nhất; chưa khám thì `null`. */
+/**
+ * Cột "Khám gần nhất": "Hôm nay · {bước}" khi khách đã đến trong hôm nay, không thì ngày khám mới nhất; chưa khám thì `null`.
+ * Lịch hôm nay mà khách chưa đến (`booked`) chưa phải một lượt khám, giờ hẹn đã có ở cột "Lịch hẹn kế tiếp".
+ */
 export function lastVisitText(row: AdvisorPatientRow): string | null {
-  if (row.todayStage) {
+  if (row.todayStage && row.todayStage !== "booked") {
     const label =
       FLOW_STEPS.find((step) => step.stage === row.todayStage)?.label ??
       row.todayStage
     return `Hôm nay · ${label.toLocaleLowerCase("vi")}`
   }
   return row.lastVisitDate ? formatDate(row.lastVisitDate) : null
+}
+
+/** Đường dẫn `tel:` của số điện thoại (chỉ giữ chữ số và dấu "+"); không có chữ số nào thì `null`. */
+export function telHref(phone: string): string | null {
+  const number = phone.replace(/[^\d+]/g, "")
+  return number ? `tel:${number}` : null
 }
 
 /** Tỉ lệ buổi còn lại của gói (0 đến 1); gói không có buổi nào thì 0. */
