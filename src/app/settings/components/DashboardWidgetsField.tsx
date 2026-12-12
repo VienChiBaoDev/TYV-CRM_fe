@@ -39,7 +39,9 @@ function WidgetOption({
   onToggle,
 }: WidgetOptionProps) {
   const widget = DASHBOARD_WIDGETS[widgetKey]
-  const disabled = missingPermissions.length > 0
+  const lacksPermission = missingPermissions.length > 0
+  // Thiếu quyền thì không tích thêm được; ô đang tích vẫn bỏ tích được.
+  const disabled = lacksPermission && !checked
   // Ô "của tôi" chỉ cần ghi chú khi loại này không tick sẵn nó.
   const hint = widget.defaultFor.includes(roleType) ? undefined : widget.hint
 
@@ -57,11 +59,13 @@ function WidgetOption({
         onChange={(event) => onToggle(event.target.checked)}
       />
       <span className="leading-snug">
-        <span className={cn(disabled && "text-slate-400")}>{widget.label}</span>
+        <span className={cn(lacksPermission && "text-slate-400")}>
+          {widget.label}
+        </span>
         {hint ? (
           <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>
         ) : null}
-        {disabled ? (
+        {lacksPermission ? (
           <span className="mt-0.5 block text-xs text-amber-700">
             Cần quyền {missingPermissions.map(getPermissionLabel).join(", ")}
           </span>
