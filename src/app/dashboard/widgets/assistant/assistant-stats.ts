@@ -1,7 +1,11 @@
 import { FLOW_STEPS } from "@/app/appointments/constants/flow"
 import { format, isToday, isValid, parseISO } from "date-fns"
 
-import type { BadgeTone } from "../../constants/status-colors"
+import {
+  followUpLabel,
+  followUpTone,
+  type BadgeTone,
+} from "../../constants/status-colors"
 import type {
   AssistantCheckInItem,
   AssistantCheckInsData,
@@ -10,17 +14,15 @@ import { formatDayMonth } from "../format"
 
 export type ReasonTab = "all" | "overdue" | "today" | "shipped"
 
-/** Nhãn từng lý do hỏi thăm, dùng cho tab lẫn nhãn trong bảng. */
-export const REASON_LABEL = {
-  overdue: "Quá hạn tái khám",
-  today: "Tới hạn hôm nay",
-  shipped: "Vừa nhận thuốc",
-} as const
+/** Số dòng mỗi trang của bảng khách cần hỏi thăm, và của danh sách lịch hẹn sắp tới (spec dashboard 5.8). */
+export const CHECK_IN_PAGE_SIZE = 6
+export const UPCOMING_PAGE_SIZE = 7
 
-const REASON_TONE: Record<Exclude<ReasonTab, "all">, BadgeTone> = {
-  overdue: "warn",
-  today: "gold",
-  shipped: "info",
+/** Nhãn từng lý do hỏi thăm, dùng cho tab lẫn nhãn trong bảng. "Tới hạn hôm nay" dùng chung chữ với nhãn tái khám của các bảng khác. */
+export const REASON_LABEL: Record<Exclude<ReasonTab, "all">, string> = {
+  overdue: "Quá hạn tái khám",
+  today: followUpLabel(0),
+  shipped: "Vừa nhận thuốc",
 }
 
 /** Bốn tab lý do, theo thứ tự hiện; `empty` là câu khi tab không có khách nào. */
@@ -89,16 +91,36 @@ export function tabTotal(data: AssistantCheckInsData, tab: ReasonTab): number {
   }
 }
 
-/** Các nhãn "Lý do" của một khách: tái khám (quá hạn hoặc tới hạn hôm nay) và vừa nhận thuốc. */
+/** Các nhãn "Lý do" của một khách: tái khám (quá hạn hoặc tới hạn hôm nay, màu theo `followUpTone`) và vừa nhận thuốc. */
 export function reasonTags(
   item: AssistantCheckInItem
 ): { label: string; tone: BadgeTone }[] {
-  return (["overdue", "today", "shipped"] as const)
-    .filter((reason) => matchesReason(item, reason))
-    .map((reason) => ({
-      label: REASON_LABEL[reason],
-      tone: REASON_TONE[reason],
-    }))
+  const tags: { label: string; tone: BadgeTone }[] = []
+  if (item.followUp && item.followUp.overdueDays >= 0) {
+    const { overdueDays } = item.followUp
+    tags.push({
+      label: overdueDays > 0 ? REASON_LABEL.overdue : REASON_LABEL.today,
+      tone: followUpTone(overdueDays),
+    })
+  }
+  if (matchesReason(item, "shipped")) {
+    tags.push({ label: REASON_LABEL.shipped, tone: "info" })
+  }
+  return tags
+}
+
+/**
+ * Câu hiện trong khung rỗng của một tab. Tab không có khách nào thì `emptyText`; tab có số đếm BE (`total`)
+ * nhưng chưa có dòng nào được tải (BE chỉ trả `loadedCount` khách đầu) thì câu giải thích lý do.
+ */
+export function emptyTabText(
+  emptyText: string,
+  total: number,
+  loadedCount: number
+): string {
+  return total > 0
+    ? `Danh sách chỉ tải ${loadedCount} khách đầu, chưa có khách nào thuộc nhóm này`
+    : emptyText
 }
 
 /** Cột "Chi tiết": các phần "Tái khám dd/MM" và "Nhận thuốc dd/MM", chỉ phần nào có; ghép bằng " · " thành "Tái khám dd/MM · Nhận thuốc dd/MM". */

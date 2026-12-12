@@ -8,26 +8,42 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { ExpandableRows } from "../../components/ui/ExpandableRows"
+import { cn } from "@/lib/utils"
+import { FixedList } from "../../components/ui/FixedList"
+import { ListFooter } from "../../components/ui/ListFooter"
+import {
+  LIST_CELL_CLASS,
+  LIST_HEAD_HEIGHT,
+  LIST_ROW_CLASS,
+} from "../../components/ui/list-layout"
 import { StatusBadge } from "../../components/ui/StatusBadge"
+import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { AssistantCheckInItem } from "../../types/dashboard"
-import { TABLE_CELL_CLASS, TABLE_HEAD_CLASS } from "../format"
+import { TABLE_HEAD_CLASS } from "../format"
 import { CopyPhoneButton } from "../shared/CopyPhoneButton"
-import { PatientNameLink } from "../shared/PatientNameLink"
+import { PatientCell } from "../shared/PatientCell"
 import { PhoneLink } from "../shared/PhoneLink"
-import { detailParts, reasonTags } from "./assistant-stats"
+import {
+  CHECK_IN_PAGE_SIZE,
+  detailParts,
+  emptyTabText,
+  reasonTags,
+} from "./assistant-stats"
 
-/** Cột "Chi tiết": các phần ngăn bằng " · ", chỉ được xuống dòng ở chỗ ngăn, không ngắt giữa một phần. */
+/** Cột "Chi tiết": các phần ngăn bằng " · ", chỉ được xuống dòng ở chỗ ngăn (dấu "·" ở cuối dòng trên), không ngắt giữa một phần: tối đa hai dòng. */
 function Detail({ item }: { item: AssistantCheckInItem }) {
   const parts = detailParts(item)
   if (parts.length === 0) return <>—</>
 
   return (
-    <div className="min-w-36">
+    <div>
       {parts.map((part, index) => (
         <Fragment key={part}>
-          {index > 0 ? " · " : null}
-          <span className="whitespace-nowrap">{part}</span>
+          {index > 0 ? " " : null}
+          <span className="whitespace-nowrap">
+            {part}
+            {index < parts.length - 1 ? " ·" : null}
+          </span>
         </Fragment>
       ))}
     </div>
@@ -35,100 +51,94 @@ function Detail({ item }: { item: AssistantCheckInItem }) {
 }
 
 /**
- * Khách cần hỏi thăm của một tab, kèm nút sao chép số điện thoại. `total` là số khách đầy đủ của tab (BE chỉ trả tối đa 50 dòng):
- * ít dòng hơn `total` thì ghi "Đang hiện n/total khách".
+ * Khách cần hỏi thăm của một tab: 6 dòng cố định mỗi trang, nút chuyển trang ở đáy, kèm nút sao chép số điện thoại.
+ * `total` là số khách đầy đủ của tab (BE chỉ trả tối đa `loadedCount` khách đầu cho mọi tab); ít dòng hơn `total`
+ * thì đáy ghi thêm "đã tải a/b". Mỗi tab là một bảng riêng nên đổi tab thì về trang 1.
  */
 export function CheckInsTable({
   rows,
   total,
+  loadedCount,
   emptyText,
 }: {
   rows: AssistantCheckInItem[]
   total: number
+  loadedCount: number
   emptyText: string
 }) {
-  if (total === 0 && rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyText}</p>
-  }
+  const paged = usePagedRows(rows, CHECK_IN_PAGE_SIZE)
 
   return (
-    <div className="space-y-3">
-      {rows.length > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className={TABLE_HEAD_CLASS}>Khách</TableHead>
-              <TableHead className={TABLE_HEAD_CLASS}>Số điện thoại</TableHead>
-              <TableHead className={TABLE_HEAD_CLASS}>Lý do</TableHead>
-              <TableHead className={TABLE_HEAD_CLASS}>Chi tiết</TableHead>
-              <TableHead className={TABLE_HEAD_CLASS}>
-                <span className="sr-only">Sao chép số điện thoại</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <ExpandableRows
-              rows={rows}
-              wrapToggle={(toggle) => (
-                <TableRow>
-                  <TableCell colSpan={5} className={TABLE_CELL_CLASS}>
-                    {toggle}
-                  </TableCell>
-                </TableRow>
-              )}
-              render={(item) => (
-                <TableRow>
-                  <TableCell
-                    className={`${TABLE_CELL_CLASS} whitespace-normal`}
-                  >
-                    <div className="min-w-36">
-                      <p>
-                        <PatientNameLink
-                          patientId={item.id}
-                          fullName={item.fullName}
-                        />
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.patientCode}
-                      </p>
-                    </div>
-                  </TableCell>
-                  <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
-                    <PhoneLink phone={item.phone} />
-                  </TableCell>
-                  <TableCell className={TABLE_CELL_CLASS}>
-                    <div className="flex flex-wrap gap-1.5">
-                      {reasonTags(item).map((tag) => (
-                        <StatusBadge
-                          key={tag.label}
-                          label={tag.label}
-                          tone={tag.tone}
-                        />
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell
-                    className={`${TABLE_CELL_CLASS} whitespace-normal text-muted-foreground tabular-nums`}
-                  >
-                    <Detail item={item} />
-                  </TableCell>
-                  <TableCell className={`${TABLE_CELL_CLASS} text-right`}>
-                    <CopyPhoneButton
-                      phone={item.phone}
-                      fullName={item.fullName}
+    <FixedList
+      rows={CHECK_IN_PAGE_SIZE}
+      headHeight={LIST_HEAD_HEIGHT}
+      empty={
+        rows.length === 0
+          ? emptyTabText(emptyText, total, loadedCount)
+          : undefined
+      }
+      footer={
+        <ListFooter paged={paged} capped={{ loaded: rows.length, total }} />
+      }
+    >
+      <Table className="min-w-[660px] table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={TABLE_HEAD_CLASS}>Khách</TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[108px]")}>
+              Số điện thoại
+            </TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[132px]")}>
+              Lý do
+            </TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[20%]")}>
+              Chi tiết
+            </TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[116px]")}>
+              <span className="sr-only">Sao chép số điện thoại</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {paged.rows.map((item) => (
+            <TableRow key={item.id} className={LIST_ROW_CLASS}>
+              <TableCell className={LIST_CELL_CLASS}>
+                <PatientCell
+                  patientId={item.id}
+                  fullName={item.fullName}
+                  patientCode={item.patientCode}
+                />
+              </TableCell>
+              <TableCell className={cn(LIST_CELL_CLASS, "tabular-nums")}>
+                <PhoneLink phone={item.phone} />
+              </TableCell>
+              <TableCell className={LIST_CELL_CLASS}>
+                {/* Hai lý do xếp dọc (2 × 22px + 2px) vẫn vừa trong dòng 56px. */}
+                <div className="flex flex-col items-start gap-0.5">
+                  {reasonTags(item).map((tag) => (
+                    <StatusBadge
+                      key={tag.label}
+                      label={tag.label}
+                      tone={tag.tone}
                     />
-                  </TableCell>
-                </TableRow>
-              )}
-            />
-          </TableBody>
-        </Table>
-      ) : null}
-      {total > rows.length ? (
-        <p className="text-xs text-muted-foreground">
-          Đang hiện {rows.length}/{total} khách
-        </p>
-      ) : null}
-    </div>
+                  ))}
+                </div>
+              </TableCell>
+              <TableCell
+                className={cn(
+                  LIST_CELL_CLASS,
+                  "whitespace-normal text-muted-foreground tabular-nums"
+                )}
+              >
+                <Detail item={item} />
+              </TableCell>
+              <TableCell className={cn(LIST_CELL_CLASS, "text-right")}>
+                <CopyPhoneButton phone={item.phone} fullName={item.fullName} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </FixedList>
   )
 }

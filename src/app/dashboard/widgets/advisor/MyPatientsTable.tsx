@@ -21,7 +21,7 @@ import {
   TABLE_CELL_CLASS,
   TABLE_HEAD_CLASS,
 } from "../format"
-import { PatientNameLink } from "../shared/PatientNameLink"
+import { PatientCell } from "../shared/PatientCell"
 import { PhoneLink } from "../shared/PhoneLink"
 import { lastVisitText } from "./advisor-stats"
 
@@ -61,15 +61,11 @@ export function MyPatientsTable({ rows }: { rows: AdvisorPatientRow[] }) {
             return (
               <TableRow>
                 <TableCell className={TABLE_CELL_CLASS}>
-                  <p>
-                    <PatientNameLink
-                      patientId={row.id}
-                      fullName={row.fullName}
-                    />
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {row.patientCode}
-                  </p>
+                  <PatientCell
+                    patientId={row.id}
+                    fullName={row.fullName}
+                    patientCode={row.patientCode}
+                  />
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
                   <PhoneLink phone={row.phone} />

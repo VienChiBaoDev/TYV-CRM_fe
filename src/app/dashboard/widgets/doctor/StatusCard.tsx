@@ -10,7 +10,7 @@ import type {
 import { cancelRate } from "./doctor-stats"
 import { PERIOD_WORD } from "./period-copy"
 
-/** "Trạng thái lịch {kỳ}": thanh ngang 6 trạng thái và tỉ lệ hủy. */
+/** "Trạng thái lịch {kỳ}": thanh ngang gọn 6 trạng thái (mỗi trạng thái một dòng 28px) và tỉ lệ hủy ở đáy thẻ. */
 export function StatusCard({
   byStatus,
   period,
@@ -26,12 +26,13 @@ export function StatusCard({
   return (
     <SectionCard title={`Trạng thái lịch ${word}`} className={className}>
       {rate === null ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
           Chưa có lịch khám {word}.
         </p>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-1 flex-col justify-between gap-3">
           <HBarList
+            dense
             items={APPOINTMENT_STATUSES.map((status) => ({
               label: APPOINTMENT_STATUS_LABELS[status],
               value: byStatus[status] ?? 0,

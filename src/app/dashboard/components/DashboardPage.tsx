@@ -24,11 +24,14 @@ import { DashboardHeader } from "./ui/DashboardHeader"
 import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
 import { WidgetErrorBoundary } from "./WidgetErrorBoundary"
 
-/** Cỡ thân ô: `full` chiếm cả hàng, `wide` rộng gấp đôi `narrow`; không đủ chỗ thì xuống dòng. */
+/**
+ * Cỡ thân ô trên lưới 3 cột: `full` chiếm cả hàng, `wide` rộng gấp đôi `narrow` (2:1). Từ `xl` (1280px) các thân
+ * nằm cạnh nhau và cao bằng nhau (spec dashboard 5.8); hẹp hơn thì mỗi thân một hàng.
+ */
 const SIZE_CLASS: Record<WidgetSize, string> = {
-  full: "basis-full",
-  wide: "flex-[2_1_560px]",
-  narrow: "flex-[1_1_300px]",
+  full: "xl:col-span-3",
+  wide: "xl:col-span-2",
+  narrow: "xl:col-span-1",
 }
 
 function capitalize(text: string): string {
@@ -166,10 +169,16 @@ export function DashboardPage() {
             {bodies.length > 0 ? (
               <div
                 aria-busy={me.isPlaceholderData}
-                className={cn("flex flex-wrap gap-4", dim)}
+                className={cn(
+                  "grid grid-cols-1 items-stretch gap-4 xl:grid-cols-3",
+                  dim
+                )}
               >
                 {bodies.map(({ key, Body, size }) => (
-                  <div key={key} className={cn("min-w-0", SIZE_CLASS[size])}>
+                  <div
+                    key={key}
+                    className={cn("min-w-0 [&>*]:h-full", SIZE_CLASS[size])}
+                  >
                     <WidgetErrorBoundary
                       resetKey={`${period}:${me.dataUpdatedAt}`}
                     >

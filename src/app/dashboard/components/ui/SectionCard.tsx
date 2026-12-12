@@ -20,6 +20,8 @@ type SectionCardHeading =
 /**
  * Thẻ có phần đầu và khu thao tác bên phải (tuỳ chọn).
  * Thẻ có tab: bọc `Tabs` ngoài thẻ, đặt `TabsList` vào `header` và `TabsContent` vào nội dung.
+ * Thẻ là cột dọc: phần nội dung có `flex-1` (như `FixedList`) giãn theo chiều cao thẻ. Muốn thẻ cao bằng thẻ bên cạnh thì đặt trong
+ * `CardRow` (nó đặt `h-full` cho thẻ con trực tiếp); thẻ nằm trong `Tabs` thì truyền thêm `className="h-full"`.
  */
 export function SectionCard({
   title,
@@ -40,7 +42,7 @@ export function SectionCard({
       aria-labelledby={header ? undefined : titleId}
       aria-label={header ? ariaLabel : undefined}
       className={cn(
-        "min-w-0 rounded-[14px] border bg-card p-5 text-card-foreground",
+        "flex min-w-0 flex-col rounded-[14px] border bg-card p-5 text-card-foreground",
         className
       )}
     >

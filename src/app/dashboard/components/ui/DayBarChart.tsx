@@ -34,6 +34,8 @@ function formatDay(date: string, withWeekday: boolean): string {
  * Biểu đồ cột theo ngày, một chuỗi. `data[].date` là `yyyy-MM-dd`.
  * Cột cuối (hôm nay) đậm hơn khi `highlightLast` (mặc định bật); tắt thì mọi cột cùng màu đậm.
  * `labelFormat`: `dd/MM` (mặc định) hoặc `weekday` ("T2 14/12"). Tooltip: "dd/MM: n {unit}".
+ * `fill`: biểu đồ giãn theo chiều cao còn lại của thẻ (đặt trong `SectionCard`, hàng `CardRow`), `height` là chiều cao tối thiểu;
+ * không có thì cao đúng `height`.
  */
 export function DayBarChart({
   data,
@@ -41,6 +43,7 @@ export function DayBarChart({
   highlightLast = true,
   labelFormat = "dd/MM",
   height = 220,
+  fill = false,
   ariaLabel,
 }: {
   data: { date: string; count: number }[]
@@ -48,6 +51,7 @@ export function DayBarChart({
   highlightLast?: boolean
   labelFormat?: "dd/MM" | "weekday"
   height?: number
+  fill?: boolean
   ariaLabel: string
 }) {
   const config = {
@@ -61,13 +65,13 @@ export function DayBarChart({
     tooltip: formatDay(item.date, false),
   }))
 
-  return (
+  const chart = (
     <ChartContainer
       config={config}
       role="figure"
       aria-label={ariaLabel}
-      className="aspect-auto w-full"
-      style={{ height }}
+      className={fill ? "absolute inset-0 aspect-auto" : "aspect-auto w-full"}
+      style={fill ? undefined : { height }}
     >
       <BarChart
         accessibilityLayer
@@ -122,5 +126,14 @@ export function DayBarChart({
         </Bar>
       </BarChart>
     </ChartContainer>
+  )
+
+  // Biểu đồ đặt tuyệt đối trong khung `flex-1` để kích thước của nó không quay lại làm thẻ cao thêm.
+  return fill ? (
+    <div className="relative flex-1" style={{ minHeight: height }}>
+      {chart}
+    </div>
+  ) : (
+    chart
   )
 }

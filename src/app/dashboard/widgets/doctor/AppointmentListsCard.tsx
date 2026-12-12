@@ -1,7 +1,4 @@
-import { Link } from "react-router-dom"
-
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { urlPaths } from "@/constants/urlPaths"
 import { cn } from "@/lib/utils"
 import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
 import { SectionCard } from "../../components/ui/SectionCard"
@@ -9,7 +6,7 @@ import type { DoctorAppointmentsData } from "../../types/dashboard"
 import { FollowUpsTable } from "./FollowUpsTable"
 import { TodayAppointmentsTable } from "./TodayAppointmentsTable"
 
-/** Thẻ hai tab: "Lịch hôm nay" và "Tái khám tới hạn", kèm link sang trang lịch hẹn. Không theo kỳ. */
+/** Thẻ hai tab: "Lịch hôm nay" (6 dòng, link "Xem tất cả →" ở đáy) và "Tái khám tới hạn" (6 dòng, chuyển trang). Không theo kỳ. */
 export function AppointmentListsCard({
   today,
   followUpsDue,
@@ -22,6 +19,7 @@ export function AppointmentListsCard({
   return (
     <Tabs defaultValue="today" className={cn("min-w-0", className)}>
       <SectionCard
+        className="h-full"
         ariaLabel="Lịch hôm nay và tái khám tới hạn"
         header={
           <CardTabsList>
@@ -33,19 +31,11 @@ export function AppointmentListsCard({
             </CardTabsTrigger>
           </CardTabsList>
         }
-        action={
-          <Link
-            to={urlPaths.appointments}
-            className="inline-flex h-9 items-center text-sm text-primary hover:underline"
-          >
-            Mở trang lịch hẹn →
-          </Link>
-        }
       >
-        <TabsContent value="today">
+        <TabsContent value="today" className="flex min-h-0 flex-col">
           <TodayAppointmentsTable rows={today} />
         </TabsContent>
-        <TabsContent value="follow-ups">
+        <TabsContent value="follow-ups" className="flex min-h-0 flex-col">
           <FollowUpsTable followUps={followUpsDue} />
         </TabsContent>
       </SectionCard>

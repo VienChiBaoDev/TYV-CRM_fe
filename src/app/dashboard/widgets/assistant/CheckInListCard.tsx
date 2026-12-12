@@ -17,6 +17,7 @@ export function CheckInListCard({
   return (
     <Tabs defaultValue="all" className={cn("min-w-0", className)}>
       <SectionCard
+        className="h-full"
         ariaLabel="Khách cần hỏi thăm theo lý do"
         header={
           <CardTabsList>
@@ -29,10 +30,15 @@ export function CheckInListCard({
         }
       >
         {REASON_TABS.map((tab) => (
-          <TabsContent key={tab.key} value={tab.key}>
+          <TabsContent
+            key={tab.key}
+            value={tab.key}
+            className="flex min-h-0 flex-col"
+          >
             <CheckInsTable
               rows={filterByTab(data.items, tab.key)}
               total={tabTotal(data, tab.key)}
+              loadedCount={data.items.length}
               emptyText={tab.empty}
             />
           </TabsContent>

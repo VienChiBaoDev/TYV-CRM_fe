@@ -9,70 +9,90 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { ExpandableRows } from "../../components/ui/ExpandableRows"
+import { urlPaths } from "@/constants/urlPaths"
+import { cn } from "@/lib/utils"
+import { FixedList } from "../../components/ui/FixedList"
+import { ListFooter } from "../../components/ui/ListFooter"
+import {
+  LIST_CELL_CLASS,
+  LIST_HEAD_HEIGHT,
+  LIST_ROW_CLASS,
+} from "../../components/ui/list-layout"
 import { StatusBadge } from "../../components/ui/StatusBadge"
+import { usePagedRows } from "../../components/ui/use-paged-rows"
 import { APPOINTMENT_STATUS_TONE } from "../../constants/status-colors"
-import { TABLE_CELL_CLASS, TABLE_HEAD_CLASS } from "../format"
-import { stageText, type DoctorTodayRow } from "./doctor-stats"
+import { TABLE_HEAD_CLASS } from "../format"
+import { PatientCell } from "../shared/PatientCell"
+import {
+  APPOINTMENT_LIST_PAGE_SIZE,
+  stageText,
+  type DoctorTodayRow,
+} from "./doctor-stats"
 
-/** Lịch hôm nay của bác sĩ, mọi trạng thái, theo giờ. */
+/**
+ * Lịch hôm nay của bác sĩ, mọi trạng thái, theo giờ: 6 dòng đầu, đáy có link "Xem tất cả →" sang trang Lịch hẹn
+ * (trang riêng đã có nên không chuyển trang ở đây).
+ */
 export function TodayAppointmentsTable({ rows }: { rows: DoctorTodayRow[] }) {
-  if (rows.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Hôm nay chưa có lịch khám.
-      </p>
-    )
-  }
+  const paged = usePagedRows(rows, APPOINTMENT_LIST_PAGE_SIZE)
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className={TABLE_HEAD_CLASS}>Giờ</TableHead>
-          <TableHead className={TABLE_HEAD_CLASS}>Bệnh nhân</TableHead>
-          <TableHead className={TABLE_HEAD_CLASS}>Trạng thái</TableHead>
-          <TableHead className={TABLE_HEAD_CLASS}>Đang ở bước</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <ExpandableRows
-          rows={rows}
-          wrapToggle={(toggle) => (
-            <TableRow>
-              <TableCell colSpan={4} className={TABLE_CELL_CLASS}>
-                {toggle}
-              </TableCell>
-            </TableRow>
-          )}
-          render={(row) => (
-            <TableRow>
-              <TableCell
-                className={`${TABLE_CELL_CLASS} font-medium tabular-nums`}
-              >
-                {format(new Date(row.scheduledAt), "HH:mm")}
-              </TableCell>
-              <TableCell className={TABLE_CELL_CLASS}>
-                <p className="font-medium">{row.fullName}</p>
-                <p className="text-xs text-muted-foreground">
-                  {row.patientCode}
-                </p>
-              </TableCell>
-              <TableCell className={TABLE_CELL_CLASS}>
-                <StatusBadge
-                  label={APPOINTMENT_STATUS_LABELS[row.status]}
-                  tone={APPOINTMENT_STATUS_TONE[row.status]}
-                />
-              </TableCell>
-              <TableCell
-                className={`${TABLE_CELL_CLASS} text-muted-foreground`}
-              >
-                {stageText(row)}
-              </TableCell>
-            </TableRow>
-          )}
-        />
-      </TableBody>
-    </Table>
+    <FixedList
+      rows={APPOINTMENT_LIST_PAGE_SIZE}
+      headHeight={LIST_HEAD_HEIGHT}
+      empty={rows.length === 0 ? "Hôm nay chưa có lịch khám." : undefined}
+      footer={<ListFooter paged={paged} linkTo={urlPaths.appointments} />}
+    >
+      <Table className="min-w-[560px] table-fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[72px]")}>
+              Giờ
+            </TableHead>
+            <TableHead className={TABLE_HEAD_CLASS}>Bệnh nhân</TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[132px]")}>
+              Trạng thái
+            </TableHead>
+            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[26%]")}>
+              Đang ở bước
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {paged.rows.map((row) => {
+            const stage = stageText(row)
+            return (
+              <TableRow key={row.id} className={LIST_ROW_CLASS}>
+                <TableCell
+                  className={cn(LIST_CELL_CLASS, "font-medium tabular-nums")}
+                >
+                  {format(new Date(row.scheduledAt), "HH:mm")}
+                </TableCell>
+                <TableCell className={LIST_CELL_CLASS}>
+                  <PatientCell
+                    patientId={row.patientId}
+                    fullName={row.fullName}
+                    patientCode={row.patientCode}
+                  />
+                </TableCell>
+                <TableCell className={LIST_CELL_CLASS}>
+                  <StatusBadge
+                    label={APPOINTMENT_STATUS_LABELS[row.status]}
+                    tone={APPOINTMENT_STATUS_TONE[row.status]}
+                  />
+                </TableCell>
+                <TableCell
+                  className={cn(LIST_CELL_CLASS, "text-muted-foreground")}
+                >
+                  <p className="truncate" title={stage}>
+                    {stage}
+                  </p>
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </FixedList>
   )
 }

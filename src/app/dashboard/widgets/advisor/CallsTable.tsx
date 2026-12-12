@@ -17,7 +17,7 @@ import {
   TABLE_HEAD_CLASS,
 } from "../format"
 import { CopyPhoneButton } from "../shared/CopyPhoneButton"
-import { PatientNameLink } from "../shared/PatientNameLink"
+import { PatientCell } from "../shared/PatientCell"
 import { PhoneLink } from "../shared/PhoneLink"
 
 /** Khách tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước, kèm nút sao chép số điện thoại. */
@@ -60,19 +60,12 @@ export function CallsTable({
             )}
             render={(item) => (
               <TableRow>
-                <TableCell className={`${TABLE_CELL_CLASS} whitespace-normal`}>
-                  {/* Tên dài được xuống dòng (không hẹp hơn 144px) để nút "Sao chép" không bị cắt khi thẻ hẹp. */}
-                  <div className="min-w-36">
-                    <p>
-                      <PatientNameLink
-                        patientId={item.id}
-                        fullName={item.fullName}
-                      />
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {item.patientCode}
-                    </p>
-                  </div>
+                <TableCell className={TABLE_CELL_CLASS}>
+                  <PatientCell
+                    patientId={item.id}
+                    fullName={item.fullName}
+                    patientCode={item.patientCode}
+                  />
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
                   <PhoneLink phone={item.phone} />
