@@ -45,9 +45,10 @@ export function DashboardHeader({
             if (next) onPeriodChange(next)
           }}
         >
-          <TabsList className="group-data-horizontal/tabs:h-9">
+          {/* Mỗi tab cao 36px (spec 5.7); danh sách tự cao theo tab + padding 3px. */}
+          <TabsList className="group-data-horizontal/tabs:h-auto">
             {PERIODS.map((value) => (
-              <TabsTrigger key={value} value={value} className="px-3">
+              <TabsTrigger key={value} value={value} className="h-9 px-3">
                 {PERIOD_LABEL[value]}
               </TabsTrigger>
             ))}
