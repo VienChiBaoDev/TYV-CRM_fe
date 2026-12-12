@@ -31,12 +31,6 @@ export function lastVisitText(row: AdvisorPatientRow): string | null {
   return row.lastVisitDate ? formatDate(row.lastVisitDate) : null
 }
 
-/** Đường dẫn `tel:` của số điện thoại (chỉ giữ chữ số và dấu "+"); không có chữ số nào thì `null`. */
-export function telHref(phone: string): string | null {
-  const number = phone.replace(/[^\d+]/g, "")
-  return number ? `tel:${number}` : null
-}
-
 /** Tỉ lệ buổi còn lại của gói (0 đến 1); gói không có buổi nào thì 0. */
 export function remainingRatio(remaining: number, total: number): number {
   return total > 0 ? Math.min(Math.max(remaining / total, 0), 1) : 0

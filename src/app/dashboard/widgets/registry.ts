@@ -1,12 +1,12 @@
 import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 import { advisorMyPatientsView } from "./advisor/advisor-my-patients"
+import { assistantCheckInsView } from "./assistant/assistant-check-ins"
 import { clinicTodayFlowView } from "./clinic/today-flow"
 import { clinicTodaySummaryView } from "./clinic/today-summary"
 import { clinicUpcomingView } from "./clinic/upcoming"
 import { clinicWeekChartView } from "./clinic/week-chart"
 import { doctorAppointmentsView } from "./doctor/doctor-appointments"
 import { doctorPrescriptionsView } from "./doctor/doctor-prescriptions"
-import { assistantCheckInsView } from "./legacy"
 import { clinicPharmacyView } from "./pharmacy/clinic-pharmacy"
 import type { WidgetView } from "./types"
 

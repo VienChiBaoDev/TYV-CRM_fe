@@ -1,6 +1,7 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs } from "@/components/ui/tabs"
 import { PERIOD_LABEL, PERIODS } from "../../constants/period"
 import type { DashboardPeriod } from "../../types/dashboard"
+import { CardTabsList, CardTabsTrigger } from "./CardTabs"
 
 /**
  * Đầu trang dashboard: dòng nhỏ màu vàng, câu chào `h1`, dòng ngày và cơ sở.
@@ -38,14 +39,13 @@ export function DashboardHeader({
             if (next) onPeriodChange(next)
           }}
         >
-          {/* Mỗi tab cao 36px (spec 5.7); danh sách tự cao theo tab + padding 3px. */}
-          <TabsList className="group-data-horizontal/tabs:h-auto">
+          <CardTabsList>
             {PERIODS.map((value) => (
-              <TabsTrigger key={value} value={value} className="h-9 px-3">
+              <CardTabsTrigger key={value} value={value}>
                 {PERIOD_LABEL[value]}
-              </TabsTrigger>
+              </CardTabsTrigger>
             ))}
-          </TabsList>
+          </CardTabsList>
         </Tabs>
       ) : null}
     </header>

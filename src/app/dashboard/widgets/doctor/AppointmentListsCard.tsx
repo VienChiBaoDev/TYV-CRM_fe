@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom"
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { urlPaths } from "@/constants/urlPaths"
 import { cn } from "@/lib/utils"
+import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 import { FollowUpsTable } from "./FollowUpsTable"
@@ -23,15 +24,14 @@ export function AppointmentListsCard({
       <SectionCard
         ariaLabel="Lịch hôm nay và tái khám tới hạn"
         header={
-          // Mỗi tab cao 36px (spec 5.7); danh sách tự cao theo tab + padding 3px.
-          <TabsList className="group-data-horizontal/tabs:h-auto">
-            <TabsTrigger value="today" className="h-9 px-3">
+          <CardTabsList>
+            <CardTabsTrigger value="today">
               Lịch hôm nay ({today.length})
-            </TabsTrigger>
-            <TabsTrigger value="follow-ups" className="h-9 px-3">
+            </CardTabsTrigger>
+            <CardTabsTrigger value="follow-ups">
               Tái khám tới hạn ({followUpsDue.total})
-            </TabsTrigger>
-          </TabsList>
+            </CardTabsTrigger>
+          </CardTabsList>
         }
         action={
           <Link

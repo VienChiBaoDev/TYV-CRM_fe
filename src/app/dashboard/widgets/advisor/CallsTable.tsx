@@ -16,11 +16,11 @@ import {
   TABLE_CELL_CLASS,
   TABLE_HEAD_CLASS,
 } from "../format"
-import { CallButton } from "./CallButton"
-import { PatientNameLink } from "./PatientNameLink"
-import { PhoneLink } from "./PhoneLink"
+import { CopyPhoneButton } from "../shared/CopyPhoneButton"
+import { PatientNameLink } from "../shared/PatientNameLink"
+import { PhoneLink } from "../shared/PhoneLink"
 
-/** Khách tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước, kèm nút gọi. */
+/** Khách tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước, kèm nút sao chép số điện thoại. */
 export function CallsTable({
   calls,
 }: {
@@ -44,7 +44,7 @@ export function CallsTable({
             <TableHead className={TABLE_HEAD_CLASS}>Tình trạng</TableHead>
             <TableHead className={TABLE_HEAD_CLASS}>Lịch hẹn kế tiếp</TableHead>
             <TableHead className={TABLE_HEAD_CLASS}>
-              <span className="sr-only">Gọi</span>
+              <span className="sr-only">Sao chép số điện thoại</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -60,16 +60,19 @@ export function CallsTable({
             )}
             render={(item) => (
               <TableRow>
-                <TableCell className={TABLE_CELL_CLASS}>
-                  <p>
-                    <PatientNameLink
-                      patientId={item.id}
-                      fullName={item.fullName}
-                    />
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {item.patientCode}
-                  </p>
+                <TableCell className={`${TABLE_CELL_CLASS} whitespace-normal`}>
+                  {/* Tên dài được xuống dòng (không hẹp hơn 144px) để nút "Sao chép" không bị cắt khi thẻ hẹp. */}
+                  <div className="min-w-36">
+                    <p>
+                      <PatientNameLink
+                        patientId={item.id}
+                        fullName={item.fullName}
+                      />
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.patientCode}
+                    </p>
+                  </div>
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} tabular-nums`}>
                   <PhoneLink phone={item.phone} />
@@ -91,7 +94,10 @@ export function CallsTable({
                     : "—"}
                 </TableCell>
                 <TableCell className={`${TABLE_CELL_CLASS} text-right`}>
-                  <CallButton phone={item.phone} fullName={item.fullName} />
+                  <CopyPhoneButton
+                    phone={item.phone}
+                    fullName={item.fullName}
+                  />
                 </TableCell>
               </TableRow>
             )}

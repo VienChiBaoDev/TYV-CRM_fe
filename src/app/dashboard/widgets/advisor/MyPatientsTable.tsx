@@ -21,9 +21,9 @@ import {
   TABLE_CELL_CLASS,
   TABLE_HEAD_CLASS,
 } from "../format"
+import { PatientNameLink } from "../shared/PatientNameLink"
+import { PhoneLink } from "../shared/PhoneLink"
 import { lastVisitText } from "./advisor-stats"
-import { PatientNameLink } from "./PatientNameLink"
-import { PhoneLink } from "./PhoneLink"
 
 const COLUMN_COUNT = 7
 

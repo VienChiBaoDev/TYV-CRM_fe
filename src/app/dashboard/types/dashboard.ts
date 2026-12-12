@@ -8,8 +8,7 @@ import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 /**
  * Kiểu response `GET /dashboard/me` — keep in sync with BE
  * `src/dashboard/dashboard.service.ts` và `src/dashboard/widgets/*.widget.ts`.
- * Ô trợ lý chưa làm lại còn trả ngày giờ đã format sẵn: ngày `dd-MM-yyyy`, ngày giờ `HH:mm dd-MM-yyyy`;
- * hiển thị nguyên chuỗi. `clinic-pharmacy`, `advisor-*` và `doctor-*` trả ISO 8601 và `yyyy-MM-dd`, FE tự format bằng date-fns.
+ * Mọi ô `server` trả thời điểm ISO 8601 và ngày không giờ `yyyy-MM-dd`, FE tự format bằng date-fns.
  */
 
 export type DashboardPeriod = "today" | "week" | "month"
@@ -162,6 +161,7 @@ export interface DoctorPrescriptionsData {
   monthTotal: number
 }
 
+/** Mirror BE `src/dashboard/widgets/assistant-check-ins.widget.ts`. Thời điểm là ISO 8601, ngày là `yyyy-MM-dd`. */
 export type CheckInReason = "FOLLOW_UP_DUE" | "RECENTLY_SHIPPED"
 
 export interface AssistantCheckInItem {
@@ -170,11 +170,42 @@ export interface AssistantCheckInItem {
   fullName: string
   phone: string
   reasons: CheckInReason[]
+  /** Tái khám tới hạn sớm nhất của khách; `null` khi không có lý do `FOLLOW_UP_DUE`. */
+  followUp: {
+    /** `yyyy-MM-dd`. */
+    dueDate: string
+    /** 0 là tới hạn hôm nay. */
+    overdueDays: number
+  } | null
+  /** ISO 8601: lần nhận thuốc gần nhất trong 3 ngày; `null` khi không có lý do `RECENTLY_SHIPPED`. */
+  shippedAt: string | null
 }
 
+/** Khách của tôi = `assignedAssistants` có tôi. Luôn là hiện tại, không theo kỳ. */
 export interface AssistantCheckInsData {
+  /** Số khách cần hỏi thăm, mỗi khách một lần dù có cả hai lý do. */
   total: number
+  /** Đếm khách, không đếm dòng tái khám; khách có cả hai lý do có mặt ở cả hai nhóm. */
+  counts: {
+    followUpOverdue: number
+    followUpToday: number
+    recentlyShipped: number
+  }
+  /** Khách của tôi có lịch hôm nay ở bước `arrived` đến `treatment`. */
+  inClinic: number
+  /** Cắt còn 50: tái khám quá hạn lâu nhất trước, rồi vừa nhận thuốc. */
   items: AssistantCheckInItem[]
+  /** Lịch `BOOKED` / `CONFIRMED` từ bây giờ đến hết 7 ngày tới, sớm nhất trước, cắt còn 10. */
+  upcoming: {
+    id: string
+    /** ISO 8601. */
+    scheduledAt: string
+    patientCode: string
+    fullName: string
+    status: AppointmentStatus
+  }[]
+  /** Số khách của tôi có lịch hôm nay ở từng bước, đủ 7 bước (mỗi khách một bước). */
+  todayStages: Record<AppointmentStage, number>
 }
 
 /** Trạng thái phiếu còn phải xử lý, có trong `byStatus` và `queue` của ô `clinic-pharmacy`. */

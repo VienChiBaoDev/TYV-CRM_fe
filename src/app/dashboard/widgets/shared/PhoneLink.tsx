@@ -1,4 +1,4 @@
-import { telHref } from "./advisor-stats"
+import { telHref } from "./tel-href"
 
 /** Số điện thoại bấm để gọi (`tel:`), cao tối thiểu 36px để chạm dễ trên điện thoại. Không có số thì hiện "—", không có link. */
 export function PhoneLink({ phone }: { phone: string }) {
