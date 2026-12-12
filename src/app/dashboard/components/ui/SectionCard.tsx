@@ -2,16 +2,34 @@ import { useId, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Thẻ có tiêu đề, dòng mô tả và khu thao tác bên phải (tuỳ chọn). */
+/** Phần đầu của thẻ: tiêu đề kèm mô tả, hoặc nội dung tuỳ ý (ví dụ hàng tab) kèm nhãn đặt tên cho thẻ. */
+type SectionCardHeading =
+  | {
+      title: string
+      description?: string
+      header?: never
+      ariaLabel?: never
+    }
+  | {
+      title?: never
+      description?: never
+      header: ReactNode
+      ariaLabel: string
+    }
+
+/**
+ * Thẻ có phần đầu và khu thao tác bên phải (tuỳ chọn).
+ * Thẻ có tab: bọc `Tabs` ngoài thẻ, đặt `TabsList` vào `header` và `TabsContent` vào nội dung.
+ */
 export function SectionCard({
   title,
   description,
+  header,
+  ariaLabel,
   action,
   className,
   children,
-}: {
-  title: string
-  description?: string
+}: SectionCardHeading & {
   action?: ReactNode
   className?: string
   children: ReactNode
@@ -19,25 +37,33 @@ export function SectionCard({
   const titleId = useId()
   return (
     <section
-      aria-labelledby={titleId}
+      aria-labelledby={header ? undefined : titleId}
+      aria-label={header ? ariaLabel : undefined}
       className={cn(
         "min-w-0 rounded-[14px] border bg-card p-5 text-card-foreground",
         className
       )}
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id={titleId} className="text-base font-semibold">
-            {title}
-          </h2>
-          {description ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
+      {header ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {header}
+          {action ? <div className="shrink-0">{action}</div> : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
-      </div>
+      ) : (
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-base font-semibold">
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
+      )}
       {children}
     </section>
   )

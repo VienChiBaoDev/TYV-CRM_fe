@@ -49,9 +49,9 @@ export function followUpTone(overdueDays: number): BadgeTone {
   return "neutral"
 }
 
-/** Nhãn hạn tái khám: "Quá hạn n ngày", "Hôm nay" hoặc "Còn n ngày". */
+/** Nhãn hạn tái khám: "Quá hạn n ngày", "Tới hạn hôm nay" hoặc "Còn n ngày". */
 export function followUpLabel(overdueDays: number): string {
   if (overdueDays > 0) return `Quá hạn ${overdueDays} ngày`
-  if (overdueDays === 0) return "Hôm nay"
+  if (overdueDays === 0) return "Tới hạn hôm nay"
   return `Còn ${-overdueDays} ngày`
 }

@@ -1,0 +1,34 @@
+import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { removeAccents } from "@/app/medical-records/utils/address"
+import type { AdvisorPatientRow } from "../../types/dashboard"
+import { formatDate } from "../format"
+
+/** Lọc khách theo tên, mã khách hoặc SĐT, không phân biệt hoa thường và dấu. Ô tìm trống thì giữ nguyên. */
+export function filterPatients(
+  rows: AdvisorPatientRow[],
+  query: string
+): AdvisorPatientRow[] {
+  const needle = removeAccents(query.trim())
+  if (!needle) return rows
+  return rows.filter((row) =>
+    [row.fullName, row.patientCode, row.phone].some((field) =>
+      removeAccents(field).includes(needle)
+    )
+  )
+}
+
+/** Cột "Khám gần nhất": "Hôm nay · {bước}" khi hôm nay có lịch, không thì ngày khám mới nhất; chưa khám thì `null`. */
+export function lastVisitText(row: AdvisorPatientRow): string | null {
+  if (row.todayStage) {
+    const label =
+      FLOW_STEPS.find((step) => step.stage === row.todayStage)?.label ??
+      row.todayStage
+    return `Hôm nay · ${label.toLocaleLowerCase("vi")}`
+  }
+  return row.lastVisitDate ? formatDate(row.lastVisitDate) : null
+}
+
+/** Tỉ lệ buổi còn lại của gói (0 đến 1); gói không có buổi nào thì 0. */
+export function remainingRatio(remaining: number, total: number): number {
+  return total > 0 ? Math.min(Math.max(remaining / total, 0), 1) : 0
+}

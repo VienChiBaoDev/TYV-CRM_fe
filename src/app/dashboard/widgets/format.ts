@@ -5,7 +5,7 @@ export function showCount(value: number | undefined): string {
   return value !== undefined ? value.toLocaleString("vi-VN") : "—"
 }
 
-/** `yyyy-MM-dd` thành `dd/MM`; chuỗi sai định dạng thì giữ nguyên. */
+/** `yyyy-MM-dd` hoặc ISO 8601 thành `dd/MM`; chuỗi sai định dạng thì giữ nguyên. */
 export function formatDayMonth(date: string): string {
   const parsed = parseISO(date)
   return isValid(parsed) ? format(parsed, "dd/MM") : date
@@ -15,6 +15,12 @@ export function formatDayMonth(date: string): string {
 export function formatDate(date: string): string {
   const parsed = parseISO(date)
   return isValid(parsed) ? format(parsed, "dd/MM/yyyy") : date
+}
+
+/** ISO 8601 thành `HH:mm dd/MM` theo giờ máy; chuỗi sai định dạng thì giữ nguyên. */
+export function formatDateTime(iso: string): string {
+  const parsed = parseISO(iso)
+  return isValid(parsed) ? format(parsed, "HH:mm dd/MM") : iso
 }
 
 /** Mô tả chuỗi theo ngày cho `aria-label` của biểu đồ, ví dụ "06/12: 3 lịch hẹn, 07/12: 5 lịch hẹn". */

@@ -8,40 +8,96 @@ import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 /**
  * Kiểu response `GET /dashboard/me` — keep in sync with BE
  * `src/dashboard/dashboard.service.ts` và `src/dashboard/widgets/*.widget.ts`.
- * Ô vai trò chưa làm lại (cố vấn, trợ lý) còn trả ngày giờ đã format sẵn: ngày `dd-MM-yyyy`, ngày giờ `HH:mm dd-MM-yyyy`;
- * hiển thị nguyên chuỗi. `clinic-pharmacy` và `doctor-*` trả ISO 8601 và `yyyy-MM-dd`, FE tự format bằng date-fns.
+ * Ô trợ lý chưa làm lại còn trả ngày giờ đã format sẵn: ngày `dd-MM-yyyy`, ngày giờ `HH:mm dd-MM-yyyy`;
+ * hiển thị nguyên chuỗi. `clinic-pharmacy`, `advisor-*` và `doctor-*` trả ISO 8601 và `yyyy-MM-dd`, FE tự format bằng date-fns.
  */
 
 export type DashboardPeriod = "today" | "week" | "month"
 
-export type DashboardCustomerStatus =
-  | "LEAD"
-  | "EXAMINING"
-  | "IN_TREATMENT"
-  | "COMPLETED"
-  | "INACTIVE"
-
-export interface AdvisorPatientItem {
+/** Mirror BE `src/dashboard/widgets/advisor-my-patients.widget.ts`. Thời điểm là ISO 8601, ngày là `yyyy-MM-dd`. */
+export interface AdvisorPatientRow {
   id: string
   patientCode: string
   fullName: string
   phone: string
-  customerStatus: DashboardCustomerStatus
-  /** `dd-MM-yyyy`. */
-  nextFollowUpDate: string | null
-  /** `HH:mm dd-MM-yyyy`. */
+  /** Bước của lịch hôm nay (bất kỳ bác sĩ) nếu có. */
+  todayStage: AppointmentStage | null
+  /** `yyyy-MM-dd`: lượt khám mới nhất ở cơ sở này. */
+  lastVisitDate: string | null
+  /** ISO 8601: lịch `BOOKED` / `CONFIRMED` sớm nhất từ bây giờ. */
   nextAppointmentAt: string | null
+  /** Tái khám tới hạn (`overdueDays` >= 0) hoặc sắp tới gần nhất (`overdueDays` < 0). */
+  followUp: {
+    /** `yyyy-MM-dd`. */
+    dueDate: string
+    overdueDays: number
+  } | null
   packages: {
     serviceName: string
     remainingSessions: number
-    /** `dd-MM-yyyy`. */
-    expiryDate: string | null
+    totalSessions: number
   }[]
+  latestPharmacyOrder: {
+    status: PharmacyOrderStatus
+    /** ISO 8601: `shippedAt` nếu đã gửi, `packedAt` nếu đã đóng gói, còn lại `reportedAt`. */
+    at: string
+  } | null
 }
 
+/** Khách của tôi = `assignedAdvisors` có tôi, không `INACTIVE`, đúng cơ sở. Luôn là hiện tại, không theo kỳ. */
 export interface AdvisorMyPatientsData {
   total: number
-  items: AdvisorPatientItem[]
+  /** Khách của tôi có hồ sơ tạo trong tháng hiện tại. */
+  newThisMonth: number
+  followUp: { overdue: number; dueToday: number }
+  /** Khách tới hạn tái khám: `items` cắt còn 20, quá hạn lâu nhất trước. */
+  calls: {
+    total: number
+    items: {
+      id: string
+      patientCode: string
+      fullName: string
+      phone: string
+      /** `yyyy-MM-dd`. */
+      dueDate: string
+      /** 0 là tới hạn hôm nay. */
+      overdueDays: number
+      /** ISO 8601. */
+      nextAppointmentAt: string | null
+    }[]
+  }
+  /** Gói `ACTIVE`: `items` cắt còn 10, còn ít buổi trước. */
+  packages: {
+    active: number
+    remainingSessions: number
+    items: {
+      patientId: string
+      fullName: string
+      serviceName: string
+      remainingSessions: number
+      totalSessions: number
+      /** `yyyy-MM-dd`. */
+      expiryDate: string | null
+    }[]
+  }
+  /** Lịch `BOOKED` / `CONFIRMED` từ 0h ngày mai đến hết 7 ngày. */
+  upcoming: {
+    total: number
+    /** Đúng 7 phần tử, bắt đầu ngày mai. */
+    byDay: { date: string; count: number }[]
+    /** Cắt còn 20, sớm nhất trước. */
+    items: {
+      id: string
+      /** ISO 8601. */
+      scheduledAt: string
+      patientId: string
+      patientCode: string
+      fullName: string
+      status: AppointmentStatus
+    }[]
+  }
+  /** `items` cắt còn 100: quá hạn lâu nhất, tới hạn hôm nay, lịch hẹn gần nhất, rồi theo tên. */
+  patients: { total: number; items: AdvisorPatientRow[] }
 }
 
 /** Mirror BE `src/dashboard/widgets/doctor-appointments.widget.ts`. Thời điểm là ISO 8601, ngày là `yyyy-MM-dd`. */
