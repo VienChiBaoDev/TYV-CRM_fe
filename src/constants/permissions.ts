@@ -130,6 +130,17 @@ export const ALL_PERMISSION_CODES: PermissionCode[] = PERMISSION_GROUPS.flatMap(
   (group) => group.items.map((item) => item.code)
 )
 
+const PERMISSION_LABELS = new Map<PermissionCode, string>(
+  PERMISSION_GROUPS.flatMap((group) =>
+    group.items.map((item) => [item.code, item.label] as const)
+  )
+)
+
+/** Tên quyền như hiện ở danh sách quyền trong Cài đặt. */
+export function getPermissionLabel(code: PermissionCode): string {
+  return PERMISSION_LABELS.get(code) ?? code
+}
+
 const OPS_READ_WRITE: PermissionCode[] = [
   PERMISSIONS.PATIENTS_READ,
   PERMISSIONS.PATIENTS_WRITE,

@@ -66,6 +66,11 @@ export function RoleFormDialog({
     defaultValues: roleFormDefaultValues,
   })
   const type = useWatch({ control: form.control, name: "type" })
+  // Ô dashboard bị mờ theo quyền đang chọn, nên theo dõi quyền ngay trên form.
+  const permissionCodes = useWatch({
+    control: form.control,
+    name: "permissionCodes",
+  })
 
   useEffect(() => {
     if (!open) return
@@ -164,6 +169,7 @@ export function RoleFormDialog({
                 <DashboardWidgetsField
                   roleType={type}
                   value={field.value}
+                  permissionCodes={permissionCodes}
                   onChange={field.onChange}
                 />
                 <FormMessage />

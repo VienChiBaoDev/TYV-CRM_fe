@@ -19,11 +19,18 @@ export const DASHBOARD_WIDGET_KEYS = [
 
 export type DashboardWidgetKey = (typeof DASHBOARD_WIDGET_KEYS)[number]
 
+/**
+ * Mọi loại vai trò đều được lưu bất kỳ ô nào trong danh mục; ô nào hiện ra do `defaultFor`
+ * (khi vai trò chưa chọn) hoặc do vai trò tick thêm, rồi lọc theo quyền.
+ */
 export interface DashboardWidgetDefinition {
   /** Nhãn hiện trong form vai trò. */
   readonly label: string
-  /** Loại vai trò được chọn ô này. */
-  readonly roleTypes: readonly StaffRole[]
+  /**
+   * Ghi chú dưới ô trong form vai trò, chỉ có ở ô "của tôi" (tính theo người đăng nhập).
+   * Chỉ hiện khi loại vai trò đang sửa không tick sẵn ô này.
+   */
+  readonly hint?: string
   /** Loại vai trò được tick sẵn ô này (cũng là bộ ô khi vai trò chưa chọn). */
   readonly defaultFor: readonly StaffRole[]
   /** Quyền người dùng phải có để thấy ô (ADMIN bỏ qua). */
@@ -40,76 +47,68 @@ export const DASHBOARD_WIDGETS: Record<
 > = {
   "clinic-today-summary": {
     label: "Tổng quan hôm nay (cơ sở)",
-    roleTypes: CLINIC_VIEWERS,
     defaultFor: CLINIC_VIEWERS,
     permissions: [PERMISSIONS.APPOINTMENTS_READ],
     source: "client",
   },
   "clinic-week-chart": {
     label: "Lịch hẹn 7 ngày (cơ sở)",
-    roleTypes: CLINIC_VIEWERS,
     defaultFor: CLINIC_VIEWERS,
     permissions: [PERMISSIONS.APPOINTMENTS_READ],
     source: "client",
   },
   "clinic-today-flow": {
     label: "Quy trình hôm nay (cơ sở)",
-    roleTypes: CLINIC_VIEWERS,
     defaultFor: CLINIC_VIEWERS,
     permissions: [PERMISSIONS.APPOINTMENTS_READ],
     source: "client",
   },
   "clinic-upcoming": {
     label: "Khách sắp đến (cơ sở)",
-    roleTypes: CLINIC_VIEWERS,
     defaultFor: CLINIC_VIEWERS,
     permissions: [PERMISSIONS.APPOINTMENTS_READ],
     source: "client",
   },
   "clinic-pharmacy": {
     label: "Phiếu thuốc (cơ sở)",
-    roleTypes: ["ADMIN", "MANAGER", "STAFF", "PHARMACIST"],
     defaultFor: ["ADMIN", "MANAGER", "PHARMACIST"],
     permissions: [PERMISSIONS.PHARMACY_READ],
     source: "server",
   },
   "advisor-my-patients": {
     label: "Khách tôi đang chăm sóc",
-    roleTypes: ["ADVISOR"],
+    hint: "Chỉ tính khách gán người này làm cố vấn",
     defaultFor: ["ADVISOR"],
     permissions: [PERMISSIONS.PATIENTS_READ],
     source: "server",
   },
   "doctor-appointments": {
     label: "Lịch khám của tôi",
-    roleTypes: ["DOCTOR"],
+    hint: "Chỉ tính lịch mà người này là bác sĩ khám",
     defaultFor: ["DOCTOR"],
     permissions: [PERMISSIONS.APPOINTMENTS_READ],
     source: "server",
   },
   "doctor-prescriptions": {
     label: "Số đơn thuốc đã kê",
-    roleTypes: ["DOCTOR"],
+    hint: "Chỉ tính lịch mà người này là bác sĩ khám",
     defaultFor: ["DOCTOR"],
     permissions: [PERMISSIONS.PATIENTS_READ],
     source: "server",
   },
   "assistant-check-ins": {
     label: "Bệnh nhân cần hỏi thăm",
-    roleTypes: ["ASSISTANT"],
+    hint: "Chỉ tính khách gán người này làm trợ lý",
     defaultFor: ["ASSISTANT"],
     permissions: [PERMISSIONS.PATIENTS_READ],
     source: "server",
   },
 }
 
-/** Các ô loại vai trò này được chọn, theo thứ tự danh mục. */
-export function getAllowedDashboardWidgets(
-  type: StaffRole
-): DashboardWidgetKey[] {
-  return DASHBOARD_WIDGET_KEYS.filter((key) =>
-    DASHBOARD_WIDGETS[key].roleTypes.includes(type)
-  )
+export function isDashboardWidgetKey(
+  value: string
+): value is DashboardWidgetKey {
+  return (DASHBOARD_WIDGET_KEYS as readonly string[]).includes(value)
 }
 
 /** Các ô tick sẵn của loại vai trò, theo thứ tự danh mục. */
