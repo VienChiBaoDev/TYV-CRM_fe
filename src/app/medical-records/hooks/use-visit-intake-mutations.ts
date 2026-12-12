@@ -12,26 +12,36 @@ import {
   type VisitIntakePayload,
 } from "@/app/medical-records/services/visit-intake-api"
 
-/** Cập nhật cache phiếu, hành trình và hàng chờ "Hôm nay" sau khi ghi. */
-function useRefreshIntake(patientId: string, visitId: string) {
+/** Cập nhật cache danh sách phiếu, hành trình và hàng chờ "Hôm nay" sau khi ghi. */
+function useRefreshIntake(patientId: string) {
   const queryClient = useQueryClient()
 
   return (saved: VisitIntake) => {
-    queryClient.setQueryData(visitIntakeKeys.detail(patientId, visitId), saved)
+    queryClient.setQueryData<VisitIntake[]>(
+      visitIntakeKeys.list(patientId),
+      (prev = []) =>
+        prev.some((item) => item.id === saved.id)
+          ? prev.map((item) => (item.id === saved.id ? saved : item))
+          : [saved, ...prev]
+    )
     queryClient.invalidateQueries({
-      queryKey: visitIntakeKeys.journey(patientId, visitId),
+      queryKey: visitIntakeKeys.journey(patientId, saved.id),
     })
     queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
   }
 }
 
-export function useSaveVisitIntakeMutation(patientId: string, visitId: string) {
+/** intakeId null: lần lưu đầu của phiếu vừa thêm sẽ tạo phiếu mới. */
+export function useSaveVisitIntakeMutation(
+  patientId: string,
+  intakeId: string | null
+) {
   const queryClient = useQueryClient()
-  const refresh = useRefreshIntake(patientId, visitId)
+  const refresh = useRefreshIntake(patientId)
 
   return useMutation({
     mutationFn: (payload: VisitIntakePayload) =>
-      saveVisitIntake(patientId, visitId, payload),
+      saveVisitIntake(patientId, intakeId, payload),
     onSuccess: (saved) => {
       refresh(saved)
       // Huyết áp/mạch được đồng bộ sang lần khám nên cần tải lại hồ sơ
@@ -45,17 +55,18 @@ export function useSaveVisitIntakeMutation(patientId: string, visitId: string) {
   })
 }
 
-export function useMarkVisitReadyMutation(patientId: string, visitId: string) {
-  const refresh = useRefreshIntake(patientId, visitId)
+export function useMarkVisitReadyMutation(patientId: string) {
+  const refresh = useRefreshIntake(patientId)
 
   return useMutation({
-    mutationFn: () => markVisitIntakeReady(patientId, visitId),
+    mutationFn: (intakeId: string) => markVisitIntakeReady(patientId, intakeId),
     onSuccess: (saved) => {
       refresh(saved)
       toast.success("Đã chuyển khách sang trạng thái Sẵn sàng khám")
     },
     onError: (error) => {
-      toast.error(getApiErrorMessage(error))
+      // Lý do cảnh báo đỏ khá dài: giữ toast lâu hơn để kịp đọc
+      toast.error(getApiErrorMessage(error), { duration: 10_000 })
     },
   })
 }
