@@ -136,7 +136,7 @@ export function FormulaFormDialog({
       onOpenChange={onOpenChange}
       title={mode === MODAL_MODE.ADD ? "Thêm công thức" : "Sửa công thức"}
       description="Công thức lưu theo tài khoản của bạn. Giá thuốc không được lưu."
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[800px]"
+      contentClassName="sm:max-w-[800px]"
       footer={
         <>
           <Button

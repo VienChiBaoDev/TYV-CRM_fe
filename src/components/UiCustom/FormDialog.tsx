@@ -34,20 +34,29 @@ export function FormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn("sm:max-w-[560px] overflow-visible", contentClassName)}
+        // overflow-visible: FormSelect không dùng portal, khung cuộn sẽ cắt dropdown — chỉ thân dialog cuộn
+        className={cn(
+          "flex flex-col overflow-visible sm:max-w-[560px]",
+          contentClassName
+        )}
         showCloseButton={showCloseButton}
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
           {description ? (
             <DialogDescription>{description}</DialogDescription>
           ) : null}
         </DialogHeader>
 
-        {children}
+        {/* -m-1 p-1: chừa chỗ cho viền focus của input khỏi bị cắt */}
+        <div className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-1">
+          {children}
+        </div>
 
         {footer ? (
-          <DialogFooter className={footerClassName}>{footer}</DialogFooter>
+          <DialogFooter className={cn("shrink-0", footerClassName)}>
+            {footer}
+          </DialogFooter>
         ) : null}
       </DialogContent>
     </Dialog>

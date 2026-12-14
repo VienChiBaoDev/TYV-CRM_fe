@@ -411,7 +411,7 @@ export function AddPatientServiceDialog({
             ? `Thêm ${selectedItems.length} dịch vụ`
             : "Thêm mới"
       }
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[960px]"
+      contentClassName="sm:max-w-[960px]"
     >
       <Form {...form}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

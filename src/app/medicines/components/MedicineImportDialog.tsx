@@ -94,7 +94,7 @@ export function MedicineImportDialog({
       submitText="Import"
       onSubmit={handleImport}
       loading={importMutation.isPending}
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[720px]"
+      contentClassName="sm:max-w-[720px]"
     >
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">

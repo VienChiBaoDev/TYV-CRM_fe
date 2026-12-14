@@ -162,7 +162,7 @@ export function ComboFormDialog({
       onSubmit={handleSave}
       loading={saveMutation.isPending}
       submitText={combo ? "Lưu" : "Thêm mới"}
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[860px]"
+      contentClassName="sm:max-w-[860px]"
     >
       <Form {...form}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
