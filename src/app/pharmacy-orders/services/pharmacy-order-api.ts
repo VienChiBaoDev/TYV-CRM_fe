@@ -102,6 +102,17 @@ export async function reportPharmacyOrder(
   return data
 }
 
+export async function updatePharmacyOrderAddress(
+  id: string,
+  address: string
+): Promise<PharmacyOrderDetail> {
+  const { data } = await httpService.patch(
+    API_PATHS.pharmacyOrders.updateAddress(id),
+    { address }
+  )
+  return data
+}
+
 export async function updatePharmacyOrderStatus(
   id: string,
   status: PharmacyOrderStatus

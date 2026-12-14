@@ -9,6 +9,7 @@ import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
 import { pharmacyOrderKeys } from "../queries/pharmacy-order-query"
 import {
   reportPharmacyOrder,
+  updatePharmacyOrderAddress,
   updatePharmacyOrderStatus,
 } from "../services/pharmacy-order-api"
 
@@ -50,6 +51,24 @@ export function useReportPharmacyOrderMutation() {
     },
     onError: (error) =>
       toast.error(getApiErrorMessage(error) || "Không thể báo đơn."),
+  })
+}
+
+export function useUpdatePharmacyOrderAddressMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, address }: { id: string; address: string }) =>
+      updatePharmacyOrderAddress(id, address),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({
+        queryKey: pharmacyOrderKeys.detail(data.id),
+      })
+      void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      toast.success("Đã cập nhật địa chỉ gửi.")
+    },
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error) || "Không thể cập nhật địa chỉ."),
   })
 }
 

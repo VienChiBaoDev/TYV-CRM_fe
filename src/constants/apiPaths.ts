@@ -138,6 +138,7 @@ const API_PATHS = {
     list: "/pharmacy-orders",
     detail: (id: string) => `/pharmacy-orders/${id}`,
     updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
+    updateAddress: (id: string) => `/pharmacy-orders/${id}/address`,
   },
 
   patientVisits: {
