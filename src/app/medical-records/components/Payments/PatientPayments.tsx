@@ -132,7 +132,11 @@ export default function PatientPayments() {
   )
   const handleSavePayment = (
     values: PatientPaymentFormValues,
-    selectedItems: { item: UnpaidPaymentItem; collectAmount: number }[]
+    selectedItems: {
+      item: UnpaidPaymentItem
+      collectAmount: number
+      discountAmount: number
+    }[]
   ) => {
     createPaymentMutation.mutate(
       { values, selectedItems },

@@ -8,12 +8,20 @@ export interface CreatePatientPaymentPayload {
   branch: string
   content?: string
   createdAt?: string
-  items: { patientServiceRecordId: string; amount: number }[]
+  items: {
+    patientServiceRecordId: string
+    amount: number
+    discount?: number
+  }[]
 }
 
 export function mapPatientPaymentFormToCreatePayload(
   values: PatientPaymentFormValues,
-  selectedItems: { item: UnpaidPaymentItem; collectAmount: number }[]
+  selectedItems: {
+    item: UnpaidPaymentItem
+    collectAmount: number
+    discountAmount: number
+  }[]
 ): CreatePatientPaymentPayload {
   return {
     paymentMethod: values.paymentMethod,
@@ -25,6 +33,7 @@ export function mapPatientPaymentFormToCreatePayload(
     items: selectedItems.map((entry) => ({
       patientServiceRecordId: entry.item.id,
       amount: entry.collectAmount,
+      discount: entry.discountAmount || undefined,
     })),
   }
 }
