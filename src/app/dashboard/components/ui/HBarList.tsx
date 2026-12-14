@@ -1,6 +1,5 @@
-const BAR_STYLE = {
-  background: "color-mix(in oklch, var(--chart-1) 55%, var(--background))",
-} as const
+import { Progress } from "@/components/ui/progress"
+import { cn } from "@/lib/utils"
 
 /**
  * Danh sách thanh ngang: nhãn, số và thanh độ dài theo `value / max` (mặc định `max` là giá trị lớn nhất).
@@ -33,19 +32,14 @@ export function HBarList({
       {items.map((item, index) => {
         const ratio = top > 0 ? Math.min(Math.max(item.value / top, 0), 1) : 0
         const bar = (
-          <div
-            className={
-              dense
-                ? "h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
-                : "mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
-            }
+          <Progress
+            value={ratio * 100}
             aria-hidden="true"
-          >
-            <div
-              className="h-full rounded-full"
-              style={{ ...BAR_STYLE, width: `${ratio * 100}%` }}
-            />
-          </div>
+            className={cn(
+              "h-2 *:data-[slot=progress-indicator]:rounded-full *:data-[slot=progress-indicator]:bg-[color-mix(in_oklch,var(--chart-1)_55%,var(--background))]",
+              dense ? "min-w-0 flex-1" : "mt-1.5"
+            )}
+          />
         )
 
         return dense ? (

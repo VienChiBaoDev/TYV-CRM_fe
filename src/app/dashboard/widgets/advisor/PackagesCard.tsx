@@ -1,3 +1,4 @@
+import { Progress } from "@/components/ui/progress"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
 import { SectionCard } from "../../components/ui/SectionCard"
@@ -59,19 +60,13 @@ export function PackagesCard({
                   còn {pkg.remainingSessions}/{pkg.totalSessions} buổi
                 </span>
               </div>
-              <div
+              <Progress
+                value={
+                  remainingRatio(pkg.remainingSessions, pkg.totalSessions) * 100
+                }
                 aria-hidden="true"
-                className="h-2 overflow-hidden rounded-full bg-muted"
-              >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${remainingRatio(pkg.remainingSessions, pkg.totalSessions) * 100}%`,
-                    background:
-                      "color-mix(in oklch, var(--chart-1) 55%, var(--background))",
-                  }}
-                />
-              </div>
+                className="h-2 *:data-[slot=progress-indicator]:rounded-full *:data-[slot=progress-indicator]:bg-[color-mix(in_oklch,var(--chart-1)_55%,var(--background))]"
+              />
               <p
                 className="truncate text-xs text-muted-foreground"
                 title={pkg.serviceName}

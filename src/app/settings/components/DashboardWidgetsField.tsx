@@ -46,9 +46,9 @@ function WidgetOption({
   const hint = widget.defaultFor.includes(roleType) ? undefined : widget.hint
 
   return (
-    <label
+    <Label
       className={cn(
-        "flex items-start gap-2 rounded-md px-1.5 py-1 text-sm text-slate-700",
+        "flex items-start gap-2 rounded-md px-1.5 py-1 text-sm font-normal text-slate-700",
         disabled ? "cursor-not-allowed" : "hover:bg-emerald-50/60"
       )}
     >
@@ -71,7 +71,7 @@ function WidgetOption({
           </span>
         ) : null}
       </span>
-    </label>
+    </Label>
   )
 }
 

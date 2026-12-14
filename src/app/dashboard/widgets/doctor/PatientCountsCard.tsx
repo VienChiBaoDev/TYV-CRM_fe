@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
@@ -53,12 +54,11 @@ export function PatientCountsCard({
                 LIST_ITEM_CLASS
               )}
             >
-              <span
-                aria-hidden="true"
-                className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-primary"
-              >
-                {initialsOf(patient.fullName)}
-              </span>
+              <Avatar aria-hidden="true" className="size-[30px]">
+                <AvatarFallback className="text-xs font-bold text-primary">
+                  {initialsOf(patient.fullName)}
+                </AvatarFallback>
+              </Avatar>
               <div className="min-w-0 flex-1">
                 <PatientCell
                   patientId={patient.id}
