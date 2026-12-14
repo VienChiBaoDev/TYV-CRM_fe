@@ -54,7 +54,8 @@ export function MedicineCatalogCombobox({
     enabled: open && searchKeyword.length > 0,
   })
 
-  const medicines = data?.data ?? []
+  // Chưa gõ thì không hiện: cache trang Danh mục (page 1, không search) trùng khoá với ô này
+  const medicines = searchKeyword ? (data?.data ?? []) : []
 
   const handleSelect = (medicine: Medicine) => {
     onChange(medicine.id)
