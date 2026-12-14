@@ -1,4 +1,5 @@
-import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
+import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { IN_CLINIC_STAGES } from "@/app/dashboard/constants/in-clinic-stages"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 
 export type DoctorTodayRow = DoctorAppointmentsData["today"][number]

@@ -1,7 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
-import { formatDayMonthVi, formatTimeVi } from "@/lib/date-vi"
+import { formatTimeVi } from "@/lib/date-vi"
+import { formatDayMonthVi } from "@/app/dashboard/widgets/format"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { PharmacyOrderAction } from "./PharmacyOrderAction"
 import { WaitingTime } from "./WaitingTime"

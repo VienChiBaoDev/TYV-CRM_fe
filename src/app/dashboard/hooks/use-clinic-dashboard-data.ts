@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { eachDayOfInterval, endOfDay, startOfDay, subDays } from "date-fns"
 import { useMemo, useState } from "react"
 
-import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
+import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { IN_CLINIC_STAGES } from "@/app/dashboard/constants/in-clinic-stages"
 import {
   todayAppointmentsQueryOptions,
   weekAppointmentsQueryOptions,

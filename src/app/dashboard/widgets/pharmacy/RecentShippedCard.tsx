@@ -1,5 +1,5 @@
 import { urlPaths } from "@/constants/urlPaths"
-import { formatTimeDayMonthVi } from "@/lib/date-vi"
+import { formatTimeDayMonthVi } from "@/app/dashboard/widgets/format"
 import { cn } from "@/lib/utils"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"

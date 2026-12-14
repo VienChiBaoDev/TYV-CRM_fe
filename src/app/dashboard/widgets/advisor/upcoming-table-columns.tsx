@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
-import { formatTimeDayMonthVi } from "@/lib/date-vi"
+import { formatTimeDayMonthVi } from "@/app/dashboard/widgets/format"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
 import { appointmentStatusColumn, patientColumn } from "../shared/columns"
 

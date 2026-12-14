@@ -17,8 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PERMISSIONS } from "@/constants/permissions"
-import { useCan } from "@/lib/permissions"
+import { useAuthStore } from "@/stores/auth-store"
 import { useClinicStore } from "@/stores/clinic-store"
 import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
 
@@ -36,8 +35,9 @@ const formatCreatedAt = (iso: string) =>
 /** Tab "Lâm sàng": phiếu lâm sàng do bác sĩ chủ động thêm, không tự sinh theo lần khám. */
 export function ClinicalTab() {
   const { patientId, activePatient, activeVisit } = useMedicalRecordContext()
-  // Chỉ người có quyền visits:write mới sửa; BE cũng chặn ghi nếu thiếu quyền
-  const canEdit = useCan(PERMISSIONS.VISITS_WRITE)
+  const role = useAuthStore((state) => state.user?.role)
+  // Lễ tân chỉ xem; BE cũng chặn ghi nếu thiếu quyền visits:write
+  const canEdit = role !== "STAFF"
 
   const {
     data: intakes = [],

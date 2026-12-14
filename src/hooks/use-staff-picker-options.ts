@@ -10,17 +10,6 @@ function matchesClinic(staff: StaffOption, clinicId?: string): boolean {
   return ids.includes(clinicId)
 }
 
-/** Nhân viên của một vai trò (và của cơ sở `clinicId` nếu có) dưới dạng lựa chọn cho ô chọn. */
-function optionsByRole(
-  staffOptions: StaffOption[],
-  role: StaffOption["role"],
-  clinicId?: string
-): FormSelectOption[] {
-  return staffOptions
-    .filter((staff) => staff.role === role && matchesClinic(staff, clinicId))
-    .map((staff) => ({ value: staff.id, label: staff.fullName }))
-}
-
 export function findStaffIdByName(
   staffList: StaffOption[],
   name: string
@@ -43,15 +32,60 @@ export function useStaffPickerOptions(enabled = true, clinicId?: string) {
     enabled,
   })
 
-  const optionsByRoleName = useMemo(
-    () => ({
-      doctorOptions: optionsByRole(staffOptions, "DOCTOR", clinicId),
-      assistantOptions: optionsByRole(staffOptions, "ASSISTANT", clinicId),
-      advisorOptions: optionsByRole(staffOptions, "ADVISOR", clinicId),
-      receptionistOptions: optionsByRole(staffOptions, "STAFF", clinicId),
-    }),
+  const doctorOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "DOCTOR")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
     [staffOptions, clinicId]
   )
 
-  return { staffOptions, ...optionsByRoleName, isLoading }
+  const assistantOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "ASSISTANT")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
+  const advisorOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "ADVISOR")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
+  const receptionistOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "STAFF")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
+  return {
+    staffOptions,
+    doctorOptions,
+    assistantOptions,
+    advisorOptions,
+    receptionistOptions,
+    isLoading,
+  }
 }

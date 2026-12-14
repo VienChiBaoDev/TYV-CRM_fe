@@ -13,13 +13,11 @@ export function ClinicalClinicSection({
   savedCheckerName,
 }: SectionProps & { savedCheckerName: string | null }) {
   const { activeClinicId } = useActiveClinic()
-  const { assistantOptions, advisorOptions, doctorOptions } =
-    useStaffPickerOptions(true, activeClinicId ?? undefined)
-  const checkerOptions = [
-    ...assistantOptions,
-    ...advisorOptions,
-    ...doctorOptions,
-  ]
+  const { assistantOptions, doctorOptions } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
+  const checkerOptions = [...assistantOptions, ...doctorOptions]
   // Người kiểm tra đã lưu có thể không còn trong danh sách của cơ sở đang chọn
   const missingSaved =
     form.checkedById &&

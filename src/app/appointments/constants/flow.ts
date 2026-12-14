@@ -64,14 +64,6 @@ export const FLOW_STEPS: readonly FlowStep[] = [
   },
 ]
 
-/**
- * Các bước khách đang ở phòng khám: đã tiếp nhận, chưa xong (từ "Đã đến" tới "Điều trị"), tức mọi bước của `FLOW_STEPS`
- * trừ "Đã đặt" và "Xong". Mirror BE: `IN_PROGRESS_STAGES` ở `dashboard/utils/today-stage.ts`.
- */
-export const IN_CLINIC_STAGES: readonly AppointmentStage[] = FLOW_STEPS.filter(
-  (step) => step.stage !== "booked" && step.stage !== "done"
-).map((step) => step.stage)
-
 export function getFlowStepIndex(stage: AppointmentStage): number {
   return FLOW_STEPS.findIndex((step) => step.stage === stage)
 }

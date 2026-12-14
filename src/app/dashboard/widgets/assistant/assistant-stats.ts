@@ -1,5 +1,7 @@
-import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
-import { formatDayMonthVi, formatTimeVi } from "@/lib/date-vi"
+import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { IN_CLINIC_STAGES } from "@/app/dashboard/constants/in-clinic-stages"
+import { formatTimeVi } from "@/lib/date-vi"
+import { formatDayMonthVi } from "@/app/dashboard/widgets/format"
 import { isToday, isValid, parseISO } from "date-fns"
 
 import {

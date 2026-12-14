@@ -1,7 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
-import { formatDayMonthVi, formatTimeDayMonthVi } from "@/lib/date-vi"
+import {
+  formatDayMonthVi,
+  formatTimeDayMonthVi,
+} from "@/app/dashboard/widgets/format"
 import { FollowUpBadge } from "../../components/ui/StatusBadge"
 import type { AdvisorPatientRow } from "../../types/dashboard"
 import { patientColumn, phoneColumn } from "../shared/columns"

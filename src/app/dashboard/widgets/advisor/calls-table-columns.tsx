@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
-import { formatIsoDateToVi, formatTimeDayMonthVi } from "@/lib/date-vi"
+import { formatIsoDateToVi } from "@/lib/date-vi"
+import { formatTimeDayMonthVi } from "@/app/dashboard/widgets/format"
 import { FollowUpBadge } from "../../components/ui/StatusBadge"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
 import { copyPhoneColumn, patientColumn, phoneColumn } from "../shared/columns"

@@ -15,7 +15,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { formatDayMonthVi, parseIsoDate } from "@/lib/date-vi"
+import { parseIsoDate } from "@/lib/date-vi"
+import { formatDayMonthVi } from "@/app/dashboard/widgets/format"
 
 const HIGHLIGHT_FILL = "var(--chart-1)"
 const MUTED_FILL = "color-mix(in oklch, var(--chart-1) 40%, var(--background))"
