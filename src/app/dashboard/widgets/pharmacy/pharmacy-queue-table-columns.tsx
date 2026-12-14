@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table"
-import { format, formatDistanceStrict } from "date-fns"
-import { vi } from "date-fns/locale"
+import { format } from "date-fns"
 
 import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
 import { StatusBadge } from "../../components/ui/StatusBadge"
@@ -8,24 +7,24 @@ import { PHARMACY_STATUS_TONE } from "../../constants/status-colors"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { formatDayMonth } from "../format"
 import { PharmacyOrderAction } from "./PharmacyOrderAction"
+import { WaitingTime } from "./WaitingTime"
 
 export type PharmacyQueueRow = ClinicPharmacyData["queue"]["items"][number]
 
 interface PharmacyQueueColumnsOptions {
   /** Có `pharmacy:fulfill`: cột "Trạng thái" thêm nút thao tác dưới nhãn (dòng cao 72px) và chữ sr-only "và thao tác". */
   canFulfill: boolean
-  /** Thời điểm hiện tại cho cột "Chờ"; truyền `useNow()` để nhãn tự cập nhật. */
-  now: Date
 }
 
 /**
  * Cột "Phiếu cần xử lý". Cột "Khách" lấy phần dư; lượt khám, giờ báo, thời gian chờ và trạng thái đặt px vừa nội dung,
  * "Bài thuốc" đặt % để cùng co dãn. Nút thao tác nằm dưới nhãn trạng thái trong cùng một ô để bảng vừa thẻ ở 1280px
  * mà không phải cuộn ngang hay ẩn nút.
+ * Tuỳ chọn chỉ gồm giá trị hiếm khi đổi, vì mỗi lần `columns` đổi tham chiếu thì mọi ô bị mount lại: thứ đổi theo thời gian
+ * (đồng hồ của cột "Chờ") nằm trong ô `WaitingTime`, không truyền vào đây.
  */
 export function createPharmacyQueueColumns({
   canFulfill,
-  now,
 }: PharmacyQueueColumnsOptions): ColumnDef<PharmacyQueueRow>[] {
   return [
     {
@@ -81,10 +80,7 @@ export function createPharmacyQueueColumns({
       id: "waiting",
       header: "Chờ",
       meta: { width: "68px" },
-      cell: ({ row }) =>
-        formatDistanceStrict(new Date(row.original.reportedAt), now, {
-          locale: vi,
-        }),
+      cell: ({ row }) => <WaitingTime reportedAt={row.original.reportedAt} />,
     },
     {
       id: "status",

@@ -881,7 +881,7 @@ Bảng đầy đủ (kể cả cách xếp từng hàng) ở spec đợt 2, mụ
 
 **Thêm một bảng vào thẻ** (mọi bảng dashboard làm đúng ba bước này; không viết `<Table>` tay):
 
-1. Cột ở file `*-table-columns.tsx` cạnh widget, như các module khác (xem `pharmacy-order-table-columns.tsx`): hằng `ColumnDef<Row>[]`, hoặc `createXxxColumns(options)` khi cột cần tuỳ chọn (ví dụ `canFulfill` và `now` của `createPharmacyQueueColumns`; nhớ `useMemo` ở nơi gọi). Mỗi cột là cột hiển thị (`id`, `header`, `cell`); `meta.width` là bề rộng (px hoặc %, cột lấy phần dư thì bỏ trống), `meta.cellClassName` là class thêm cho ô thân. Component nhỏ dùng trong ô để file riêng (`CheckInDetail.tsx`, `MyPatientCells.tsx`), vì file cột chỉ được export hằng (quy tắc `react-refresh`).
+1. Cột ở file `*-table-columns.tsx` cạnh widget, như các module khác (xem `pharmacy-order-table-columns.tsx`): hằng `ColumnDef<Row>[]`, hoặc `createXxxColumns(options)` khi cột cần tuỳ chọn (ví dụ `canFulfill` của `createPharmacyQueueColumns`; nhớ `useMemo` ở nơi gọi). Tuỳ chọn đổi theo thời gian (giờ hiện tại, `useNow()`) hoặc là object mới ở mỗi lần render sẽ làm `columns` đổi tham chiếu, và khi đó mọi ô bị mount lại (mất tiêu điểm bàn phím, trạng thái đang gửi của nút); phần đổi theo thời gian phải đọc trong một component ô riêng (như `WaitingTime` của cột "Chờ"), không đưa vào tuỳ chọn. Mỗi cột là cột hiển thị (`id`, `header`, `cell`); `meta.width` là bề rộng (px hoặc %, cột lấy phần dư thì bỏ trống), `meta.cellClassName` là class thêm cho ô thân. Component nhỏ dùng trong ô để file riêng (`CheckInDetail.tsx`, `MyPatientCells.tsx`), vì file cột chỉ được export hằng (quy tắc `react-refresh`).
 2. Widget chỉ còn dữ liệu, khung và thanh đáy:
 
 ```tsx

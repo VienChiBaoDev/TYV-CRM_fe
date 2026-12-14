@@ -14,7 +14,6 @@ import {
 } from "../../components/ui/list-layout"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
-import { useNow } from "../../hooks/use-now"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { createPharmacyQueueColumns } from "./pharmacy-queue-table-columns"
 import {
@@ -34,12 +33,12 @@ export function PharmacyQueueTable({
   queue: ClinicPharmacyData["queue"]
 }) {
   const canFulfill = useCan(PERMISSIONS.PHARMACY_FULFILL)
-  const now = useNow()
   const { items, total } = queue
   const paged = usePagedRows(items, QUEUE_PAGE_SIZE)
+  // Chỉ phụ thuộc `canFulfill`: `columns` đổi tham chiếu thì mọi ô mount lại, nên đồng hồ cột "Chờ" nằm trong `WaitingTime`.
   const columns = useMemo(
-    () => createPharmacyQueueColumns({ canFulfill, now }),
-    [canFulfill, now]
+    () => createPharmacyQueueColumns({ canFulfill }),
+    [canFulfill]
   )
 
   return (
