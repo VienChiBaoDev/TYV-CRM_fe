@@ -39,7 +39,8 @@ export interface CompactDataTableProps<TData> {
 /**
  * Bảng gọn cho thẻ có khung cố định (dashboard): cùng TanStack Table như `DataTable` nhưng không có tiêu đề, khung viền,
  * câu rỗng hay phân trang tự vẽ, và cắt trang ở phía client (`getPaginationRowModel`) từ `pagination` do nơi gọi giữ.
- * Bố cục `table-fixed`: bề rộng cột lấy từ `meta.width` của cột (px hoặc %), cột không đặt thì lấy phần dư.
+ * Bố cục `table-fixed`: bề rộng cột lấy từ `meta.width` của cột (px hoặc %), cột không đặt thì lấy phần dư;
+ * bề rộng đổi theo cỡ màn hình thì đặt bằng class Tailwind ở `meta.headClassName` (ví dụ `w-[116px] 2xl:w-[15.5%]`).
  * Tiêu đề cột là `header` của `ColumnDef`, nên chữ chỉ dành cho trình đọc màn hình viết bằng `<span className="sr-only">`.
  * Câu rỗng và thanh chuyển trang do nơi gọi dựng (xem `FixedList`, `ListFooter` của dashboard); bảng rỗng chỉ có hàng tiêu đề.
  */
@@ -74,7 +75,10 @@ export function CompactDataTable<TData>({
               return (
                 <TableHead
                   key={header.id}
-                  className={headClassName}
+                  className={cn(
+                    headClassName,
+                    header.column.columnDef.meta?.headClassName
+                  )}
                   style={width ? { width } : undefined}
                 >
                   {header.isPlaceholder
