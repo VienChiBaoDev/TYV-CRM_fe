@@ -1,7 +1,6 @@
 import { useState } from "react"
 
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { cn } from "@/lib/utils"
 import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { AssistantCheckInsData } from "../../types/dashboard"
@@ -14,20 +13,14 @@ import {
 } from "./assistant-stats"
 
 /** Thẻ 4 tab lý do hỏi thăm (lọc trên `items`, nhãn tab ghi số khách đầy đủ của BE). Luôn là hiện tại, không theo kỳ. */
-export function CheckInListCard({
-  data,
-  className,
-}: {
-  data: AssistantCheckInsData
-  className?: string
-}) {
+export function CheckInListCard({ data }: { data: AssistantCheckInsData }) {
   const [tab, setTab] = useState<ReasonTab>("all")
 
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => setTab(value as ReasonTab)}
-      className={cn("min-w-0", className)}
+      className="min-w-0"
     >
       <SectionCard
         className="h-full"

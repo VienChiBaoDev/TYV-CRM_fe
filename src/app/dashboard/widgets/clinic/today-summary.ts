@@ -23,7 +23,10 @@ function todayDelta(clinic: ClinicDashboardData): KpiTileProps["delta"] {
     : { text: `−${-diff} so với hôm qua`, tone: "down" }
 }
 
-/** `clinic-today-summary`: câu chào và 4 ô số của cơ sở, không có thân. */
+/**
+ * `clinic-today-summary`: câu chào và 4 ô số của cơ sở, không có thân. Ô chưa có số (đang tải hoặc lỗi, hiện "—")
+ * thì không có dòng phụ, để "0 đã xong" hay "0 phòng đầy · 0 trống" không hiện dưới một dấu gạch.
+ */
 export const clinicTodaySummaryView: WidgetView = {
   size: "full",
   headline: ({ clinic }) =>
@@ -39,13 +42,13 @@ export const clinicTodaySummaryView: WidgetView = {
         icon: CalendarCheck,
         value: showCount(todayLoaded ? todayStats.active : undefined),
         delta: todayDelta(clinic),
-        sub: `${todayStats.byStage.done} đã xong`,
+        sub: todayLoaded ? `${todayStats.byStage.done} đã xong` : undefined,
       },
       {
         label: "Khách đang ở phòng khám",
         icon: Users,
         value: showCount(todayLoaded ? todayStats.inClinic : undefined),
-        sub: `${todayStats.byStage.booked} chưa đến`,
+        sub: todayLoaded ? `${todayStats.byStage.booked} chưa đến` : undefined,
       },
       {
         label: "Hủy / không đến",
@@ -53,7 +56,9 @@ export const clinicTodaySummaryView: WidgetView = {
         value: showCount(
           todayLoaded ? todayStats.cancelled + todayStats.noShow : undefined
         ),
-        sub: `${todayStats.cancelled} hủy · ${todayStats.noShow} không đến`,
+        sub: todayLoaded
+          ? `${todayStats.cancelled} hủy · ${todayStats.noShow} không đến`
+          : undefined,
       },
       {
         label: "Công suất phòng",
@@ -61,7 +66,9 @@ export const clinicTodaySummaryView: WidgetView = {
         value: clinic.rooms.isLoaded
           ? `${roomStats.occupied}/${roomStats.capacity}`
           : "—",
-        sub: `${roomStats.full} phòng đầy · ${roomStats.empty} trống`,
+        sub: clinic.rooms.isLoaded
+          ? `${roomStats.full} phòng đầy · ${roomStats.empty} trống`
+          : undefined,
       },
     ]
   },

@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { PatientNameLink } from "./PatientNameLink"
 
 /**
- * Ô "Khách" / "Bệnh nhân": tên (bấm mở hồ sơ) và mã bên dưới, mỗi dòng cắt bằng "…" khi dài và có `title` chứa chữ đầy đủ,
+ * Ô "Khách" / "Bệnh nhân": tên (bấm mở hồ sơ khi có quyền `patients:read`, xem `PatientNameLink`) và mã bên dưới, mỗi dòng cắt bằng "…" khi dài và có `title` chứa chữ đầy đủ,
  * để dòng bảng giữ chiều cao cố định. Ô lấp đầy bề rộng của cột và chỉ cắt khi cột thật sự hẹp; trong bảng `table-fixed`
  * cột "Khách" lấy phần rộng lớn nhất nên màn rộng không bị cắt tên.
  * `detail` (tuỳ chọn) nối vào cùng dòng với mã, sau mã; nó tự lo việc cắt chữ (ví dụ `flex-1 min-w-0` rồi `truncate`),

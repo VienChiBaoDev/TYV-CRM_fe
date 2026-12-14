@@ -41,14 +41,13 @@ export function waitingStats(today: DoctorTodayRow[]): WaitingStats {
   }
 }
 
-/** Cột "Đang ở bước": tên bước kèm phòng khi có; chưa đến thì "Chưa đến"; hủy hoặc không đến thì "—". */
+/**
+ * Cột "Đang ở bước": tên bước kèm phòng khi có; chưa đến thì "Chưa đến"; hủy hoặc không đến thì "—".
+ * BE gửi `stage: "booked"` cho mọi lịch `BOOKED` / `CONFIRMED`, chỉ lịch hủy / không đến mới không có bước (`null`).
+ */
 export function stageText(row: DoctorTodayRow): string {
+  if (!row.stage) return "—"
   if (row.stage === "booked") return "Chưa đến"
-  if (!row.stage) {
-    return row.status === "BOOKED" || row.status === "CONFIRMED"
-      ? "Chưa đến"
-      : "—"
-  }
   const label =
     FLOW_STEPS.find((step) => step.stage === row.stage)?.label ?? row.stage
   return row.roomName ? `${label} · ${row.roomName}` : label

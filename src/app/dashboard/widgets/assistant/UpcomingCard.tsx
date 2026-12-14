@@ -17,13 +17,12 @@ import { UPCOMING_PAGE_SIZE, upcomingSlot } from "./assistant-stats"
 /**
  * "Lịch hẹn sắp tới của khách tôi": 7 dòng cố định, giờ và ngày ở bên trái, tên khách và trạng thái ở bên phải;
  * đáy có link "Xem tất cả →" sang trang Lịch hẹn (trang riêng đã có nên không chuyển trang ở đây).
+ * BE cắt danh sách còn 10 và không gửi tổng, nên đáy không ghi "từ–đến / n" (n trông như tổng thật): chỉ ghi số lịch đang hiện.
  */
 export function UpcomingCard({
   upcoming,
-  className,
 }: {
   upcoming: AssistantCheckInsData["upcoming"]
-  className?: string
 }) {
   const paged = usePagedRows(upcoming, UPCOMING_PAGE_SIZE)
 
@@ -31,7 +30,6 @@ export function UpcomingCard({
     <SectionCard
       title="Lịch hẹn sắp tới của khách tôi"
       description="Trong 7 ngày tới, đã đặt hoặc đã xác nhận"
-      className={className}
     >
       <FixedList
         rows={UPCOMING_PAGE_SIZE}
@@ -43,7 +41,7 @@ export function UpcomingCard({
         }
         footer={
           <ListFooter
-            paged={paged}
+            summary={`${paged.rows.length} lịch gần nhất`}
             linkTo={urlPaths.appointments}
             label="lịch hẹn sắp tới của khách tôi"
           />

@@ -81,13 +81,14 @@ export function DashboardPage() {
       "Dashboard")
     : "Dashboard"
   const hasPeriodic = visible.some((key) => WIDGET_VIEWS[key].periodic)
-  const tiles: KpiTileProps[] = input
+  // Khoá của ô số gồm khoá ô dashboard, vì hai ô khác nhau có thể có cùng nhãn.
+  const tiles: { id: string; props: KpiTileProps }[] = input
     ? visible.flatMap((key) =>
         guard<KpiTileProps[]>(
           key,
           [],
           () => WIDGET_VIEWS[key].tiles?.(input) ?? []
-        )
+        ).map((props) => ({ id: `${key}:${props.label}`, props }))
       )
     : []
   const bodies = input
@@ -154,7 +155,7 @@ export function DashboardPage() {
                 )}
               >
                 {tiles.map((tile) => (
-                  <KpiTile key={tile.label} {...tile} />
+                  <KpiTile key={tile.id} {...tile.props} />
                 ))}
               </div>
             ) : null}

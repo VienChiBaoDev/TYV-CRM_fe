@@ -20,11 +20,9 @@ import { PERIOD_WORD } from "./period-copy"
 export function PatientCountsCard({
   patients,
   period,
-  className,
 }: {
   patients: DoctorAppointmentsData["topPatients"]
   period: DashboardPeriod
-  className?: string
 }) {
   // Đổi kỳ thì danh sách đổi hẳn nên về trang 1.
   const paged = usePagedRows(patients, PATIENT_COUNTS_PAGE_SIZE, [period])
@@ -33,7 +31,6 @@ export function PatientCountsCard({
     <SectionCard
       title="Mỗi bệnh nhân hẹn bao nhiêu lịch"
       description={`${PERIOD_LABEL[period]} · không tính lịch đã hủy`}
-      className={className}
     >
       <FixedList
         rows={PATIENT_COUNTS_PAGE_SIZE}

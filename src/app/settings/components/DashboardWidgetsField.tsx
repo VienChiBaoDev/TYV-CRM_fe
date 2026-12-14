@@ -121,8 +121,11 @@ export function DashboardWidgetsField({
       <div>
         <Label>Dashboard hiển thị</Label>
         <p className="mt-0.5 text-xs text-slate-500">
-          Ô tích sẵn là mặc định của loại này; tích thêm để hiện ô khác. Ô thiếu
-          quyền sẽ không hiện trên dashboard.
+          Ô mặc định của loại được xếp ở nhóm đầu; tích thêm để hiện ô khác. Ô
+          thiếu quyền sẽ không hiện trên dashboard.
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Không tích ô nào thì dashboard dùng ô mặc định của loại.
         </p>
       </div>
 

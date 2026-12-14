@@ -7,7 +7,7 @@
  * nhận `LIST_TABLE_CLASSES` (đầu bảng, dòng, ô). Cột của bảng là file `*-table-columns.tsx` cạnh widget; bề rộng đặt ở `meta.width`:
  * cột "Khách" / "Bệnh nhân" KHÔNG đặt độ rộng nên lấy hết phần dư (màn rộng thì không cắt tên); cột nội dung ngắn
  * (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ (Chi tiết, Đang ở bước) đặt % nhỏ để cùng co dãn.
- * Bảng ít cột mà nhiều ô phụ (Khách sắp đến, Khách tôi đang chăm sóc) đặt % cho mọi cột để chỗ dư chia đều.
+ * Bảng ít cột mà nhiều ô phụ (Khách sắp đến, Khách tôi đang chăm sóc, Cần gọi tái khám) đặt % cho mọi cột để chỗ dư chia đều.
  */
 
 /** Dòng bảng: tên + mã hai dòng, nút 36px, hoặc hai nhãn trạng thái xếp dọc. */

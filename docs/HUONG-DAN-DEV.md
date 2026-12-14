@@ -848,7 +848,7 @@ Mọi danh sách trong thẻ dashboard theo cùng một quy tắc. Chi tiết v�
   - **‹ trang/số trang ›** (nút 36px, khoá ở hai đầu) khi không có trang riêng.
 - Đổi tab hoặc gõ ô tìm thì về trang 1.
 - **Hai thẻ cạnh nhau cao bằng nhau**, rộng 2:1 (biểu đồ hàng gọn của bác sĩ là 2:1:1); từ `xl` nằm cạnh nhau, hẹp hơn thì xếp chồng.
-- **Cột co dãn**: bảng `table-fixed`; bề rộng từng cột là `meta.width` của cột (px hoặc %). Cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Bảng chỉ có vài cột ngắn thì đặt % cho mọi cột để chỗ dư ở màn rộng chia đều cho các cột, không dồn thành một khoảng trống lớn sau cột tên. Ví dụ `clinic-upcoming` (vẫn vừa thẻ 598px ở 1280px): Khách 35,5%, Bác sĩ 30%, Giờ 72px, Trạng thái lấy phần còn lại. Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
+- **Cột co dãn**: bảng `table-fixed`; bề rộng từng cột là `meta.width` của cột (px hoặc %). Cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Bảng chỉ có vài cột ngắn thì đặt % cho mọi cột để chỗ dư ở màn rộng chia đều cho các cột, không dồn thành một khoảng trống lớn sau cột tên. Hai ví dụ, cả hai vẫn vừa thẻ 598px ở 1280px: `clinic-upcoming` (Khách 35,5%, Bác sĩ 30%, Giờ 72px, Trạng thái lấy phần còn lại) và "Cần gọi tái khám" của Cố vấn (năm cột 23,8 / 18 / 22,7 / 16 / 19,5%, lấy từ bề rộng px đã đo ở 1280px). Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
 
 | Màn hình | Danh sách                          | Số dòng            | Đáy                               |
 | -------- | ---------------------------------- | ------------------ | --------------------------------- |
@@ -925,17 +925,17 @@ function ExampleTable({ rows, total }: { rows: Row[]; total: number }) {
 - Bảng phải vừa thẻ ở 1280px (thẻ 2/3 hàng rộng khoảng 598px) mà không cuộn ngang: `minWidthClass` của bảng nhỏ hơn 598px (520 đến 580px), và cột chữ phụ đặt `%` nhỏ.
 - Ba chỗ chọn bố cục riêng để giữ điều kiện đó (đổi thì kiểm lại ở 1280px):
   - Cố vấn, "Khách tôi đang chăm sóc": không ẩn cột nào ở mọi bề rộng từ 1280px (không có mốc 1536 / 1800 nữa). Bảng có 4 cột, ô phụ xếp hai dòng trong dòng 56px: "Khách · gói đang chạy" (dòng một là tên, dòng hai là mã, gói đầu "{dịch vụ} {còn}/{tổng}" và "+n gói" nếu có nhiều gói), "Số điện thoại", "Khám · hẹn" (hai dòng "Khám {ngày}" hoặc "Hôm nay · {bước}", và "Hẹn {giờ dd/MM}"), "Tái khám · thuốc" (nhãn tái khám, rồi nhãn đơn thuốc gần nhất kèm ngày). Bề rộng các cột (% tổng 100) ở `widgets/advisor/my-patients-table-columns.tsx`, `MY_PATIENTS_MIN_WIDTH_CLASS` ở `my-patients-layout.ts`. Ở 1280px tên rất dài và tên gói bị cắt "…" (số buổi và "+n gói" luôn hiện, `title` liệt kê mọi gói); từ 1440px hầu hết tên không bị cắt.
-  - Cố vấn, "Cần gọi tái khám": ngày hẹn tái khám và nhãn tình trạng xếp hai dòng trong cột "Tái khám".
+  - Cố vấn, "Cần gọi tái khám": ngày hẹn tái khám và nhãn tình trạng xếp hai dòng trong cột "Tái khám"; năm cột đều đặt % (xem "Cột co dãn") để màn 1920px không còn khoảng trống lớn sau tên khách.
   - Dược sĩ, "Phiếu cần xử lý": nhãn trạng thái và nút thao tác xếp dọc trong cùng cột "Trạng thái"; dòng có nút cao 72px (`QUEUE_ROW_HEIGHT_WITH_ACTION`), người không có `pharmacy:fulfill` thì dòng 56px.
 
 ### 17.9. Phần liên hệ khách dùng chung (`widgets/shared/`)
 
-Mọi danh sách có khách dùng các mảnh này để tên, số điện thoại và nút nhất quán giữa các vai trò:
+Các danh sách khách của Trợ lý (tab lý do), Bác sĩ (lịch hôm nay, tái khám tới hạn, số lịch hẹn của từng bệnh nhân) và Cố vấn (cần gọi tái khám, lịch hẹn sắp tới, khách tôi đang chăm sóc) dùng các mảnh này để tên, số điện thoại và nút nhất quán giữa các vai trò (gói dịch vụ của Cố vấn chỉ dùng `PatientNameLink`). Các danh sách sau KHÔNG dùng chúng và hiện tên bằng chữ thường: "Phiếu cần xử lý" và "Đã gửi gần đây" của Dược sĩ, "Khách sắp đến" của cơ sở, "Lịch hẹn sắp tới" của Trợ lý.
 
 | Thành phần        | Việc                                                                                                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PatientCell`     | Ô "Khách" / "Bệnh nhân": tên (bấm mở hồ sơ) và mã bên dưới; mỗi dòng `truncate` kèm `title`; không giới hạn bề rộng riêng                            |
-| `PatientNameLink` | Tên khách là link tới `urlPaths.medicalRecords(id)`                                                                                                  |
+| `PatientNameLink` | Tên khách là link tới `urlPaths.medicalRecords(id)`; người không có `patients:read` (quyền mà trang hồ sơ và API của nó cần) thì thấy tên dạng chữ, không có link |
 | `PhoneLink`       | Số điện thoại là link `tel:` (cao tối thiểu 36px); không có số thì "—"; đường dẫn do `telHref` dựng, chỉ giữ chữ số và dấu "+"                       |
 | `CopyPhoneButton` | Nút "Sao chép" (cao 36px) chép số điện thoại vào clipboard rồi báo bằng toast, biểu tượng đổi thành dấu tick một lát; không có số thì không hiện nút |
 

@@ -1,7 +1,6 @@
 import { useState } from "react"
 
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import { cn } from "@/lib/utils"
 import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
@@ -17,11 +16,9 @@ type CallTab = "calls" | "upcoming"
 export function CallListCard({
   calls,
   upcoming,
-  className,
 }: {
   calls: AdvisorMyPatientsData["calls"]
   upcoming: AdvisorMyPatientsData["upcoming"]
-  className?: string
 }) {
   const [tab, setTab] = useState<CallTab>("calls")
 
@@ -29,7 +26,7 @@ export function CallListCard({
     <Tabs
       value={tab}
       onValueChange={(value) => setTab(value as CallTab)}
-      className={cn("min-w-0", className)}
+      className="min-w-0"
     >
       <SectionCard
         className="h-full"

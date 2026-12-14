@@ -14,17 +14,15 @@ import { PERIOD_WORD } from "./period-copy"
 export function StatusCard({
   byStatus,
   period,
-  className,
 }: {
   byStatus: DoctorAppointmentsData["byStatus"]
   period: DashboardPeriod
-  className?: string
 }) {
   const word = PERIOD_WORD[period]
   const rate = cancelRate(byStatus)
 
   return (
-    <SectionCard title={`Trạng thái lịch ${word}`} className={className}>
+    <SectionCard title={`Trạng thái lịch ${word}`}>
       {rate === null ? (
         <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
           Chưa có lịch khám {word}.

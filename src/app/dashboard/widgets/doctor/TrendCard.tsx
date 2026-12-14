@@ -9,10 +9,8 @@ const CHART_HEIGHT = 180
 /** "Lịch khám của tôi, 14 ngày gần nhất": cột hôm nay đậm, không theo kỳ. */
 export function TrendCard({
   trend,
-  className,
 }: {
   trend: DoctorAppointmentsData["trend"]
-  className?: string
 }) {
   const hasData = trend.some((day) => day.count > 0)
 
@@ -20,7 +18,6 @@ export function TrendCard({
     <SectionCard
       title="Lịch khám của tôi, 14 ngày gần nhất"
       description="Không tính lịch đã hủy · cột đậm là hôm nay"
-      className={className}
     >
       {hasData ? (
         <DayBarChart
