@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQueries, useQueryClient } from "@tanstack/react-query"
-import { TriangleAlert, X } from "lucide-react"
+import { Info, TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
 import type { Medicine } from "@/app/medicines/types/medicine"
@@ -50,6 +50,17 @@ const fieldLabelClassName =
 const selectTriggerClassName = "mt-1 h-8 w-full text-xs shadow-xs"
 const inputClassName =
   "border-slate-250 mt-1 w-full rounded-lg border px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+
+// Ghi chú chữ tự do trong danh mục: máy không tự đối chiếu được nên hiện cho bác sĩ tự đánh giá
+function getMedicineNote(medicine: Medicine | undefined): string {
+  if (!medicine) return ""
+  return [
+    medicine.cautions && `Thận trọng: ${medicine.cautions}`,
+    medicine.interactions && `Tương tác: ${medicine.interactions}`,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
 
 interface VisitPrescriptionBlockProps {
   index: number
@@ -139,6 +150,7 @@ export function VisitPrescriptionBlock({
   // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi bấm "Thêm vị"
   const herbsWithDraft = draftHerb ? [...herbs, draftHerb] : herbs
   const herbWarnings = getHerbWarnings(herbsWithDraft, medicineById, isPregnant)
+  const selectedNote = getMedicineNote(selectedMedicine ?? undefined)
   const draftWarnings =
     herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
 
@@ -392,6 +404,13 @@ export function VisitPrescriptionBlock({
           </p>
         )}
 
+        {selectedNote && (
+          <p className="mb-3 flex items-start gap-1 text-[11px] font-medium text-amber-700">
+            <Info className="mt-px size-3.5 shrink-0" />
+            {selectedNote}
+          </p>
+        )}
+
         {draftWarnings.length > 0 && (
           <p
             role="alert"
@@ -424,6 +443,11 @@ export function VisitPrescriptionBlock({
                 {herbs.map((herb, herbIndex) => {
                   const lineTotal = getHerbLineTotal(herb)
                   const warnings = herbWarnings[herbIndex]
+                  const note = getMedicineNote(
+                    herb.medicineId
+                      ? medicineById.get(herb.medicineId)
+                      : undefined
+                  )
 
                   return (
                     <tr
@@ -444,6 +468,12 @@ export function VisitPrescriptionBlock({
                           <span className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-red-600">
                             <TriangleAlert className="mt-px size-3 shrink-0" />
                             {warnings.join(" · ")}
+                          </span>
+                        )}
+                        {note && (
+                          <span className="mt-0.5 flex items-start gap-1 text-[10px] font-normal text-amber-700">
+                            <Info className="mt-px size-3 shrink-0" />
+                            {note}
                           </span>
                         )}
                       </td>
