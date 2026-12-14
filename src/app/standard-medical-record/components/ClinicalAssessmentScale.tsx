@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import type { ClinicalAssessmentScale } from "../interfaces/StandardMedicalRecord"
 import { CLINICAL_ASSESSMENT_SCALE_RESULT } from "@/constants/common"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { FormInput } from "@/components/FieldCustom/FormInput"
 import { Form } from "@/components/ui/form"
 import { useForm } from "react-hook-form"
@@ -31,9 +31,11 @@ export function ClinicalAssessmentScale() {
   const [activeRowId, setActiveRowId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
-  useEffect(() => {
+  const [prevClinicId, setPrevClinicId] = useState(activeClinicId)
+  if (prevClinicId !== activeClinicId) {
+    setPrevClinicId(activeClinicId)
     setPage(1)
-  }, [activeClinicId])
+  }
 
   const form = useForm<ClinicalAssessmentScaleFormValues>({
     resolver: zodResolver(clinicalAssessmentScaleFormSchema),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
@@ -88,20 +88,18 @@ export function FormulaFormDialog({
   const createMutation = useCreatePrescriptionFormulaMutation()
   const updateMutation = useUpdatePrescriptionFormulaMutation()
 
-  useEffect(() => {
-    if (!open) return
-
-    if (mode === MODAL_MODE.EDIT && formula) {
-      setName(formula.name)
-      setDosage(formula.dosage ?? "")
-      draft.resetAll(mapFormulaHerbsToHerbs(formula.herbs))
-      return
+  // Nạp lại form mỗi lần mở / đổi công thức (pattern "adjust state on prop change")
+  const resetKey = open ? `${mode}:${formula?.id ?? ""}` : null
+  const [prevResetKey, setPrevResetKey] = useState<string | null>(null)
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey)
+    if (resetKey !== null) {
+      const isEdit = mode === MODAL_MODE.EDIT && formula
+      setName(isEdit ? formula.name : "")
+      setDosage(isEdit ? (formula.dosage ?? "") : "")
+      draft.resetAll(isEdit ? mapFormulaHerbsToHerbs(formula.herbs) : [])
     }
-
-    setName("")
-    setDosage("")
-    draft.resetAll([])
-  }, [open, mode, formula?.id])
+  }
 
   const isPending = createMutation.isPending || updateMutation.isPending
   const canSave = name.trim().length > 0 && draft.herbs.length > 0

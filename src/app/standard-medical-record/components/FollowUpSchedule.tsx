@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
@@ -24,9 +24,11 @@ export function FollowUpSchedule() {
     null
   )
 
-  useEffect(() => {
+  const [prevClinicId, setPrevClinicId] = useState(activeClinicId)
+  if (prevClinicId !== activeClinicId) {
+    setPrevClinicId(activeClinicId)
     setPage(1)
-  }, [activeClinicId])
+  }
 
   const { data, isLoading } = useQuery(
     upcomingFollowUpsQueryOptions({
