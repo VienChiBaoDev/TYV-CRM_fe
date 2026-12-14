@@ -2,7 +2,7 @@ import { Pill } from "lucide-react"
 
 import { showCount } from "../format"
 import type { WidgetView } from "../types"
-import { compareToPrevious } from "./period-copy"
+import { compareToPrevious } from "../period-copy"
 
 /** `doctor-prescriptions`: chỉ góp ô số "Đơn thuốc đã kê", không có thân (nên `size` không dùng tới). */
 export const doctorPrescriptionsView: WidgetView = {

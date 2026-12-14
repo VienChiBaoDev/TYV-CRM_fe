@@ -79,14 +79,19 @@ export const DASHBOARD_WIDGETS: Record<
     label: "Khách tôi đang chăm sóc",
     hint: "Chỉ tính khách gán người này làm cố vấn",
     defaultFor: ["ADVISOR"],
-    permissions: [PERMISSIONS.PATIENTS_READ],
+    permissions: [
+      PERMISSIONS.PATIENTS_READ,
+      PERMISSIONS.APPOINTMENTS_READ,
+      PERMISSIONS.SERVICES_READ,
+      PERMISSIONS.PHARMACY_READ,
+    ],
     source: "server",
   },
   "doctor-appointments": {
     label: "Lịch khám của tôi",
     hint: "Chỉ tính lịch mà người này là bác sĩ khám",
     defaultFor: ["DOCTOR"],
-    permissions: [PERMISSIONS.APPOINTMENTS_READ],
+    permissions: [PERMISSIONS.APPOINTMENTS_READ, PERMISSIONS.PATIENTS_READ],
     source: "server",
   },
   "doctor-prescriptions": {
@@ -100,7 +105,11 @@ export const DASHBOARD_WIDGETS: Record<
     label: "Bệnh nhân cần hỏi thăm",
     hint: "Chỉ tính khách gán người này làm trợ lý",
     defaultFor: ["ASSISTANT"],
-    permissions: [PERMISSIONS.PATIENTS_READ],
+    permissions: [
+      PERMISSIONS.PATIENTS_READ,
+      PERMISSIONS.APPOINTMENTS_READ,
+      PERMISSIONS.PHARMACY_READ,
+    ],
     source: "server",
   },
 }

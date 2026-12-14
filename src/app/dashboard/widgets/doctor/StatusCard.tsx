@@ -7,7 +7,7 @@ import type {
   DoctorAppointmentsData,
 } from "../../types/dashboard"
 import { cancelRate } from "./doctor-stats"
-import { PERIOD_WORD } from "./period-copy"
+import { PERIOD_WORD } from "../period-copy"
 
 /** "Trạng thái lịch {kỳ}": thanh ngang gọn 6 trạng thái (mỗi trạng thái một dòng 28px) và tỉ lệ hủy ở đáy thẻ. */
 export function StatusCard({

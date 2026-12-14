@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { dashboardKeys } from "@/app/dashboard/queries/dashboard-query"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 
 import { roleKeys } from "../queries/role-query"
@@ -17,7 +18,7 @@ function invalidateRoleQueries(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: roleKeys.all })
   queryClient.invalidateQueries({ queryKey: ["staff"] })
   queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
-  queryClient.invalidateQueries({ queryKey: ["dashboard"] })
+  queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
 }
 
 export function useCreateRoleMutation() {

@@ -1,6 +1,6 @@
-import type { KpiTileProps } from "../../components/ui/KpiTile"
-import { PERIOD_LABEL, PERIODS } from "../../constants/period"
-import type { DashboardPeriod } from "../../types/dashboard"
+import type { KpiTileProps } from "../components/ui/KpiTile"
+import { PERIOD_LABEL, PERIODS } from "../constants/period"
+import type { DashboardPeriod } from "../types/dashboard"
 
 /** Từ chỉ kỳ trong câu: "hôm nay", "tuần này", "tháng này"; lấy từ `PERIOD_LABEL` viết thường. */
 export const PERIOD_WORD = Object.fromEntries(

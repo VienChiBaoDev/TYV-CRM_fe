@@ -11,8 +11,7 @@ import type { ClinicPharmacyData } from "../../types/dashboard"
  * thẻ (cao bằng "Khách sắp đến" bên cạnh). Đáy có link "Xem tất cả →" sang trang Phiếu đóng gói thuốc.
  */
 export function CompactPharmacyCard({ data }: { data: ClinicPharmacyData }) {
-  const pending =
-    data.byStatus.REPORTED + data.byStatus.PACKING + data.byStatus.PACKED
+  const pending = data.queue.total
 
   return (
     <SectionCard title="Phiếu đóng gói thuốc" className="h-full">

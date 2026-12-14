@@ -8,6 +8,7 @@ import { ROLE_LABEL } from "@/interfaces/auth"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { formatWeekdayDateVi } from "@/app/dashboard/widgets/format"
 import { cn } from "@/lib/utils"
+import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { useAuthStore } from "@/stores/auth-store"
 import { useClinicDashboardData } from "../hooks/use-clinic-dashboard-data"
 import { useNow } from "../hooks/use-now"
@@ -51,12 +52,20 @@ function guard<T>(key: string, fallback: T, run: () => T): T {
 export function DashboardPage() {
   const user = useAuthStore((state) => state.user)
   const { activeClinicId, activeClinic } = useActiveClinic()
+  const clinicOptions = useQuery(clinicOptionsQueryOptions())
+  const hasNoClinics =
+    clinicOptions.isSuccess && clinicOptions.data.length === 0
   const now = useNow()
   const [period, setPeriod] = useState<DashboardPeriod>("today")
+  const [shownPeriod, setShownPeriod] = useState(period)
 
   const me = useQuery(
     myDashboardQueryOptions({ clinicId: activeClinicId ?? "", period })
   )
+  if (me.data && !me.isPlaceholderData && shownPeriod !== period) {
+    setShownPeriod(period)
+  }
+
   const widgets = me.data?.widgets ?? []
   const clinic = useClinicDashboardData({ widgets, clinicId: activeClinicId })
 
@@ -64,9 +73,16 @@ export function DashboardPage() {
   const visible = DASHBOARD_WIDGET_KEYS.filter(
     (key) => widgets.includes(key) && WIDGET_VIEWS[key]
   )
-  const input: WidgetInput | null = me.data
-    ? { me: me.data, clinic, period, widgets }
-    : null
+  const input: WidgetInput | null =
+    me.data && activeClinicId
+      ? {
+          me: me.data,
+          clinic,
+          clinicId: activeClinicId,
+          period: shownPeriod,
+          widgets,
+        }
+      : null
 
   const roleLabel = user ? (user.roleName ?? ROLE_LABEL[user.role]) : null
   const eyebrow = roleLabel ? `Dashboard · ${roleLabel}` : "Dashboard"
@@ -129,7 +145,12 @@ export function DashboardPage() {
           onPeriodChange={hasPeriodic ? setPeriod : undefined}
         />
 
-        {me.isError && !me.data ? (
+        {hasNoClinics ? (
+          <p className="text-sm text-muted-foreground">
+            Tài khoản chưa được gán cơ sở nào. Liên hệ quản trị viên để được gán
+            cơ sở.
+          </p>
+        ) : me.isError && !me.data ? (
           <div
             role="alert"
             className="flex flex-col items-start gap-3 rounded-[14px] border bg-card p-5"

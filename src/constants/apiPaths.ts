@@ -142,6 +142,8 @@ const API_PATHS = {
   },
   dashboard: {
     me: "/dashboard/me",
+    advisorPatients: "/dashboard/me/advisor-patients",
+    assistantCheckIns: "/dashboard/me/assistant-check-ins",
   },
 
   patientVisits: {

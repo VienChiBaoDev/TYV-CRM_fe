@@ -3,23 +3,27 @@ import { useState } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { CardTabsList, CardTabsTrigger } from "../../components/ui/CardTabs"
 import { SectionCard } from "../../components/ui/SectionCard"
-import type { AssistantCheckInsData } from "../../types/dashboard"
+import type {
+  AssistantCheckInReason,
+  AssistantCheckInsData,
+} from "../../types/dashboard"
 import { CheckInsTable } from "./CheckInsTable"
-import {
-  filterByTab,
-  REASON_TABS,
-  tabTotal,
-  type ReasonTab,
-} from "./assistant-stats"
+import { REASON_TABS, tabTotal } from "./assistant-stats"
 
-/** Thẻ 4 tab lý do hỏi thăm (lọc trên `items`, nhãn tab ghi số khách đầy đủ của BE). Luôn là hiện tại, không theo kỳ. */
-export function CheckInListCard({ data }: { data: AssistantCheckInsData }) {
-  const [tab, setTab] = useState<ReasonTab>("all")
+/** Thẻ 4 tab lý do hỏi thăm. Mỗi tab tải riêng, số trên nhãn lấy từ ô tổng quan. */
+export function CheckInListCard({
+  clinicId,
+  data,
+}: {
+  clinicId: string
+  data: AssistantCheckInsData
+}) {
+  const [tab, setTab] = useState<AssistantCheckInReason>("all")
 
   return (
     <Tabs
       value={tab}
-      onValueChange={(value) => setTab(value as ReasonTab)}
+      onValueChange={(value) => setTab(value as AssistantCheckInReason)}
       className="min-w-0"
     >
       <SectionCard
@@ -41,13 +45,13 @@ export function CheckInListCard({ data }: { data: AssistantCheckInsData }) {
             value={reason.key}
             className="flex min-h-0 flex-1 flex-col"
           >
-            <CheckInsTable
-              rows={filterByTab(data.items, reason.key)}
-              total={tabTotal(data, reason.key)}
-              loadedCount={data.items.length}
-              emptyText={reason.empty}
-              resetKey={tab}
-            />
+            {tab === reason.key ? (
+              <CheckInsTable
+                clinicId={clinicId}
+                reason={reason.key}
+                emptyText={reason.empty}
+              />
+            ) : null}
           </TabsContent>
         ))}
       </SectionCard>

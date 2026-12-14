@@ -30,7 +30,7 @@ export function AdvisorMyPatientsBody({ input }: { input: WidgetInput }) {
         <PackagesCard packages={data.packages} />
       </CardRow>
       <CardRow ratio="2:1">
-        <MyPatientsCard patients={data.patients} />
+        <MyPatientsCard clinicId={input.clinicId} patients={data.patients} />
         <UpcomingChartCard byDay={data.upcoming.byDay} />
       </CardRow>
     </div>

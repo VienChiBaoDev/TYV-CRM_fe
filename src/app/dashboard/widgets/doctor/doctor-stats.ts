@@ -1,4 +1,4 @@
-import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { FLOW_STEPS, getFlowStep } from "@/app/appointments/constants/flow"
 import { IN_CLINIC_STAGES } from "@/app/dashboard/constants/in-clinic-stages"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 
@@ -39,8 +39,7 @@ export function waitingStats(today: DoctorTodayRow[]): WaitingStats {
 export function stageText(row: DoctorTodayRow): string {
   if (!row.stage) return "—"
   if (row.stage === "booked") return "Chưa đến"
-  const label =
-    FLOW_STEPS.find((step) => step.stage === row.stage)?.label ?? row.stage
+  const label = getFlowStep(row.stage).label
   return row.roomName ? `${label} · ${row.roomName}` : label
 }
 

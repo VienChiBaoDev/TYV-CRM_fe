@@ -1,5 +1,4 @@
 import { getFlowStep } from "@/app/appointments/constants/flow"
-import { removeAccents } from "@/app/medical-records/utils/address"
 import { formatIsoDateToVi } from "@/lib/date-vi"
 import type { AdvisorPatientRow } from "../../types/dashboard"
 
@@ -8,20 +7,6 @@ export const ADVISOR_PAGE_SIZE = 6
 
 /** Chiều cao một dòng của "Gói dịch vụ đang chạy": tên khách, thanh tiến độ và tên dịch vụ xếp ba tầng. */
 export const PACKAGE_ROW_HEIGHT = 60
-
-/** Lọc khách theo tên, mã khách hoặc SĐT, không phân biệt hoa thường và dấu. Ô tìm trống thì giữ nguyên. */
-export function filterPatients(
-  rows: AdvisorPatientRow[],
-  query: string
-): AdvisorPatientRow[] {
-  const needle = removeAccents(query.trim())
-  if (!needle) return rows
-  return rows.filter((row) =>
-    [row.fullName, row.patientCode, row.phone].some((field) =>
-      removeAccents(field).includes(needle)
-    )
-  )
-}
 
 /** Khách đã đến trong hôm nay (có `todayStage` và không còn ở bước "Đã đặt"). */
 export function visitedToday(row: AdvisorPatientRow): boolean {

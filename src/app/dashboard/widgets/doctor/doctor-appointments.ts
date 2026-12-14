@@ -5,7 +5,7 @@ import { showCount } from "../format"
 import type { WidgetInput, WidgetView } from "../types"
 import { DoctorAppointmentsBody } from "./DoctorAppointmentsBody"
 import { waitingStats } from "./doctor-stats"
-import { compareToPrevious, PERIOD_WORD } from "./period-copy"
+import { compareToPrevious, PERIOD_WORD } from "../period-copy"
 
 function tiles({ me, period }: WidgetInput): KpiTileProps[] {
   const data = me.data["doctor-appointments"]

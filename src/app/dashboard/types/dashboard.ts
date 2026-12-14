@@ -65,7 +65,7 @@ export interface AdvisorMyPatientsData {
       nextAppointmentAt: string | null
     }[]
   }
-  /** Gói `ACTIVE`: `items` cắt còn 10, còn ít buổi trước. */
+  /** Gói đang chạy đã thu tiền, còn buổi điều trị và không phải đơn thuốc. `items` cắt còn 10, còn ít buổi trước. */
   packages: {
     active: number
     remainingSessions: number
@@ -95,8 +95,8 @@ export interface AdvisorMyPatientsData {
       status: AppointmentStatus
     }[]
   }
-  /** `items` cắt còn 100: quá hạn lâu nhất, tới hạn hôm nay, lịch hẹn gần nhất, rồi theo tên. */
-  patients: { total: number; items: AdvisorPatientRow[] }
+  /** Tổng khách. Danh sách lấy qua API riêng. */
+  patients: { total: number }
 }
 
 /** Mirror BE `src/dashboard/widgets/doctor-appointments.widget.ts`. Thời điểm là ISO 8601, ngày là `yyyy-MM-dd`. */
@@ -163,6 +163,7 @@ export interface DoctorPrescriptionsData {
 
 /** Mirror BE `src/dashboard/widgets/assistant-check-ins.widget.ts`. Thời điểm là ISO 8601, ngày là `yyyy-MM-dd`. */
 export type CheckInReason = "FOLLOW_UP_DUE" | "RECENTLY_SHIPPED"
+export type AssistantCheckInReason = "all" | "overdue" | "today" | "shipped"
 
 export interface AssistantCheckInItem {
   id: string
@@ -193,8 +194,6 @@ export interface AssistantCheckInsData {
   }
   /** Khách của tôi có lịch hôm nay ở bước `arrived` đến `treatment`. */
   inClinic: number
-  /** Cắt còn 50: tái khám quá hạn lâu nhất trước, rồi vừa nhận thuốc. */
-  items: AssistantCheckInItem[]
   /** Lịch `BOOKED` / `CONFIRMED` từ bây giờ đến hết 7 ngày tới, sớm nhất trước, cắt còn 10. */
   upcoming: {
     id: string

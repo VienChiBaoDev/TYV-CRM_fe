@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
-import { eachDayOfInterval, endOfDay, startOfDay, subDays } from "date-fns"
-import { useMemo, useState } from "react"
+import {
+  eachDayOfInterval,
+  endOfDay,
+  parseISO,
+  startOfDay,
+  subDays,
+} from "date-fns"
+import { useMemo } from "react"
 
 import { FLOW_STEPS } from "@/app/appointments/constants/flow"
 import { IN_CLINIC_STAGES } from "@/app/dashboard/constants/in-clinic-stages"
@@ -18,6 +24,7 @@ import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 import { PERMISSIONS } from "@/constants/permissions"
 import { toIsoDate } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
+import { useNow } from "./use-now"
 
 /** Trạng thái tải của một query cơ sở. Query bị tắt (ô không hiện) coi như chưa tải, không lỗi. */
 export interface ClinicQueryState {
@@ -50,6 +57,8 @@ export interface ClinicDashboardData {
   week: ClinicQueryState
   rooms: ClinicQueryState
   todayStats: TodayStats
+  /** Lịch hôm qua, loại cả hủy và không đến. */
+  yesterdayActive: number | undefined
   /** 7 ngày kết thúc hôm nay (`date` là `yyyy-MM-dd`), không tính lịch hủy. */
   weekly: { date: string; count: number }[]
   roomStats: RoomStats
@@ -94,21 +103,31 @@ export function useClinicDashboardData({
         has("clinic-upcoming")),
   })
 
-  const [weekRange] = useState(() => {
-    const now = new Date()
-    return { from: startOfDay(subDays(now, 6)), to: endOfDay(now) }
-  })
+  const dayKey = toIsoDate(useNow())
+  const weekRange = useMemo(() => {
+    const day = parseISO(dayKey)
+    return {
+      from: startOfDay(subDays(day, 6)),
+      to: endOfDay(day),
+      yesterday: toIsoDate(subDays(day, 1)),
+    }
+  }, [dayKey])
   const week = useQuery({
     ...weekAppointmentsQueryOptions({
       clinicId: clinicParam,
       from: weekRange.from.toISOString(),
       to: weekRange.to.toISOString(),
     }),
-    enabled: Boolean(clinicId) && has("clinic-week-chart"),
+    enabled:
+      Boolean(clinicId) &&
+      (has("clinic-week-chart") || has("clinic-today-summary")),
+    refetchInterval: 60_000,
   })
 
   const patients = useQuery({
     ...patientListQueryOptions({ clinicId: clinicParam, page: 1, limit: 1 }),
+    // Danh sách hồ sơ giữ dữ liệu cũ khi tải trang; dashboard chỉ lấy tổng của cơ sở hiện tại.
+    placeholderData: undefined,
     // Tổng khách hàng chỉ hiện ở dạng gọn của ô phiếu thuốc (trang có cả ô tổng quan).
     enabled:
       Boolean(clinicId) &&
@@ -152,15 +171,20 @@ export function useClinicDashboardData({
     }
   }, [today.data])
 
-  const weekly = useMemo(() => {
+  const { weekly, yesterdayActive } = useMemo(() => {
     const days = eachDayOfInterval({ start: weekRange.from, end: weekRange.to })
     const counts = new Map(days.map((d) => [toIsoDate(d), 0]))
+    let yesterday = 0
     for (const a of week.data ?? []) {
       if (a.status === "CANCELLED") continue
       const key = toIsoDate(new Date(a.scheduledAt))
       if (counts.has(key)) counts.set(key, counts.get(key)! + 1)
+      if (key === weekRange.yesterday && a.status !== "NO_SHOW") yesterday++
     }
-    return Array.from(counts, ([date, count]) => ({ date, count }))
+    return {
+      weekly: Array.from(counts, ([date, count]) => ({ date, count })),
+      yesterdayActive: week.data === undefined ? undefined : yesterday,
+    }
   }, [week.data, weekRange])
 
   const roomStats = useMemo<RoomStats>(() => {
@@ -179,6 +203,7 @@ export function useClinicDashboardData({
     week: queryState(week),
     rooms: queryState(rooms),
     todayStats,
+    yesterdayActive,
     weekly,
     roomStats,
     patientsTotal: patients.data?.meta.total,

@@ -14,7 +14,7 @@ import type {
 } from "../../types/dashboard"
 import { PatientCell } from "../shared/PatientCell"
 import { initialsOf, PATIENT_COUNTS_PAGE_SIZE } from "./doctor-stats"
-import { PERIOD_WORD } from "./period-copy"
+import { PERIOD_WORD } from "../period-copy"
 
 /** "Mỗi bệnh nhân hẹn bao nhiêu lịch": `topPatients` của kỳ, không tính lịch hủy; 7 dòng mỗi trang, nút chuyển trang ở đáy. */
 export function PatientCountsCard({

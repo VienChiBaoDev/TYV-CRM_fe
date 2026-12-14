@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
 
 import { PHARMACY_ORDER_NEXT_STATUS } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
 import { useUpdatePharmacyOrderStatusMutation } from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
@@ -28,6 +29,7 @@ export function PharmacyOrderAction({
 }) {
   const queryClient = useQueryClient()
   const mutation = useUpdatePharmacyOrderStatusMutation()
+  const [refreshing, setRefreshing] = useState(false)
   const next = PHARMACY_ORDER_NEXT_STATUS[status]
   if (!next) return null
 
@@ -36,15 +38,16 @@ export function PharmacyOrderAction({
       type="button"
       size="lg"
       aria-label={`${ACTION_LABEL[status]} phiếu của ${patientName}`}
-      disabled={mutation.isPending}
+      disabled={mutation.isPending || refreshing}
       onClick={() =>
         mutation.mutate(
           { id, status: next },
           {
             onSuccess: () => {
-              void queryClient.invalidateQueries({
-                queryKey: dashboardKeys.all,
-              })
+              setRefreshing(true)
+              void queryClient
+                .invalidateQueries({ queryKey: dashboardKeys.all })
+                .finally(() => setRefreshing(false))
             },
           }
         )

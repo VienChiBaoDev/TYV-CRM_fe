@@ -3,24 +3,21 @@ import { CalendarCheck, DoorOpen, UserX, Users } from "lucide-react"
 import type { KpiTileProps } from "../../components/ui/KpiTile"
 import type { ClinicDashboardData } from "../../hooks/use-clinic-dashboard-data"
 import { showCount } from "../format"
+import { compareToPrevious } from "../period-copy"
 import type { WidgetView } from "../types"
 
 /**
- * Nhãn so với hôm qua, chỉ khi dữ liệu 7 ngày đã tải (trang có `clinic-week-chart`).
- * Là hôm nay trừ hôm qua, lấy từ hai điểm cuối của chính chuỗi 7 ngày (cùng cách đếm: mọi lịch
- * không hủy, có cả "không đến"). Số lớn của ô là `todayStats.active` (loại cả "không đến") nên có
- * thể thấp hơn điểm cuối của chuỗi; nhãn so hai ngày với nhau, không phải hiệu của số lớn.
+ * So số lịch hôm nay với hôm qua khi đã tải đủ dữ liệu. Cả hai cùng loại lịch hủy và không đến.
  */
 function todayDelta(clinic: ClinicDashboardData): KpiTileProps["delta"] {
-  if (!clinic.today.isLoaded || !clinic.week.isLoaded) return undefined
-  const today = clinic.weekly.at(-1)
-  const yesterday = clinic.weekly.at(-2)
-  if (!today || !yesterday) return undefined
-  const diff = today.count - yesterday.count
-  if (diff === 0) return undefined
-  return diff > 0
-    ? { text: `+${diff} so với hôm qua`, tone: "up" }
-    : { text: `−${-diff} so với hôm qua`, tone: "down" }
+  if (!clinic.today.isLoaded || clinic.yesterdayActive === undefined) {
+    return undefined
+  }
+  return compareToPrevious(
+    clinic.todayStats.active,
+    clinic.yesterdayActive,
+    "today"
+  )
 }
 
 /**

@@ -21,7 +21,7 @@ export function AssistantCheckInsBody({ input }: { input: WidgetInput }) {
   return (
     <div className="flex flex-col gap-4">
       <CardRow ratio="2:1">
-        <CheckInListCard data={data} />
+        <CheckInListCard clinicId={input.clinicId} data={data} />
         <UpcomingCard upcoming={data.upcoming} />
       </CardRow>
       <TodayStagesCard todayStages={data.todayStages} />

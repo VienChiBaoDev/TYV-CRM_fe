@@ -10,6 +10,7 @@ export type WidgetSize = "full" | "wide" | "narrow"
 export interface WidgetInput {
   me: DashboardMeResponse
   clinic: ClinicDashboardData
+  clinicId: string
   period: DashboardPeriod
   widgets: DashboardWidgetKey[]
 }

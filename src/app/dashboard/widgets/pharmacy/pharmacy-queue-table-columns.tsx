@@ -1,8 +1,12 @@
 import type { ColumnDef } from "@tanstack/react-table"
+import { isToday, parseISO } from "date-fns"
 
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
 import { formatTimeVi } from "@/lib/date-vi"
-import { formatDayMonthVi } from "@/app/dashboard/widgets/format"
+import {
+  formatDayMonthVi,
+  formatTimeDayMonthVi,
+} from "@/app/dashboard/widgets/format"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { PharmacyOrderAction } from "./PharmacyOrderAction"
 import { WaitingTime } from "./WaitingTime"
@@ -72,7 +76,16 @@ export function createPharmacyQueueColumns({
       id: "reportedAt",
       header: "Báo lúc",
       meta: { width: "58px", cellClassName: "tabular-nums" },
-      cell: ({ row }) => formatTimeVi(row.original.reportedAt),
+      cell: ({ row }) => {
+        const { reportedAt } = row.original
+        return (
+          <span title={formatTimeDayMonthVi(reportedAt)}>
+            {isToday(parseISO(reportedAt))
+              ? formatTimeVi(reportedAt)
+              : formatDayMonthVi(reportedAt)}
+          </span>
+        )
+      },
     },
     {
       id: "waiting",

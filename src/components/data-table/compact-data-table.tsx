@@ -19,8 +19,10 @@ import { cn } from "@/lib/utils"
 
 export interface CompactDataTableProps<TData> {
   columns: ColumnDef<TData>[]
-  /** Mọi dòng (chưa cắt trang). Bảng tự cắt theo `pagination`, nên không truyền sẵn các dòng của một trang. */
+  /** Mọi dòng khi cắt trang ở client, hoặc các dòng của trang hiện tại khi có `rowCount`. */
   data: TData[]
+  /** Tổng số dòng trên server khi nơi gọi tự tải từng trang. */
+  rowCount?: number
   /** Khoá ổn định của dòng; không dùng chỉ số mảng. */
   getRowId: (row: TData) => string
   /**
@@ -38,7 +40,7 @@ export interface CompactDataTableProps<TData> {
 
 /**
  * Bảng gọn cho thẻ có khung cố định (dashboard): cùng TanStack Table như `DataTable` nhưng không có tiêu đề, khung viền,
- * câu rỗng hay phân trang tự vẽ, và cắt trang ở phía client (`getPaginationRowModel`) từ `pagination` do nơi gọi giữ.
+ * câu rỗng hay phân trang tự vẽ. Khi có `rowCount`, dữ liệu đã được server cắt trang.
  * Bố cục `table-fixed`: bề rộng cột lấy từ `meta.width` của cột (px hoặc %), cột không đặt thì lấy phần dư;
  * bề rộng đổi theo cỡ màn hình thì đặt bằng class Tailwind ở `meta.headClassName` (ví dụ `w-[116px] 2xl:w-[15.5%]`).
  * Tiêu đề cột là `header` của `ColumnDef`, nên chữ chỉ dành cho trình đọc màn hình viết bằng `<span className="sr-only">`.
@@ -47,6 +49,7 @@ export interface CompactDataTableProps<TData> {
 export function CompactDataTable<TData>({
   columns,
   data,
+  rowCount,
   getRowId,
   pagination,
   headClassName,
@@ -61,6 +64,8 @@ export function CompactDataTable<TData>({
     getRowId,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    manualPagination: rowCount !== undefined,
+    rowCount,
     state: { pagination },
     autoResetPageIndex: false,
   })

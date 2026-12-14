@@ -11,14 +11,11 @@ function compactTiles(
   input: WidgetInput,
   data: ClinicPharmacyData | undefined
 ): KpiTileProps[] {
-  const pending = data
-    ? data.byStatus.REPORTED + data.byStatus.PACKING + data.byStatus.PACKED
-    : undefined
   return [
     {
       label: "Phiếu thuốc chờ gửi",
       icon: Pill,
-      value: showCount(pending),
+      value: showCount(data?.queue.total),
       // `patientsTotal` chỉ có khi người dùng đủ quyền xem khách; không thì "—".
       sub: `Tổng khách hàng: ${showCount(input.clinic.patientsTotal)}`,
     },
