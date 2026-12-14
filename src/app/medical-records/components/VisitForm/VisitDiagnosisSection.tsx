@@ -11,7 +11,7 @@ export function VisitDiagnosisSection({ visit, updateVisit }: Props) {
     <>
       <div>
         <label className="block text-[11px] font-bold text-slate-500 uppercase">
-          Chuẩn đoán
+          Chẩn đoán
         </label>
         <textarea
           value={visit.labResults || ""}

@@ -42,34 +42,37 @@ function CareTab() {
     )
   }
 
-  return (
-    <div className="space-y-3">
-      <div
-        role="tablist"
-        aria-label="Dịch vụ và điều trị"
-        className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5"
-      >
-        {CARE_VIEW_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="tab"
-            aria-selected={view === option.value}
-            onClick={() => changeView(option.value)}
-            className={cn(
-              "cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors",
-              view === option.value
-                ? "bg-emerald-700 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100"
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      {view === CARE_VIEWS.SERVICES ? <PatientServices /> : <Treatment />}
+  // Tab nằm cùng hàng với nút hành động của từng màn (Thêm mới / Điều trị)
+  const viewSwitcher = (
+    <div
+      role="tablist"
+      aria-label="Dịch vụ và điều trị"
+      className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1"
+    >
+      {CARE_VIEW_OPTIONS.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="tab"
+          aria-selected={view === option.value}
+          onClick={() => changeView(option.value)}
+          className={cn(
+            "cursor-pointer rounded-md px-4 py-1.5 text-sm font-semibold transition-colors",
+            view === option.value
+              ? "bg-emerald-700 text-white shadow-xs"
+              : "text-slate-600 hover:bg-slate-100"
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
+  )
+
+  return view === CARE_VIEWS.SERVICES ? (
+    <PatientServices toolbarStart={viewSwitcher} />
+  ) : (
+    <Treatment toolbarStart={viewSwitcher} />
   )
 }
 

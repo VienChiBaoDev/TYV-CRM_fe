@@ -5,7 +5,10 @@ import {
   DEFAULT_HERB_DECOCTION_ORDER,
   type HerbDecoctionOrder,
 } from "@/app/medical-records/constants/herb-decoction"
-import { buildHerbFromMedicine } from "@/app/medical-records/utils/herb-pricing"
+import {
+  buildHerbFromMedicine,
+  getDefaultPrescribeUnit,
+} from "@/app/medical-records/utils/herb-pricing"
 import type { Medicine } from "@/app/medicines/types/medicine"
 
 /**
@@ -14,21 +17,27 @@ import type { Medicine } from "@/app/medicines/types/medicine"
  */
 export function useFormulaHerbDraft() {
   const [herbs, setHerbs] = useState<Herb[]>([])
-  const [selectedMedicine, setSelectedMedicine] = useState<Medicine | null>(
-    null
-  )
+  const [selectedMedicine, setSelectedMedicineState] =
+    useState<Medicine | null>(null)
+  const [tempUnit, setTempUnit] = useState("")
   const [tempQuantity, setTempQuantity] = useState<number | "">("")
   const [decoctionOrder, setDecoctionOrder] = useState<HerbDecoctionOrder>(
     DEFAULT_HERB_DECOCTION_ORDER
   )
   const [decoctionPrep, setDecoctionPrep] = useState("")
 
+  // Chọn vị mới thì đơn vị kê về mặc định (g với vị tính theo khối lượng)
+  const setSelectedMedicine = useCallback((medicine: Medicine | null) => {
+    setSelectedMedicineState(medicine)
+    setTempUnit(medicine ? getDefaultPrescribeUnit(medicine.unit) : "")
+  }, [])
+
   const resetDraft = useCallback(() => {
     setSelectedMedicine(null)
     setTempQuantity("")
     setDecoctionOrder(DEFAULT_HERB_DECOCTION_ORDER)
     setDecoctionPrep("")
-  }, [])
+  }, [setSelectedMedicine])
 
   const resetAll = useCallback(
     (nextHerbs: Herb[] = []) => {
@@ -45,6 +54,7 @@ export function useFormulaHerbDraft() {
   const addHerb = useCallback(() => {
     if (!selectedMedicine || !canAdd) return
     const herb = buildHerbFromMedicine(selectedMedicine, quantityNumber, {
+      unit: tempUnit,
       decoctionOrder,
       decoctionPrep,
     })
@@ -54,6 +64,7 @@ export function useFormulaHerbDraft() {
     selectedMedicine,
     canAdd,
     quantityNumber,
+    tempUnit,
     decoctionOrder,
     decoctionPrep,
     resetDraft,
@@ -69,6 +80,8 @@ export function useFormulaHerbDraft() {
     setSelectedMedicine,
     tempQuantity,
     setTempQuantity,
+    tempUnit,
+    setTempUnit,
     decoctionOrder,
     setDecoctionOrder,
     decoctionPrep,

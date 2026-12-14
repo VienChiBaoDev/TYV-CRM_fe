@@ -6,6 +6,16 @@ export interface MedicineApi {
   unit: string
   unitPrice: number
   category: string | null
+  scientificName: string | null
+  natureFlavor: string | null
+  meridians: string | null
+  minDose: number | null
+  maxDose: number | null
+  incompatibilities: string | null
+  interactions: string | null
+  cautions: string | null
+  pregnancyCaution: boolean
+  preparation: string | null
 }
 
 export type PaginatedMedicinesApi = PaginatedResponse<MedicineApi>

@@ -6,6 +6,19 @@ export interface Medicine {
   unit: string
   unitPrice: number
   category?: string
+  scientificName?: string
+  natureFlavor?: string
+  meridians?: string
+  /** Liều tối thiểu / tối đa (g) cho 1 thang */
+  minDose?: number
+  maxDose?: number
+  /** Tên các vị tương kỵ, cách nhau bởi dấu phẩy */
+  incompatibilities?: string
+  interactions?: string
+  cautions?: string
+  /** Thận trọng với phụ nữ có thai */
+  pregnancyCaution?: boolean
+  preparation?: string
 }
 
 export interface MedicineFilters {

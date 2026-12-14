@@ -1,5 +1,5 @@
-import type { MedicalCaseData } from "./medical-case-types"
 import { Field, TextArea } from "./medical-case-fields"
+import type { MedicalCaseData } from "./medical-case-types"
 
 interface Props {
   data: MedicalCaseData
@@ -146,7 +146,7 @@ export function SectionCase({ data, set }: Props) {
       <div className="mc-sub-heading">4. CHẨN ĐOÁN:</div>
       <div className="mc-indent">
         <div className="mc-row">
-          <label>- Chuẩn đoán bệnh chính:</label>
+          <label>- Chẩn đoán bệnh chính:</label>
           <Field
             value={data.chanDoan_benhChinh}
             onChange={(v) => set("chanDoan_benhChinh", v)}

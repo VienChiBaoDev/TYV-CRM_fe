@@ -6,6 +6,23 @@ import { formatPrice } from "@/app/treatment-services/utils/format-price"
 
 import type { Medicine } from "../types/medicine"
 
+// Chữ dài: cắt gọn, rê chuột để xem đủ
+function renderLongText(value?: string) {
+  const text = value?.trim()
+  if (!text) return <span className="text-slate-400">—</span>
+  return (
+    <span className="block max-w-[200px] truncate text-slate-600" title={text}>
+      {text}
+    </span>
+  )
+}
+
+function formatDoseRange(medicine: Medicine): string {
+  const { minDose, maxDose } = medicine
+  if (minDose == null && maxDose == null) return "—"
+  return `${minDose ?? "?"} – ${maxDose ?? "?"} g`
+}
+
 interface MedicineTableColumnsOptions {
   rowOffset: number
   onEditMedicine: (medicine: Medicine) => void
@@ -27,9 +44,18 @@ export function createMedicineTableColumns({
     },
     {
       accessorKey: "name",
-      header: "Tên thuốc",
+      header: "Tên vị thuốc",
       cell: ({ row }) => (
         <span className="font-medium text-slate-800">{row.original.name}</span>
+      ),
+    },
+    {
+      id: "scientificName",
+      header: "Tên khoa học",
+      cell: ({ row }) => (
+        <span className="italic">
+          {renderLongText(row.original.scientificName)}
+        </span>
       ),
     },
     {
@@ -53,6 +79,54 @@ export function createMedicineTableColumns({
           {row.original.category?.trim() || "—"}
         </span>
       ),
+    },
+    {
+      id: "natureFlavor",
+      header: "Tính vị",
+      cell: ({ row }) => renderLongText(row.original.natureFlavor),
+    },
+    {
+      id: "meridians",
+      header: "Quy kinh",
+      cell: ({ row }) => renderLongText(row.original.meridians),
+    },
+    {
+      id: "dose",
+      header: "Liều (min – max)",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-slate-700">
+          {formatDoseRange(row.original)}
+        </span>
+      ),
+    },
+    {
+      id: "incompatibilities",
+      header: "Tương kỵ",
+      cell: ({ row }) => renderLongText(row.original.incompatibilities),
+    },
+    {
+      id: "interactions",
+      header: "Tương tác",
+      cell: ({ row }) => renderLongText(row.original.interactions),
+    },
+    {
+      id: "cautions",
+      header: "Thận trọng",
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-1">
+          {row.original.pregnancyCaution && (
+            <span className="w-fit rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+              PNCT
+            </span>
+          )}
+          {renderLongText(row.original.cautions)}
+        </div>
+      ),
+    },
+    {
+      id: "preparation",
+      header: "Bào chế",
+      cell: ({ row }) => renderLongText(row.original.preparation),
     },
     {
       id: "actions",
