@@ -147,6 +147,8 @@ const API_PATHS = {
     pharmacyOrderReport: (patientId: string, visitId: string) =>
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders`,
   },
+  processingFees: "/processing-fees",
+
   rooms: {
     list: "/rooms",
     options: "/rooms/options",

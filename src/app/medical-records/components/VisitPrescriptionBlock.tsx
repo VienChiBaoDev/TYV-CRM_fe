@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { X } from "lucide-react"
 import { toast } from "sonner"
@@ -25,6 +26,7 @@ import {
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
+import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
 import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
 import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
 import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
@@ -65,6 +67,10 @@ export function VisitPrescriptionBlock({
   const [tempHerbDecoctionOrder, setTempHerbDecoctionOrder] =
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
+
+  const { data: processingFees } = useQuery(processingFeesQueryOptions())
+  const feeOf = (method: HerbUsageMethod): number =>
+    processingFees?.find((item) => item.usageMethod === method)?.fee ?? 0
 
   const herbs = value.herbs
   const quantityNumber = Number(tempHerbQuantity)
@@ -318,9 +324,7 @@ export function VisitPrescriptionBlock({
                   <th className="hidden px-2.5 py-2 sm:table-cell">
                     Thứ tự sắc
                   </th>
-                  <th className="hidden px-2.5 py-2 sm:table-cell">
-                      Ghi chú
-                  </th>
+                  <th className="hidden px-2.5 py-2 sm:table-cell">Ghi chú</th>
                   <th className="hidden px-2.5 py-2 text-right md:table-cell">
                     Đơn giá
                   </th>
@@ -425,7 +429,7 @@ export function VisitPrescriptionBlock({
                           if (!Number.isFinite(next) || next < 1) return
                           onChange({ ...value, doseCount: next })
                         }}
-                        className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                        className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </td>
                     <td />
@@ -450,6 +454,8 @@ export function VisitPrescriptionBlock({
                           onChange({
                             ...value,
                             usageMethod: v as HerbUsageMethod,
+                            // Đổi cách dùng thì phí tự theo bảng chi phí xử lý thuốc (vẫn sửa tay được)
+                            preparationFee: feeOf(v as HerbUsageMethod),
                           })
                         }
                       >
