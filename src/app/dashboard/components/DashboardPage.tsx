@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { useState, type ErrorInfo } from "react"
+import { ErrorBoundary } from "react-error-boundary"
 
 import { Button } from "@/components/ui/button"
 import { DASHBOARD_WIDGET_KEYS } from "@/constants/dashboard-widgets"
@@ -22,7 +23,20 @@ import { bodySpans, SPAN_CLASS } from "./body-spans"
 import { DashboardSkeleton } from "./DashboardSkeleton"
 import { DashboardHeader } from "./ui/DashboardHeader"
 import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
-import { WidgetErrorBoundary } from "./WidgetErrorBoundary"
+
+/** Thẻ thay cho một ô vẽ lỗi: chỉ ô đó hỏng, cả dashboard vẫn dùng được. */
+const WIDGET_ERROR_FALLBACK = (
+  <div
+    role="alert"
+    className="h-full rounded-[14px] border bg-card p-5 text-sm text-muted-foreground"
+  >
+    Không hiển thị được ô này.
+  </div>
+)
+
+function logWidgetError(error: unknown, info: ErrorInfo) {
+  console.error("Dashboard widget render failed", error, info.componentStack)
+}
 
 /** Chạy hàm của một ô; ô lỗi thì bỏ qua phần đó (ghi log) để một ô hỏng không làm vỡ cả trang. */
 function guard<T>(key: string, fallback: T, run: () => T): T {
@@ -168,11 +182,14 @@ export function DashboardPage() {
                       SPAN_CLASS[spans[index]]
                     )}
                   >
-                    <WidgetErrorBoundary
-                      resetKey={`${period}:${me.dataUpdatedAt}`}
+                    {/* Dữ liệu mới về (đổi kỳ hoặc tải lại) thì thử vẽ lại ô đã lỗi. */}
+                    <ErrorBoundary
+                      fallback={WIDGET_ERROR_FALLBACK}
+                      onError={logWidgetError}
+                      resetKeys={[period, me.dataUpdatedAt]}
                     >
                       <Body input={input} />
-                    </WidgetErrorBoundary>
+                    </ErrorBoundary>
                   </div>
                 ))}
               </div>

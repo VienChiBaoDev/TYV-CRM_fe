@@ -1,9 +1,9 @@
+import copy from "copy-to-clipboard"
 import { Check, Copy } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { copyText } from "@/lib/copy-text"
 
 /** Thời gian biểu tượng "Đã chép" hiện trước khi đổi lại biểu tượng sao chép. */
 const COPIED_ICON_MS = 1500
@@ -26,7 +26,7 @@ export function CopyPhoneButton({
   if (!text) return null
 
   async function handleClick() {
-    if (!(await copyText(text))) {
+    if (!(await copy(text))) {
       toast.error("Không sao chép được số điện thoại")
       return
     }
