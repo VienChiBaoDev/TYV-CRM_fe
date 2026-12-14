@@ -69,7 +69,7 @@ export function MedicineCatalogCombobox({
   }
 
   const listEmptyMessage = !searchKeyword
-    ? "Gõ tên thuốc để tìm trong kho"
+    ? "Gõ tên để tìm trong danh mục vị thuốc"
     : isFetching
       ? "Đang tìm..."
       : "Không tìm thấy thuốc"

@@ -127,8 +127,8 @@ export function MedicinesPage() {
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#e8ece9]">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col p-4">
         <PageHeader
-          title="Quản lý kho thuốc"
-          description="Danh sách thuốc dùng khi kê đơn trong lượt khám"
+          title="Danh mục vị thuốc"
+          description="Danh sách vị thuốc dùng khi kê đơn; liều, tương kỵ, thận trọng dùng để cảnh báo khi kê"
           actions={
             <div className="flex flex-wrap gap-2 max-md:mb-2">
               <Button

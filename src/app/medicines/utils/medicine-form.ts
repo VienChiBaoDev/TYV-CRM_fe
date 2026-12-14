@@ -8,6 +8,16 @@ export function mapMedicineToFormValues(medicine: Medicine): MedicineFormInput {
     unit: medicine.unit,
     unitPrice: medicine.unitPrice,
     category: medicine.category ?? "",
+    scientificName: medicine.scientificName ?? "",
+    natureFlavor: medicine.natureFlavor ?? "",
+    meridians: medicine.meridians ?? "",
+    minDose: medicine.minDose ?? "",
+    maxDose: medicine.maxDose ?? "",
+    incompatibilities: medicine.incompatibilities ?? "",
+    interactions: medicine.interactions ?? "",
+    cautions: medicine.cautions ?? "",
+    pregnancyCaution: medicine.pregnancyCaution ?? false,
+    preparation: medicine.preparation ?? "",
   }
 }
 

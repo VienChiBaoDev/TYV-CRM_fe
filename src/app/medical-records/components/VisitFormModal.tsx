@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button"
 import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import { visitIntakesQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
+import { isPregnantStatus } from "@/app/medical-records/utils/herb-warnings"
 import {
   MODAL_CONFIG,
   buildSelectOptionsWithCurrent,
@@ -86,6 +88,12 @@ export function VisitFormModal() {
     prescriptions,
     updateVisit,
   })
+
+  // Phiếu lâm sàng mới nhất (BE trả theo createdAt giảm dần) quyết định cảnh báo PNCT khi kê đơn
+  const { data: intakes = [] } = useQuery(
+    visitIntakesQueryOptions(activePatient?.id ?? "")
+  )
+  const isPregnant = isPregnantStatus(intakes[0]?.pregnancyStatus)
 
   const { data: clinicOptions = [] } = useQuery(clinicOptionsQueryOptions())
   const locationOptions = useMemo(
@@ -209,6 +217,7 @@ export function VisitFormModal() {
             }
             isSubmittingVisit={isSubmittingVisit}
             aiTools={aiTools}
+            isPregnant={isPregnant}
           />
           <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
           <VisitFollowUpSection

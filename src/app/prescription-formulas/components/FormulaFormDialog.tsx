@@ -184,7 +184,7 @@ export function FormulaFormDialog({
           <div className="mb-3 space-y-2">
             <div>
               <label className="mb-1 block text-[10px] font-medium text-slate-600">
-                Thuốc trong kho
+                Vị thuốc
               </label>
               <MedicineCatalogCombobox
                 selectedMedicine={draft.selectedMedicine}

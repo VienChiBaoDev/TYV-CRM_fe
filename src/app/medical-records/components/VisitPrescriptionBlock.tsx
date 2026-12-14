@@ -1,8 +1,14 @@
 import { useState } from "react"
-import { X } from "lucide-react"
+import { useQueries, useQueryClient } from "@tanstack/react-query"
+import { TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
 import type { Medicine } from "@/app/medicines/types/medicine"
+import {
+  medicineDetailQueryOptions,
+  medicineKeys,
+} from "@/app/medicines/queries/medicine-query"
+import { getHerbWarnings } from "@/app/medical-records/utils/herb-warnings"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   HERB_DECOCTION_ORDER_OPTIONS,
@@ -49,6 +55,8 @@ interface VisitPrescriptionBlockProps {
   canRemove: boolean
   onChange: (next: VisitPrescription) => void
   onRemove: () => void
+  /** Phiếu lâm sàng mới nhất ghi đang/nghi mang thai */
+  isPregnant?: boolean
 }
 
 export function VisitPrescriptionBlock({
@@ -57,6 +65,7 @@ export function VisitPrescriptionBlock({
   canRemove,
   onChange,
   onRemove,
+  isPregnant = false,
 }: VisitPrescriptionBlockProps) {
   const [isApplyingFormula, setIsApplyingFormula] = useState(false)
   const [selectedMedicine, setSelectedMedicine] = useState<Medicine | null>(
@@ -102,6 +111,33 @@ export function VisitPrescriptionBlock({
     preparationFee: value.preparationFee,
   })
   const showPrescriptionTotal = hasPricedHerbs(herbs)
+
+  // Thông tin danh mục (liều, tương kỵ, PNCT) của các vị đã kê, để cảnh báo
+  const queryClient = useQueryClient()
+  const medicineIds = [
+    ...new Set(herbs.flatMap((herb) => herb.medicineId ?? [])),
+  ]
+  const medicineResults = useQueries({
+    queries: medicineIds.map((id) => medicineDetailQueryOptions(id)),
+  })
+  const medicineById = new Map<string, Medicine>()
+  medicineResults.forEach((result) => {
+    if (result.data) medicineById.set(result.data.id, result.data)
+  })
+  if (selectedMedicine) medicineById.set(selectedMedicine.id, selectedMedicine)
+  // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi bấm "Thêm vị"
+  const herbsWithDraft =
+    selectedMedicine && canAddHerb
+      ? [
+          ...herbs,
+          buildHerbFromMedicine(selectedMedicine, quantityNumber, {
+            decoctionOrder: tempHerbDecoctionOrder,
+          }),
+        ]
+      : herbs
+  const herbWarnings = getHerbWarnings(herbsWithDraft, medicineById, isPregnant)
+  const draftWarnings =
+    herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
 
   const resetDraft = () => {
     setSelectedMedicine(null)
@@ -200,7 +236,7 @@ export function VisitPrescriptionBlock({
         <div className="mb-3 space-y-2">
           <div>
             <label className="mb-1 block text-[10px] font-medium text-slate-600">
-              Thuốc trong kho
+              Vị thuốc
             </label>
             <MedicineCatalogCombobox
               selectedMedicine={selectedMedicine}
@@ -211,6 +247,10 @@ export function VisitPrescriptionBlock({
                 }
               }}
               onSelectMedicine={(medicine) => {
+                queryClient.setQueryData(
+                  medicineKeys.detail(medicine.id),
+                  medicine
+                )
                 setSelectedMedicine(medicine)
                 if (!tempHerbQuantity) setTempHerbQuantity(1)
               }}
@@ -324,6 +364,20 @@ export function VisitPrescriptionBlock({
           <p className="mb-3 text-[10px] text-slate-500">
             Đơn giá: {formatPrice(selectedMedicine.unitPrice)} đ/
             {selectedMedicine.unit}
+            {selectedMedicine.minDose != null ||
+            selectedMedicine.maxDose != null
+              ? ` · Liều: ${selectedMedicine.minDose ?? "?"} – ${selectedMedicine.maxDose ?? "?"} g`
+              : ""}
+          </p>
+        )}
+
+        {draftWarnings.length > 0 && (
+          <p
+            role="alert"
+            className="mb-3 flex items-center gap-1 text-[11px] font-semibold text-red-600"
+          >
+            <TriangleAlert className="size-3.5 shrink-0" />
+            {draftWarnings.join(" · ")}
           </p>
         )}
 
@@ -348,14 +402,29 @@ export function VisitPrescriptionBlock({
               <tbody>
                 {herbs.map((herb, herbIndex) => {
                   const lineTotal = getHerbLineTotal(herb)
+                  const warnings = herbWarnings[herbIndex]
 
                   return (
                     <tr
                       key={`${herb.medicineId ?? herb.name}-${herbIndex}`}
-                      className="border-t border-slate-100"
+                      className={
+                        warnings.length > 0
+                          ? "border-t border-red-100 bg-red-50"
+                          : "border-t border-slate-100"
+                      }
                     >
                       <td className="px-2.5 py-2 font-medium text-slate-800">
-                        {herb.name}
+                        <span
+                          className={warnings.length > 0 ? "text-red-700" : ""}
+                        >
+                          {herb.name}
+                        </span>
+                        {warnings.length > 0 && (
+                          <span className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-red-600">
+                            <TriangleAlert className="mt-px size-3 shrink-0" />
+                            {warnings.join(" · ")}
+                          </span>
+                        )}
                       </td>
                       <td className="px-2.5 py-2 text-right font-mono text-slate-700">
                         {herb.quantity != null && herb.unit
