@@ -3,8 +3,10 @@ import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 
 import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
+import { FormCheckbox } from "@/components/FieldCustom/FormCheckbox"
 import { FormInput } from "@/components/FieldCustom/FormInput"
 import { FormSelect } from "@/components/FieldCustom/FormSelect"
+import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { Form } from "@/components/ui/form"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
@@ -70,7 +72,7 @@ export function MedicineDialog({
       onSubmit={handleSave}
       loading={form.formState.isSubmitting}
       submitText={mode === MODAL_MODE.ADD ? "Thêm mới" : "Lưu"}
-      contentClassName="sm:max-w-[640px]"
+      contentClassName="sm:max-w-[760px]"
     >
       <Form {...form}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -104,6 +106,81 @@ export function MedicineDialog({
             name="category"
             label="Loại thuốc"
             placeholder="VD: Thảo dược (có thể để trống)"
+          />
+
+          <FormInput
+            control={form.control}
+            name="scientificName"
+            label="Tên khoa học"
+            placeholder="VD: Radix Bupleuri"
+          />
+
+          <FormInput
+            control={form.control}
+            name="natureFlavor"
+            label="Tính vị"
+            placeholder="VD: Đắng, hơi hàn"
+          />
+
+          <FormInput
+            control={form.control}
+            name="meridians"
+            label="Quy kinh"
+            placeholder="VD: Can, Đởm"
+          />
+
+          <FormInput
+            control={form.control}
+            name="minDose"
+            type="number"
+            label="Liều min (g)"
+            placeholder="Để trống nếu không giới hạn"
+          />
+
+          <FormInput
+            control={form.control}
+            name="maxDose"
+            type="number"
+            label="Liều max (g)"
+            placeholder="Để trống nếu không giới hạn"
+          />
+
+          <FormInput
+            control={form.control}
+            name="incompatibilities"
+            label="Tương kỵ"
+            placeholder="Tên các vị kỵ, cách nhau dấu phẩy. VD: Cam thảo, Lê lô"
+            className="sm:col-span-2"
+          />
+
+          <FormTextarea
+            control={form.control}
+            name="interactions"
+            label="Tương tác"
+            rows={2}
+            className="sm:col-span-2"
+          />
+
+          <FormTextarea
+            control={form.control}
+            name="cautions"
+            label="Thận trọng"
+            rows={2}
+            className="sm:col-span-2"
+          />
+
+          <FormCheckbox
+            control={form.control}
+            name="pregnancyCaution"
+            label="Thận trọng với phụ nữ có thai (cảnh báo khi kê đơn)"
+            className="sm:col-span-2"
+          />
+
+          <FormTextarea
+            control={form.control}
+            name="preparation"
+            label="Bào chế"
+            rows={2}
             className="sm:col-span-2"
           />
         </div>

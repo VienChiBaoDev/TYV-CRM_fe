@@ -11,6 +11,7 @@ interface Props {
   onAdd: () => void
   isSubmittingVisit: boolean
   aiTools: ReturnType<typeof useVisitAiTools>
+  isPregnant?: boolean
 }
 
 export function VisitPrescriptionsSection({
@@ -19,6 +20,7 @@ export function VisitPrescriptionsSection({
   onAdd,
   isSubmittingVisit,
   aiTools,
+  isPregnant,
 }: Props) {
   const { isSuggestingAi, aiRationale, handleAiSuggest } = aiTools
 
@@ -53,6 +55,7 @@ export function VisitPrescriptionsSection({
             index={index}
             value={prescription}
             canRemove={prescriptions.length > 1}
+            isPregnant={isPregnant}
             onChange={(next) =>
               onChange(
                 prescriptions.map((item, i) => (i === index ? next : item))

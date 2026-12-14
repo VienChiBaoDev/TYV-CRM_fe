@@ -1,8 +1,14 @@
 import { useState } from "react"
-import { X } from "lucide-react"
+import { useQueries, useQueryClient } from "@tanstack/react-query"
+import { Info, TriangleAlert, X } from "lucide-react"
 import { toast } from "sonner"
 import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
 import type { Medicine } from "@/app/medicines/types/medicine"
+import {
+  medicineDetailQueryOptions,
+  medicineKeys,
+} from "@/app/medicines/queries/medicine-query"
+import { getHerbWarnings } from "@/app/medical-records/utils/herb-warnings"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   HERB_DECOCTION_ORDER_OPTIONS,
@@ -20,6 +26,8 @@ import {
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
   buildHerbFromMedicine,
+  getDefaultPrescribeUnit,
+  getPrescribableUnits,
   normalizeDoseCount,
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
@@ -43,12 +51,25 @@ const selectTriggerClassName = "mt-1 h-8 w-full text-xs shadow-xs"
 const inputClassName =
   "border-slate-250 mt-1 w-full rounded-lg border px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
 
+// Ghi chú chữ tự do trong danh mục: máy không tự đối chiếu được nên hiện cho bác sĩ tự đánh giá
+function getMedicineNote(medicine: Medicine | undefined): string {
+  if (!medicine) return ""
+  return [
+    medicine.cautions && `Thận trọng: ${medicine.cautions}`,
+    medicine.interactions && `Tương tác: ${medicine.interactions}`,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
 interface VisitPrescriptionBlockProps {
   index: number
   value: VisitPrescription
   canRemove: boolean
   onChange: (next: VisitPrescription) => void
   onRemove: () => void
+  /** Phiếu lâm sàng mới nhất ghi đang/nghi mang thai */
+  isPregnant?: boolean
 }
 
 export function VisitPrescriptionBlock({
@@ -57,12 +78,14 @@ export function VisitPrescriptionBlock({
   canRemove,
   onChange,
   onRemove,
+  isPregnant = false,
 }: VisitPrescriptionBlockProps) {
   const [isApplyingFormula, setIsApplyingFormula] = useState(false)
   const [selectedMedicine, setSelectedMedicine] = useState<Medicine | null>(
     null
   )
   const [tempHerbQuantity, setTempHerbQuantity] = useState<number | "">("")
+  const [tempHerbUnit, setTempHerbUnit] = useState("")
   const [tempHerbDecoctionOrder, setTempHerbDecoctionOrder] =
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
@@ -74,10 +97,18 @@ export function VisitPrescriptionBlock({
   const quantityNumber = Number(tempHerbQuantity)
   const canAddHerb =
     !!selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
-  const previewLineTotal =
+  const draftHerb =
     selectedMedicine && canAddHerb
-      ? selectedMedicine.unitPrice * quantityNumber
-      : 0
+      ? buildHerbFromMedicine(selectedMedicine, quantityNumber, {
+          unit: tempHerbUnit,
+          decoctionOrder: tempHerbDecoctionOrder,
+          decoctionPrep: tempHerbNote,
+        })
+      : null
+  const previewLineTotal = draftHerb?.lineTotal ?? 0
+  const unitOptions = selectedMedicine
+    ? getPrescribableUnits(selectedMedicine.unit)
+    : []
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
   const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
@@ -103,6 +134,26 @@ export function VisitPrescriptionBlock({
   })
   const showPrescriptionTotal = hasPricedHerbs(herbs)
 
+  // Thông tin danh mục (liều, tương kỵ, PNCT) của các vị đã kê, để cảnh báo
+  const queryClient = useQueryClient()
+  const medicineIds = [
+    ...new Set(herbs.flatMap((herb) => herb.medicineId ?? [])),
+  ]
+  const medicineResults = useQueries({
+    queries: medicineIds.map((id) => medicineDetailQueryOptions(id)),
+  })
+  const medicineById = new Map<string, Medicine>()
+  medicineResults.forEach((result) => {
+    if (result.data) medicineById.set(result.data.id, result.data)
+  })
+  if (selectedMedicine) medicineById.set(selectedMedicine.id, selectedMedicine)
+  // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi bấm "Thêm vị"
+  const herbsWithDraft = draftHerb ? [...herbs, draftHerb] : herbs
+  const herbWarnings = getHerbWarnings(herbsWithDraft, medicineById, isPregnant)
+  const selectedNote = getMedicineNote(selectedMedicine ?? undefined)
+  const draftWarnings =
+    herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
+
   const resetDraft = () => {
     setSelectedMedicine(null)
     setTempHerbQuantity("")
@@ -127,12 +178,8 @@ export function VisitPrescriptionBlock({
   }
 
   const addHerb = () => {
-    if (!selectedMedicine || !canAddHerb) return
-    const herb = buildHerbFromMedicine(selectedMedicine, quantityNumber, {
-      decoctionOrder: tempHerbDecoctionOrder,
-      decoctionPrep: tempHerbNote,
-    })
-    onChange({ ...value, herbs: [...herbs, herb] })
+    if (!draftHerb) return
+    onChange({ ...value, herbs: [...herbs, draftHerb] })
     resetDraft()
   }
 
@@ -200,7 +247,7 @@ export function VisitPrescriptionBlock({
         <div className="mb-3 space-y-2">
           <div>
             <label className="mb-1 block text-[10px] font-medium text-slate-600">
-              Thuốc trong kho
+              Vị thuốc
             </label>
             <MedicineCatalogCombobox
               selectedMedicine={selectedMedicine}
@@ -211,7 +258,12 @@ export function VisitPrescriptionBlock({
                 }
               }}
               onSelectMedicine={(medicine) => {
+                queryClient.setQueryData(
+                  medicineKeys.detail(medicine.id),
+                  medicine
+                )
                 setSelectedMedicine(medicine)
+                setTempHerbUnit(getDefaultPrescribeUnit(medicine.unit))
                 if (!tempHerbQuantity) setTempHerbQuantity(1)
               }}
             />
@@ -241,9 +293,27 @@ export function VisitPrescriptionBlock({
               <label className="mb-1 block text-[10px] font-medium text-slate-600">
                 Đơn vị
               </label>
-              <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
-                {selectedMedicine?.unit ?? "—"}
-              </div>
+              {unitOptions.length > 1 ? (
+                <Select value={tempHerbUnit} onValueChange={setTempHerbUnit}>
+                  <SelectTrigger
+                    aria-label="Đơn vị kê"
+                    className="h-8 w-full text-xs shadow-xs"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {unitOptions.map((unit) => (
+                      <SelectItem key={unit} value={unit} className="text-xs">
+                        {unit}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
+                  {selectedMedicine?.unit ?? "—"}
+                </div>
+              )}
             </div>
 
             <div>
@@ -324,6 +394,30 @@ export function VisitPrescriptionBlock({
           <p className="mb-3 text-[10px] text-slate-500">
             Đơn giá: {formatPrice(selectedMedicine.unitPrice)} đ/
             {selectedMedicine.unit}
+            {draftHerb && draftHerb.unit !== selectedMedicine.unit
+              ? ` (= ${formatPrice(draftHerb.unitPrice ?? 0)} đ/${draftHerb.unit})`
+              : ""}
+            {selectedMedicine.minDose != null ||
+            selectedMedicine.maxDose != null
+              ? ` · Liều: ${selectedMedicine.minDose ?? "?"} – ${selectedMedicine.maxDose ?? "?"} g`
+              : ""}
+          </p>
+        )}
+
+        {selectedNote && (
+          <p className="mb-3 flex items-start gap-1 text-[11px] font-medium text-amber-700">
+            <Info className="mt-px size-3.5 shrink-0" />
+            {selectedNote}
+          </p>
+        )}
+
+        {draftWarnings.length > 0 && (
+          <p
+            role="alert"
+            className="mb-3 flex items-center gap-1 text-[11px] font-semibold text-red-600"
+          >
+            <TriangleAlert className="size-3.5 shrink-0" />
+            {draftWarnings.join(" · ")}
           </p>
         )}
 
@@ -348,14 +442,40 @@ export function VisitPrescriptionBlock({
               <tbody>
                 {herbs.map((herb, herbIndex) => {
                   const lineTotal = getHerbLineTotal(herb)
+                  const warnings = herbWarnings[herbIndex]
+                  const note = getMedicineNote(
+                    herb.medicineId
+                      ? medicineById.get(herb.medicineId)
+                      : undefined
+                  )
 
                   return (
                     <tr
                       key={`${herb.medicineId ?? herb.name}-${herbIndex}`}
-                      className="border-t border-slate-100"
+                      className={
+                        warnings.length > 0
+                          ? "border-t border-red-100 bg-red-50"
+                          : "border-t border-slate-100"
+                      }
                     >
                       <td className="px-2.5 py-2 font-medium text-slate-800">
-                        {herb.name}
+                        <span
+                          className={warnings.length > 0 ? "text-red-700" : ""}
+                        >
+                          {herb.name}
+                        </span>
+                        {warnings.length > 0 && (
+                          <span className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-red-600">
+                            <TriangleAlert className="mt-px size-3 shrink-0" />
+                            {warnings.join(" · ")}
+                          </span>
+                        )}
+                        {note && (
+                          <span className="mt-0.5 flex items-start gap-1 text-[10px] font-normal text-amber-700">
+                            <Info className="mt-px size-3 shrink-0" />
+                            {note}
+                          </span>
+                        )}
                       </td>
                       <td className="px-2.5 py-2 text-right font-mono text-slate-700">
                         {herb.quantity != null && herb.unit

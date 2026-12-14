@@ -125,8 +125,12 @@ export function MedicineImportDialog({
         </div>
 
         <p className="text-sm text-slate-500">
-          Cột bắt buộc: <strong>Tên thuốc</strong>, <strong>Đơn vị</strong>,{" "}
-          <strong>Giá / đơn vị</strong>. Loại thuốc có thể để trống.
+          Cột bắt buộc: <strong>Tên vị thuốc</strong>, <strong>Đơn giá</strong>.
+          Đơn vị để trống sẽ là <strong>kg</strong>. Các cột Tên khoa học, Tính
+          vị, Quy kinh, Liều min (g), Liều max (g), Tương kỵ, Tương tác, Thận
+          trọng, Bào chế có thể để trống. Tương kỵ ghi tên vị, cách nhau dấu
+          phẩy; Thận trọng có chữ &quot;PNCT&quot; hoặc &quot;có thai&quot; sẽ
+          được đánh dấu cảnh báo phụ nữ có thai.
         </p>
 
         {parseResult ? (

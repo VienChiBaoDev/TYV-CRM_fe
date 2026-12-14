@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 
@@ -14,6 +14,7 @@ import {
 } from "@/app/medical-records/hooks/use-patient-service-mutations"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import { patientServicesQueryOptions } from "@/app/medical-records/queries/patient-service-query"
+import { PHARMACY_SERVICE_CODE } from "@/app/medical-records/mappers/map-patient-service-to-treatment-item"
 import {
   PATIENT_SERVICE_MODE,
   type PatientServiceFormValues,
@@ -22,7 +23,14 @@ import {
 import { AddPatientServiceDialog } from "./AddPatientServiceDialog"
 import { PatientServiceTableColumns } from "./patient-service-table-columns"
 
-export default function PatientServices() {
+interface PatientServicesProps {
+  /** Nội dung bên trái thanh công cụ (vd: tab chuyển Dịch vụ / Buổi điều trị) */
+  toolbarStart?: ReactNode
+}
+
+export default function PatientServices({
+  toolbarStart,
+}: PatientServicesProps) {
   const { patientId = "" } = useParams()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingService, setEditingService] = useState<PatientService | null>(
@@ -35,8 +43,12 @@ export default function PatientServices() {
     null
   )
 
-  const { data: services = [], isLoading } = useQuery(
+  const { data: allServices = [], isLoading } = useQuery(
     patientServicesQueryOptions(patientId)
+  )
+  // Đơn thuốc chỉ thu tiền ở tab Thanh toán (API dùng chung nên lọc tại đây)
+  const services = allServices.filter(
+    (service) => service.serviceCode !== PHARMACY_SERVICE_CODE
   )
 
   const createMutation = useCreatePatientServiceMutation(patientId)
@@ -117,8 +129,9 @@ export default function PatientServices() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-md border border-gray-200 bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-4 py-3">
+        {toolbarStart}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" onClick={handleOpenCreate}>
             Thêm mới
           </Button>

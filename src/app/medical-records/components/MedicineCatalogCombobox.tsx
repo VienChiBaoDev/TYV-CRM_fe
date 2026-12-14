@@ -54,7 +54,8 @@ export function MedicineCatalogCombobox({
     enabled: open && searchKeyword.length > 0,
   })
 
-  const medicines = data?.data ?? []
+  // Chưa gõ thì không hiện: cache trang Danh mục (page 1, không search) trùng khoá với ô này
+  const medicines = searchKeyword ? (data?.data ?? []) : []
 
   const handleSelect = (medicine: Medicine) => {
     onChange(medicine.id)
@@ -69,7 +70,7 @@ export function MedicineCatalogCombobox({
   }
 
   const listEmptyMessage = !searchKeyword
-    ? "Gõ tên thuốc để tìm trong kho"
+    ? "Gõ tên để tìm trong danh mục vị thuốc"
     : isFetching
       ? "Đang tìm..."
       : "Không tìm thấy thuốc"
