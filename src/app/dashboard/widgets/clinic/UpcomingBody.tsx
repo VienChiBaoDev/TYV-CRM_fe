@@ -64,13 +64,13 @@ export function UpcomingBody({ input }: { input: WidgetInput }) {
                 <TableHead className={cn(TABLE_HEAD_CLASS, "w-[72px]")}>
                   Giờ
                 </TableHead>
-                <TableHead className={TABLE_HEAD_CLASS}>Khách</TableHead>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[28%]")}>
+                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[35.5%]")}>
+                  Khách
+                </TableHead>
+                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[30%]")}>
                   Bác sĩ
                 </TableHead>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[132px]")}>
-                  Trạng thái
-                </TableHead>
+                <TableHead className={TABLE_HEAD_CLASS}>Trạng thái</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

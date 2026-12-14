@@ -847,7 +847,7 @@ Mọi danh sách trong thẻ dashboard theo cùng một quy tắc. Chi tiết v�
   - **‹ trang/số trang ›** (nút 36px, khoá ở hai đầu) khi không có trang riêng.
 - Đổi tab hoặc gõ ô tìm thì về trang 1.
 - **Hai thẻ cạnh nhau cao bằng nhau**, rộng 2:1 (biểu đồ hàng gọn của bác sĩ là 2:1:1); từ `xl` nằm cạnh nhau, hẹp hơn thì xếp chồng.
-- **Cột co dãn**: bảng `table-fixed`; cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
+- **Cột co dãn**: bảng `table-fixed`; cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Bảng chỉ có vài cột ngắn thì đặt % cho cả cột tên lẫn cột phụ để chỗ dư ở màn rộng chia đều cho các cột, không dồn thành một khoảng trống lớn sau cột tên (ví dụ `clinic-upcoming`: Khách 35,5%, Bác sĩ 30%, Giờ 72px, Trạng thái lấy phần còn lại; bảng vẫn vừa thẻ 598px ở 1280px). Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
 
 | Màn hình | Danh sách                          | Số dòng            | Đáy                               |
 | -------- | ---------------------------------- | ------------------ | --------------------------------- |
@@ -920,9 +920,9 @@ function ExampleListCard({ rows, total }: { rows: Row[]; total: number }) {
 - Đặt hai thẻ cạnh nhau trong `<CardRow>`. Thẻ nằm trong `Tabs` cần `className="h-full"` trên `SectionCard` và mỗi `TabsContent` là `className="flex min-h-0 flex-1 flex-col"`, nếu không thanh đáy nổi lên giữa thẻ khi thẻ bên cạnh cao hơn.
 - Danh sách chỉ có link "Xem tất cả →" vẫn dùng `usePagedRows` để lấy `PAGE_SIZE` dòng đầu, chỉ là không gọi `next`, `prev`.
 - Bảng thấp hơn khung (trang cuối ít dòng) thì phần dư để trống; `FixedList` đã giữ chiều cao nên không đặt chiều cao riêng cho bảng.
-- Bảng phải vừa thẻ ở 1280px (thẻ 2/3 hàng rộng khoảng 598px) mà không cuộn ngang: `minWidthClass` của bảng nhỏ hơn 598px (520 đến 560px), và cột chữ phụ đặt `%` nhỏ.
+- Bảng phải vừa thẻ ở 1280px (thẻ 2/3 hàng rộng khoảng 598px) mà không cuộn ngang: `minWidthClass` của bảng nhỏ hơn 598px (520 đến 580px), và cột chữ phụ đặt `%` nhỏ.
 - Ba chỗ chọn bố cục riêng để giữ điều kiện đó (đổi thì kiểm lại ở 1280px):
-  - Cố vấn, "Khách tôi đang chăm sóc": cột "Gói đang chạy" chỉ hiện từ 1800px (gói đã có ở thẻ "Gói dịch vụ đang chạy" ngay trên) và "Đơn thuốc gần nhất" chỉ hiện từ 1536px; hẹp hơn `xl` thẻ chiếm cả hàng nên hiện đủ 7 cột (`MY_PATIENTS_MIN_WIDTH_CLASS` đổi theo số cột đang hiện).
+  - Cố vấn, "Khách tôi đang chăm sóc": không ẩn cột nào ở mọi bề rộng từ 1280px (không có mốc 1536 / 1800 nữa). Bảng có 4 cột, ô phụ xếp hai dòng trong dòng 56px: "Khách · gói đang chạy" (dòng một là tên, dòng hai là mã, gói đầu "{dịch vụ} {còn}/{tổng}" và "+n gói" nếu có nhiều gói), "Số điện thoại", "Khám · hẹn" (hai dòng "Khám {ngày}" hoặc "Hôm nay · {bước}", và "Hẹn {giờ dd/MM}"), "Tái khám · thuốc" (nhãn tái khám, rồi nhãn đơn thuốc gần nhất kèm ngày). Bề rộng các cột (% tổng 100) và `MY_PATIENTS_MIN_WIDTH_CLASS` nằm cùng một chỗ ở `widgets/advisor/my-patients-layout.ts`. Ở 1280px tên rất dài và tên gói bị cắt "…" (số buổi và "+n gói" luôn hiện, `title` liệt kê mọi gói); từ 1440px hầu hết tên không bị cắt.
   - Cố vấn, "Cần gọi tái khám": ngày hẹn tái khám và nhãn tình trạng xếp hai dòng trong cột "Tái khám".
   - Dược sĩ, "Phiếu cần xử lý": nhãn trạng thái và nút thao tác xếp dọc trong cùng cột "Trạng thái"; dòng có nút cao 72px (`QUEUE_ROW_HEIGHT_WITH_ACTION`), người không có `pharmacy:fulfill` thì dòng 56px.
 

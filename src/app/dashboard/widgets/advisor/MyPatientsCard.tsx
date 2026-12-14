@@ -8,11 +8,8 @@ import { ListFooter } from "../../components/ui/ListFooter"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
-import {
-  ADVISOR_PAGE_SIZE,
-  filterPatients,
-  MY_PATIENTS_MIN_WIDTH_CLASS,
-} from "./advisor-stats"
+import { ADVISOR_PAGE_SIZE, filterPatients } from "./advisor-stats"
+import { MY_PATIENTS_MIN_WIDTH_CLASS } from "./my-patients-layout"
 import { MyPatientsTable } from "./MyPatientsTable"
 
 /**
