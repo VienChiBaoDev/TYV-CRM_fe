@@ -16,11 +16,16 @@ import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { createPharmacyQueueColumns } from "./pharmacy-queue-table-columns"
-import {
-  QUEUE_PAGE_SIZE,
-  QUEUE_ROW_CLASS_WITH_ACTION,
-  QUEUE_ROW_HEIGHT_WITH_ACTION,
-} from "./pharmacy-layout"
+
+/** Số dòng của "Phiếu cần xử lý" (spec dashboard 5.8). */
+const QUEUE_PAGE_SIZE = 6
+
+/**
+ * Dòng của "Phiếu cần xử lý": có nút thao tác thì cao 72px (nhãn trạng thái xếp trên nút 36px trong cùng một ô,
+ * để bảng vừa thẻ ở 1280px); không có nút thì 56px như các bảng khác.
+ */
+const QUEUE_ROW_HEIGHT_WITH_ACTION = 72
+const QUEUE_ROW_CLASS_WITH_ACTION = "h-[72px]"
 
 /**
  * "Phiếu cần xử lý": hàng chờ của cơ sở, báo sớm nhất trước. 6 dòng đầu, đáy có link "Xem tất cả →" sang trang Phiếu đóng gói

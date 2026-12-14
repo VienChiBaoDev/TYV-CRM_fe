@@ -10,9 +10,11 @@ import {
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { WidgetInput } from "../types"
-import { CLINIC_UPCOMING_PAGE_SIZE } from "./clinic-layout"
 import { QueryGate } from "./QueryGate"
 import { UPCOMING_APPOINTMENT_COLUMNS } from "./upcoming-table-columns"
+
+/** Số dòng của "Khách sắp đến" (spec dashboard 5.8). */
+const CLINIC_UPCOMING_PAGE_SIZE = 6
 
 /** Khung chờ của danh sách: tiêu đề bảng, 6 dòng và thanh đáy. */
 const SKELETON_HEIGHT =

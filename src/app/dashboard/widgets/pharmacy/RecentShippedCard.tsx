@@ -7,11 +7,13 @@ import { ListFooter } from "../../components/ui/ListFooter"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { ClinicPharmacyData } from "../../types/dashboard"
-import {
-  RECENT_ROW_CLASS,
-  RECENT_ROW_HEIGHT,
-  RECENT_SHIPPED_PAGE_SIZE,
-} from "./pharmacy-layout"
+
+/** Số dòng của "Đã gửi gần đây" (spec dashboard 5.8). */
+const RECENT_SHIPPED_PAGE_SIZE = 5
+
+/** Dòng của "Đã gửi gần đây": tên khách và "mã · bài thuốc" hai dòng, giờ gửi bên phải. */
+const RECENT_ROW_HEIGHT = 44
+const RECENT_ROW_CLASS = "h-11"
 
 /**
  * "Đã gửi gần đây": 5 phiếu gửi mới nhất (BE chỉ trả đúng 5), mỗi phiếu một dòng cố định; đáy có link "Xem tất cả →" sang trang

@@ -2,7 +2,9 @@ import { DayBarChart } from "../../components/ui/DayBarChart"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 import { describeDaySeries } from "../format"
-import { SHIPPED_CHART_HEIGHT } from "./pharmacy-layout"
+
+/** Chiều cao tối thiểu của biểu đồ gửi 7 ngày (thẻ giãn theo cột trái). */
+const SHIPPED_CHART_HEIGHT = 140
 
 /** "Phiếu đã gửi, 7 ngày gần nhất": cột hôm nay đậm; biểu đồ lấy phần cao còn lại của cột phải, tối thiểu 140px. */
 export function ShippedChartCard({
