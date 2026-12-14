@@ -70,7 +70,8 @@ export default function PatientServices() {
     }
   }
 
-  const handleSaveService = (values: PatientServiceFormValues) => {
+  const handleSaveService = (items: PatientServiceFormValues[]) => {
+    const [values] = items
     if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
       applyComboMutation.mutate(values, {
         onSuccess: () => handleDialogOpenChange(false),
@@ -88,7 +89,7 @@ export default function PatientServices() {
       return
     }
 
-    createMutation.mutate(values, {
+    createMutation.mutate(items, {
       onSuccess: () => handleDialogOpenChange(false),
     })
   }

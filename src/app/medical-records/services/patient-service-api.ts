@@ -15,13 +15,14 @@ export async function fetchPatientServices(
   return data
 }
 
-export async function createPatientService(
+/** Thêm một hoặc nhiều dịch vụ lẻ; BE ghi cùng một transaction. */
+export async function createPatientServices(
   patientId: string,
-  payload: CreatePatientServicePayload
-): Promise<PatientServiceApi> {
-  const { data } = await httpService.post<PatientServiceApi>(
-    API_PATHS.patientServices.create(patientId),
-    payload
+  items: CreatePatientServicePayload[]
+): Promise<PatientServiceApi[]> {
+  const { data } = await httpService.post<PatientServiceApi[]>(
+    API_PATHS.patientServices.createMany(patientId),
+    { items }
   )
   return data
 }

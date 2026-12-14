@@ -24,7 +24,11 @@ export function useCreatePatientPaymentMutation(patientId: string) {
       selectedItems,
     }: {
       values: PatientPaymentFormValues
-      selectedItems: { item: UnpaidPaymentItem; collectAmount: number }[]
+      selectedItems: {
+      item: UnpaidPaymentItem
+      collectAmount: number
+      discountAmount: number
+    }[]
     }) =>
       createPatientPayment(
         patientId,
