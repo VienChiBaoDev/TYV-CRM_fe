@@ -5,7 +5,8 @@ import {
 } from "@/components/FieldCustom/FormSelect"
 import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
 import { Button } from "@/components/ui/button"
-import { Form } from "@/components/ui/form"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Form, FormField } from "@/components/ui/form"
 import type { ConsumableOptionApi } from "@/app/consumables/services/consumable-api"
 import type { TreatmentServiceItem } from "@/app/medical-records/mappers/map-patient-service-to-treatment-item"
 import type {
@@ -20,6 +21,7 @@ import {
   fieldClassName,
   INFO_TABS,
   labelClassName,
+  PRE_PROCEDURE_CHECKLIST,
 } from "./treatment-action.constants"
 import { buildSessionSteps } from "./treatment-session-steps"
 import type {
@@ -124,24 +126,61 @@ export default function TreatmentActionFormPanel({
               />
             </div>
 
-            <FormTextarea
+            {/* Thay cho "Nội dung kế tiếp" + "Ghi chú": 2 trường đó vẫn giữ trong form để không xoá dữ liệu cũ khi lưu */}
+            <FormField
               control={form.control}
-              name="nextContent"
-              label="Nội dung kế tiếp"
-              placeholder="eg .nội dung kế tiếp"
-              rows={5}
-              labelClassName={labelClassName}
-              textareaClassName={fieldClassName}
-            />
+              name="checklist"
+              render={({ field }) => {
+                const checkedKeys = field.value ?? []
+                const checkedCount = PRE_PROCEDURE_CHECKLIST.filter((item) =>
+                  checkedKeys.includes(item.key)
+                ).length
+                const toggle = (key: string, checked: boolean) =>
+                  field.onChange(
+                    checked
+                      ? [...checkedKeys, key]
+                      : checkedKeys.filter((value) => value !== key)
+                  )
 
-            <FormTextarea
-              control={form.control}
-              name="note"
-              label="Ghi chú"
-              placeholder="eg .ghi chú"
-              rows={5}
-              labelClassName={labelClassName}
-              textareaClassName={fieldClassName}
+                return (
+                  <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+                    <legend className="sr-only">
+                      Checklist trước thủ thuật
+                    </legend>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-emerald-900">
+                        Checklist trước thủ thuật
+                      </h3>
+                      <span
+                        className={cn(
+                          "text-xs font-semibold",
+                          checkedCount === PRE_PROCEDURE_CHECKLIST.length
+                            ? "text-emerald-700"
+                            : "text-slate-500"
+                        )}
+                      >
+                        Đã kiểm {checkedCount}/{PRE_PROCEDURE_CHECKLIST.length}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {PRE_PROCEDURE_CHECKLIST.map((item) => (
+                        <label
+                          key={item.key}
+                          className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                        >
+                          <Checkbox
+                            checked={checkedKeys.includes(item.key)}
+                            onChange={(event) =>
+                              toggle(item.key, event.target.checked)
+                            }
+                          />
+                          {item.label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )
+              }}
             />
 
             {detailTreatment && (

@@ -157,6 +157,7 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
       form.setValue("treatmentContent", existing.treatmentContent)
       form.setValue("note", existing.note ?? "")
       form.setValue("nextContent", existing.nextContent ?? "")
+      form.setValue("checklist", existing.checklist ?? [])
       form.setValue(
         "nextTreatmentDate",
         parseDisplayDatetimeToIsoDate(existing.nextTreatmentDate ?? "")
@@ -166,6 +167,7 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
       form.setValue("treatmentContent", "")
       form.setValue("note", "")
       form.setValue("nextContent", "")
+      form.setValue("checklist", [])
       form.setValue("nextTreatmentDate", "")
       consumableFieldArray.replace([])
     }

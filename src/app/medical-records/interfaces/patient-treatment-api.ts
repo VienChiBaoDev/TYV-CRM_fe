@@ -33,6 +33,7 @@ export interface TreatmentSessionApi {
   note: string | null
   nextContent: string | null
   nextTreatmentDate: string | null
+  checklist: string[]
   performedAt: string
   performedByName: string | null
   images: TreatmentSessionImageApi[]
