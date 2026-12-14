@@ -74,11 +74,9 @@ function SelectContent({
   align = "center",
   sideOffset = 4,
   usePortal = true,
-  disableOutsidePointerEvents: _disableOutsidePointerEvents,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   usePortal?: boolean
-  disableOutsidePointerEvents?: boolean
 }) {
   const content = (
     <SelectPrimitive.Content

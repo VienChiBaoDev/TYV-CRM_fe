@@ -31,16 +31,16 @@ function formatDuration(from: string, to: string): string {
   return `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`
 }
 
-/** Các mốc của khách trong lần khám và thời gian giữa hai mốc. */
+/** Các mốc của khách quanh phiếu lâm sàng và thời gian giữa hai mốc. */
 export function ClinicalJourney({
   patientId,
-  visitId,
+  intakeId,
 }: {
   patientId: string
-  visitId: string
+  intakeId: string
 }) {
   const { data: steps = [] } = useQuery(
-    visitJourneyQueryOptions(patientId, visitId)
+    visitJourneyQueryOptions(patientId, intakeId)
   )
   if (steps.length === 0) return null
 

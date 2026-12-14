@@ -16,6 +16,7 @@ import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
 import SettingsPage from "@/app/settings/components/SettingsPage"
 import { StaffSchedulesPage } from "@/app/staff-schedule/components/StaffSchedulesPage"
 import { StandardMedicalRecord } from "@/app/standard-medical-record/components/StandardMedicalRecord"
+import { TreatmentCombosPage } from "@/app/treatment-combos/components/TreatmentCombosPage"
 import { TreatmentServices } from "@/app/treatment-services/components/TreatmentServices"
 import { HomeRedirect } from "@/components/auth/HomeRedirect"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
@@ -84,6 +85,10 @@ export const router = createBrowserRouter([
         element: <TreatmentServices />,
       },
       {
+        path: urlPaths.treatmentCombos,
+        element: <TreatmentCombosPage />,
+      },
+      {
         path: urlPaths.revenueKpi,
         element: <ComingSoonPage title="Doanh Thu & KPI" />,
       },
@@ -103,7 +108,6 @@ export const router = createBrowserRouter([
       { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },
-      { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
     ],
   },
 ])

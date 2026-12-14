@@ -147,7 +147,7 @@ export function RoomFormDialog({
       onSubmit={handleSave}
       loading={form.formState.isSubmitting}
       submitText={mode === MODAL_MODE.ADD ? "Thêm mới" : "Lưu"}
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+      contentClassName="sm:max-w-2xl"
     >
       <Form {...form}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

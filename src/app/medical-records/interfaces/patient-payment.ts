@@ -1,5 +1,6 @@
 export interface PatientPaymentDetail {
   amount: number
+  discount: number
   serviceCode: string
   serviceName: string
 }

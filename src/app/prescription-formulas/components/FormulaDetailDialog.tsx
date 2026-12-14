@@ -24,7 +24,7 @@ export function FormulaDetailDialog({
       onOpenChange={onOpenChange}
       title={formula.name}
       description={formula.dosage ?? "Chưa có liều lượng mẫu"}
-      contentClassName="max-h-[85vh] overflow-y-auto sm:max-w-[720px]"
+      contentClassName="sm:max-w-[720px]"
     >
       <HerbPrescriptionTable herbs={herbs} compact />
     </FormDialog>

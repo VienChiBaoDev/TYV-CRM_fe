@@ -11,7 +11,7 @@ import {
 } from "@/app/medical-records/constants/herb-decoction"
 import {
   DEFAULT_HERB_USAGE_METHOD,
-  HERB_USAGE_METHOD_OPTIONS,
+  getHerbUsageMethodLabel,
   type HerbUsageMethod,
 } from "@/app/medical-records/constants/herb-usage-method"
 import {
@@ -25,6 +25,7 @@ import {
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
 import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
 import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
@@ -66,6 +67,9 @@ export function VisitPrescriptionBlock({
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
 
+  const usageMethods = useUsageMethods()
+  const feeOf = (method: HerbUsageMethod): number => usageMethods.feeOf(method)
+
   const herbs = value.herbs
   const quantityNumber = Number(tempHerbQuantity)
   const canAddHerb =
@@ -77,6 +81,21 @@ export function VisitPrescriptionBlock({
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
   const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
+  // Cách dùng đang bật; giữ thêm cách dùng của đơn này dù đã tắt / bị xóa để ô chọn không trống
+  const usageMethodOptions = [
+    ...usageMethods.active.map((item) => ({
+      value: item.usageMethod,
+      label: item.name,
+    })),
+    ...(usageMethods.active.some((item) => item.usageMethod === usageMethod)
+      ? []
+      : [
+          {
+            value: usageMethod,
+            label: getHerbUsageMethodLabel(usageMethod, usageMethods.names),
+          },
+        ]),
+  ]
   const preparationFee = normalizePreparationFee(value.preparationFee)
   const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, {
     doseCount: value.doseCount,
@@ -318,9 +337,7 @@ export function VisitPrescriptionBlock({
                   <th className="hidden px-2.5 py-2 sm:table-cell">
                     Thứ tự sắc
                   </th>
-                  <th className="hidden px-2.5 py-2 sm:table-cell">
-                      Ghi chú
-                  </th>
+                  <th className="hidden px-2.5 py-2 sm:table-cell">Ghi chú</th>
                   <th className="hidden px-2.5 py-2 text-right md:table-cell">
                     Đơn giá
                   </th>
@@ -425,7 +442,7 @@ export function VisitPrescriptionBlock({
                           if (!Number.isFinite(next) || next < 1) return
                           onChange({ ...value, doseCount: next })
                         }}
-                        className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right text-xs font-mono focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+                        className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </td>
                     <td />
@@ -450,6 +467,8 @@ export function VisitPrescriptionBlock({
                           onChange({
                             ...value,
                             usageMethod: v as HerbUsageMethod,
+                            // Đổi cách dùng thì phí tự theo bảng chi phí xử lý thuốc (vẫn sửa tay được)
+                            preparationFee: feeOf(v as HerbUsageMethod),
                           })
                         }
                       >
@@ -460,7 +479,7 @@ export function VisitPrescriptionBlock({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {HERB_USAGE_METHOD_OPTIONS.map((option) => (
+                          {usageMethodOptions.map((option) => (
                             <SelectItem
                               key={option.value}
                               value={option.value}

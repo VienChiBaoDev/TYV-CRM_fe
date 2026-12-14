@@ -20,6 +20,7 @@ import {
   X,
   PanelLeftClose,
   Package,
+  PackagePlus,
   Pill,
 } from "lucide-react"
 
@@ -91,6 +92,12 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
     permissions: [PERMISSIONS.CATALOG_READ],
   },
   {
+    to: urlPaths.treatmentCombos,
+    label: "Combo điều trị",
+    icon: <PackagePlus className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.CATALOG_READ],
+  },
+  {
     to: urlPaths.consumables,
     label: "Vật tư tiêu hao",
     icon: <Package className="h-4.5 w-4.5" />,
@@ -142,6 +149,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
       PERMISSIONS.SETTINGS_CLINICS,
       PERMISSIONS.SETTINGS_BANKS,
       PERMISSIONS.SETTINGS_ROLES,
+      PERMISSIONS.SETTINGS_PROCESSING_FEES,
     ],
   },
   {

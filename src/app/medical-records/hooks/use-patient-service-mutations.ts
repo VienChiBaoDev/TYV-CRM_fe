@@ -2,8 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import {
+  applyComboToPatient,
   cancelPatientService,
-  createPatientService,
+  createPatientServices,
   deletePatientService,
   updatePatientService,
 } from "@/app/medical-records/services/patient-service-api"
@@ -20,11 +21,44 @@ export function useCreatePatientServiceMutation(patientId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (values: PatientServiceFormValues) =>
-      createPatientService(
+    mutationFn: (items: PatientServiceFormValues[]) =>
+      createPatientServices(
         patientId,
-        mapPatientServiceFormToCreatePayload(values)
+        items.map(mapPatientServiceFormToCreatePayload)
       ),
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({
+        queryKey: patientServiceKeys.list(patientId),
+        refetchType: "all",
+      })
+      queryClient.invalidateQueries({
+        queryKey: patientPaymentKeys.byPatient(patientId),
+        refetchType: "all",
+      })
+      toast.success(
+        created.length > 1
+          ? `Đã thêm ${created.length} dịch vụ`
+          : "Thêm dịch vụ thành công"
+      )
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error))
+    },
+  })
+}
+
+export function useApplyComboMutation(patientId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (values: PatientServiceFormValues) =>
+      applyComboToPatient(patientId, {
+        comboId: values.comboId,
+        consultantId: values.consultantId,
+        telesaleId: values.telesaleId || undefined,
+        note: values.note.trim() || undefined,
+        items: values.comboItems,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
@@ -34,7 +68,7 @@ export function useCreatePatientServiceMutation(patientId: string) {
         queryKey: patientPaymentKeys.byPatient(patientId),
         refetchType: "all",
       })
-      toast.success("Thêm dịch vụ thành công")
+      toast.success("Đã thêm combo dịch vụ")
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error))

@@ -85,4 +85,5 @@ function TabsContent({
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- variants của shadcn đi kèm component
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

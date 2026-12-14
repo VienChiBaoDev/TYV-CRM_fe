@@ -29,20 +29,21 @@ import { ClinicalWishSection } from "./ClinicalWishSection"
 
 interface ClinicalIntakeFormProps {
   patientId: string
-  visitId: string
+  /** null: phiếu vừa bấm thêm, chưa lưu lần nào */
   intake: VisitIntake | null
   patient: { age: number; isFemale: boolean }
   canEdit: boolean
+  onCreated: (intake: VisitIntake) => void
 }
 
 const serialize = (form: ClinicalFormState) => JSON.stringify(form)
-
+/** Phiếu lâm sàng của khách: bác sĩ chủ động thêm, không tự sinh theo lần khám. */
 export function ClinicalIntakeForm({
   patientId,
-  visitId,
   intake,
   patient,
   canEdit,
+  onCreated,
 }: ClinicalIntakeFormProps) {
   const [form, setForm] = useState<ClinicalFormState>(() =>
     intakeToForm(intake)
@@ -50,8 +51,8 @@ export function ClinicalIntakeForm({
   const [baseline, setBaseline] = useState(() =>
     serialize(intakeToForm(intake))
   )
-  const saveMutation = useSaveVisitIntakeMutation(patientId, visitId)
-  const readyMutation = useMarkVisitReadyMutation(patientId, visitId)
+  const saveMutation = useSaveVisitIntakeMutation(patientId, intake?.id ?? null)
+  const readyMutation = useMarkVisitReadyMutation(patientId)
 
   const setField: SetClinicalField = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -65,16 +66,17 @@ export function ClinicalIntakeForm({
   const hasDanger = alerts.some((alert) => alert.level === "danger")
   const busy = saveMutation.isPending || readyMutation.isPending
 
-  const save = async (): Promise<boolean> => {
+  const save = async (): Promise<VisitIntake | null> => {
     try {
       const saved = await saveMutation.mutateAsync(formToPayload(form))
       const savedForm = intakeToForm(saved)
       setForm(savedForm)
       setBaseline(serialize(savedForm))
-      return true
+      if (!intake) onCreated(saved)
+      return saved
     } catch {
       // Lỗi đã được toast trong mutation.
-      return false
+      return null
     }
   }
 
@@ -84,8 +86,8 @@ export function ClinicalIntakeForm({
 
   // Lưu trước rồi mới chuyển khám, để BE kiểm tra đúng dữ liệu đang thấy
   const handleReady = async () => {
-    if ((dirty || !intake) && !(await save())) return
-    readyMutation.mutate()
+    const target = dirty || !intake ? await save() : intake
+    if (target) readyMutation.mutate(target.id)
   }
 
   const sectionProps = { form, setField }
@@ -97,7 +99,7 @@ export function ClinicalIntakeForm({
         ? `Sẵn sàng khám từ ${new Date(intake.readyAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}${intake.readyByName ? ` · ${intake.readyByName}` : ""}`
         : intake
           ? "Đã lưu"
-          : "Chưa có phiếu cho lần khám này"
+          : "Phiếu mới, chưa lưu"
 
   return (
     <div className="space-y-2">
@@ -156,7 +158,7 @@ export function ClinicalIntakeForm({
         </div>
       </div>
 
-      <ClinicalJourney patientId={patientId} visitId={visitId} />
+      {intake && <ClinicalJourney patientId={patientId} intakeId={intake.id} />}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
   getPatientPaymentKind,
   isRefundPayment,
 } from "@/app/medical-records/utils/patient-payment-kind"
+import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -142,6 +143,11 @@ export function createPaymentTableColumns(
                   >
                     {formatSignedPrice(detail.amount)}
                   </p>
+                  {detail.discount > 0 ? (
+                    <p className="text-xs text-slate-500">
+                      Giảm giá {formatPrice(detail.discount)}
+                    </p>
+                  ) : null}
                   <p
                     className={cn(
                       "text-xs font-semibold",

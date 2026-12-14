@@ -2,6 +2,7 @@ import type { PaginatedMeta } from "@/types/pagination"
 
 export interface PatientPaymentDetailApi {
   readonly amount: number
+  readonly discount: number
   readonly serviceCode: string
   readonly serviceName: string
 }

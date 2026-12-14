@@ -21,6 +21,7 @@ export const MOCK_PATIENT_PAYMENTS: PatientPayment[] = [
     details: [
       {
         amount: 300_000,
+        discount: 0,
         serviceCode: "SP20260618.3503",
         serviceName: "Tái khám BS Thu Hương",
       },
@@ -37,6 +38,7 @@ export const MOCK_PATIENT_PAYMENTS: PatientPayment[] = [
     details: [
       {
         amount: 6_000_000,
+        discount: 0,
         serviceCode: "SP20260615.3488",
         serviceName: "COMBO KHỚP LỚN",
       },
@@ -53,11 +55,13 @@ export const MOCK_PATIENT_PAYMENTS: PatientPayment[] = [
     details: [
       {
         amount: 463_000,
+        discount: 0,
         serviceCode: "SP20260610.3451",
         serviceName: "KÊ ĐƠN",
       },
       {
         amount: 737_000,
+        discount: 0,
         serviceCode: "SP20260610.3452",
         serviceName: "Điện châm",
       },
