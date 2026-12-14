@@ -2,31 +2,14 @@ import type { ColumnDef } from "@tanstack/react-table"
 
 import { StatusBadge } from "../../components/ui/StatusBadge"
 import type { AssistantCheckInItem } from "../../types/dashboard"
-import { CopyPhoneButton } from "../shared/CopyPhoneButton"
-import { PatientCell } from "../shared/PatientCell"
-import { PhoneLink } from "../shared/PhoneLink"
+import { copyPhoneColumn, patientColumn, phoneColumn } from "../shared/columns"
 import { reasonTags } from "./assistant-stats"
 import { CheckInDetail } from "./CheckInDetail"
 
 /** Cột "Khách" lấy phần dư; SĐT, lý do và nút sao chép đặt px vừa nội dung; "Chi tiết" đặt % nhỏ để cùng co dãn. */
 export const CHECK_IN_COLUMNS: ColumnDef<AssistantCheckInItem>[] = [
-  {
-    id: "patient",
-    header: "Khách",
-    cell: ({ row }) => (
-      <PatientCell
-        patientId={row.original.id}
-        fullName={row.original.fullName}
-        patientCode={row.original.patientCode}
-      />
-    ),
-  },
-  {
-    id: "phone",
-    header: "Số điện thoại",
-    meta: { width: "108px", cellClassName: "tabular-nums" },
-    cell: ({ row }) => <PhoneLink phone={row.original.phone} />,
-  },
+  patientColumn("Khách"),
+  phoneColumn("Số điện thoại", { width: "108px" }),
   {
     id: "reasons",
     header: "Lý do",
@@ -49,15 +32,5 @@ export const CHECK_IN_COLUMNS: ColumnDef<AssistantCheckInItem>[] = [
     },
     cell: ({ row }) => <CheckInDetail item={row.original} />,
   },
-  {
-    id: "copy",
-    header: () => <span className="sr-only">Sao chép số điện thoại</span>,
-    meta: { width: "116px", cellClassName: "text-right" },
-    cell: ({ row }) => (
-      <CopyPhoneButton
-        phone={row.original.phone}
-        fullName={row.original.fullName}
-      />
-    ),
-  },
+  copyPhoneColumn({ width: "116px" }),
 ]

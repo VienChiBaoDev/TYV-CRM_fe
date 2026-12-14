@@ -1,22 +1,17 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
-import { StatusBadge } from "../../components/ui/StatusBadge"
-import {
-  followUpLabel,
-  followUpTone,
-  PHARMACY_STATUS_TONE,
-} from "../../constants/status-colors"
+import { FollowUpBadge, StatusBadge } from "../../components/ui/StatusBadge"
+import { PHARMACY_STATUS_TONE } from "../../constants/status-colors"
 import type { AdvisorPatientRow } from "../../types/dashboard"
 import { formatDateTime, formatDayMonth } from "../format"
-import { PatientCell } from "../shared/PatientCell"
-import { PhoneLink } from "../shared/PhoneLink"
+import { patientColumn, phoneColumn } from "../shared/columns"
 import { lastVisitText, visitedToday } from "./advisor-stats"
 import { Dash, LabeledLine, PackagesDetail } from "./MyPatientCells"
 
 /**
  * Cột bảng "Khách tôi đang chăm sóc": mỗi khách một dòng cố định 56px, đủ mọi thông tin của spec 5.5 ở mọi bề rộng từ 1280px,
- * nên ô phụ xếp hai dòng thay vì ẩn cột (bề rộng tối thiểu của bảng ở `my-patients-layout.ts`):
+ * nên ô phụ xếp hai dòng thay vì ẩn cột (bề rộng tối thiểu của bảng ở `MyPatientsCard.tsx`):
  * - Khách: tên, rồi "{mã} · {gói đầu} {còn}/{tổng}" và "+n gói" nếu có nhiều gói.
  * - Số điện thoại.
  * - Khám · hẹn: "Khám {ngày}" (hôm nay thì "Hôm nay · {bước}") và "Hẹn {giờ dd/MM}".
@@ -27,25 +22,11 @@ import { Dash, LabeledLine, PackagesDetail } from "./MyPatientCells"
  * còn cột khách khoảng 206px (vừa tên dài 184px).
  */
 export const MY_PATIENT_COLUMNS: ColumnDef<AdvisorPatientRow>[] = [
-  {
-    id: "patient",
-    header: "Khách · gói đang chạy",
+  patientColumn("Khách · gói đang chạy", {
     meta: { width: "34.5%" },
-    cell: ({ row }) => (
-      <PatientCell
-        patientId={row.original.id}
-        fullName={row.original.fullName}
-        patientCode={row.original.patientCode}
-        detail={<PackagesDetail packages={row.original.packages} />}
-      />
-    ),
-  },
-  {
-    id: "phone",
-    header: "Số điện thoại",
-    meta: { width: "18%", cellClassName: "tabular-nums" },
-    cell: ({ row }) => <PhoneLink phone={row.original.phone} />,
-  },
+    detail: (patient) => <PackagesDetail packages={patient.packages} />,
+  }),
+  phoneColumn("Số điện thoại", { width: "18%" }),
   {
     id: "visits",
     header: "Khám · hẹn",
@@ -79,10 +60,7 @@ export const MY_PATIENT_COLUMNS: ColumnDef<AdvisorPatientRow>[] = [
       return (
         <div className="flex flex-col items-start gap-0.5">
           {followUp ? (
-            <StatusBadge
-              label={followUpLabel(followUp.overdueDays)}
-              tone={followUpTone(followUp.overdueDays)}
-            />
+            <FollowUpBadge overdueDays={followUp.overdueDays} />
           ) : (
             <Dash />
           )}

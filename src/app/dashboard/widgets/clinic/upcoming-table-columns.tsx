@@ -1,10 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
 
-import { APPOINTMENT_STATUS_LABELS } from "@/app/appointments/constants/calendar"
 import type { Appointment } from "@/app/appointments/services/appointmentService"
-import { StatusBadge } from "../../components/ui/StatusBadge"
-import { APPOINTMENT_STATUS_TONE } from "../../constants/status-colors"
+import { appointmentStatusColumn, textColumn } from "../shared/columns"
 
 /**
  * Cả bốn cột chia theo bề rộng để chỗ dư ở màn rộng không dồn sau cột tên: Giờ 72px, Khách 35,5%, Bác sĩ 30%, Trạng thái lấy phần còn lại.
@@ -38,27 +36,8 @@ export const UPCOMING_APPOINTMENT_COLUMNS: ColumnDef<Appointment>[] = [
       )
     },
   },
-  {
-    id: "doctor",
-    header: "Bác sĩ",
-    meta: { width: "30%" },
-    cell: ({ row }) => {
-      const doctor = row.original.doctorName ?? "—"
-      return (
-        <p className="truncate" title={doctor}>
-          {doctor}
-        </p>
-      )
-    },
-  },
-  {
-    id: "status",
-    header: "Trạng thái",
-    cell: ({ row }) => (
-      <StatusBadge
-        label={APPOINTMENT_STATUS_LABELS[row.original.status]}
-        tone={APPOINTMENT_STATUS_TONE[row.original.status]}
-      />
-    ),
-  },
+  textColumn("doctor", "Bác sĩ", (row) => row.doctorName ?? "—", {
+    width: "30%",
+  }),
+  appointmentStatusColumn(),
 ]

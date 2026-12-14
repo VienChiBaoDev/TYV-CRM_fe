@@ -1,12 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
-import { StatusBadge } from "../../components/ui/StatusBadge"
-import { followUpLabel, followUpTone } from "../../constants/status-colors"
+import { FollowUpBadge } from "../../components/ui/StatusBadge"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
 import { formatDate, formatDateTime } from "../format"
-import { CopyPhoneButton } from "../shared/CopyPhoneButton"
-import { PatientCell } from "../shared/PatientCell"
-import { PhoneLink } from "../shared/PhoneLink"
+import { copyPhoneColumn, patientColumn, phoneColumn } from "../shared/columns"
 
 export type CallRow = AdvisorMyPatientsData["calls"]["items"][number]
 
@@ -21,27 +18,8 @@ export type CallRow = AdvisorMyPatientsData["calls"]["items"][number]
  * Cột "Tái khám" gộp ngày hẹn tái khám và nhãn tình trạng thành hai dòng để bảng vừa thẻ ở 1280px.
  */
 export const CALL_COLUMNS: ColumnDef<CallRow>[] = [
-  {
-    id: "patient",
-    header: "Khách",
-    meta: { headClassName: "2xl:w-[27%]" },
-    cell: ({ row }) => (
-      <PatientCell
-        patientId={row.original.id}
-        fullName={row.original.fullName}
-        patientCode={row.original.patientCode}
-      />
-    ),
-  },
-  {
-    id: "phone",
-    header: "Số điện thoại",
-    meta: {
-      headClassName: "w-[108px] 2xl:w-[21.5%]",
-      cellClassName: "tabular-nums",
-    },
-    cell: ({ row }) => <PhoneLink phone={row.original.phone} />,
-  },
+  patientColumn("Khách", { meta: { headClassName: "2xl:w-[27%]" } }),
+  phoneColumn("Số điện thoại", { headClassName: "w-[108px] 2xl:w-[21.5%]" }),
   {
     id: "followUp",
     header: "Tái khám",
@@ -49,10 +27,7 @@ export const CALL_COLUMNS: ColumnDef<CallRow>[] = [
     cell: ({ row }) => (
       <div className="flex flex-col items-start gap-0.5">
         <span className="tabular-nums">{formatDate(row.original.dueDate)}</span>
-        <StatusBadge
-          label={followUpLabel(row.original.overdueDays)}
-          tone={followUpTone(row.original.overdueDays)}
-        />
+        <FollowUpBadge overdueDays={row.original.overdueDays} />
       </div>
     ),
   },
@@ -68,18 +43,5 @@ export const CALL_COLUMNS: ColumnDef<CallRow>[] = [
         ? formatDateTime(row.original.nextAppointmentAt)
         : "—",
   },
-  {
-    id: "copy",
-    header: () => <span className="sr-only">Sao chép số điện thoại</span>,
-    meta: {
-      headClassName: "w-[116px] 2xl:w-[15.5%]",
-      cellClassName: "text-right",
-    },
-    cell: ({ row }) => (
-      <CopyPhoneButton
-        phone={row.original.phone}
-        fullName={row.original.fullName}
-      />
-    ),
-  },
+  copyPhoneColumn({ headClassName: "w-[116px] 2xl:w-[15.5%]" }),
 ]

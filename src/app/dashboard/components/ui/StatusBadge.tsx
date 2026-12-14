@@ -1,5 +1,7 @@
 import {
   BADGE_TONE_COLORS,
+  followUpLabel,
+  followUpTone,
   type BadgeTone,
 } from "../../constants/status-colors"
 
@@ -20,5 +22,15 @@ export function StatusBadge({
     >
       {label}
     </span>
+  )
+}
+
+/** Nhãn hạn tái khám ("Quá hạn n ngày", "Tới hạn hôm nay", "Còn n ngày"), màu theo mức quá hạn. */
+export function FollowUpBadge({ overdueDays }: { overdueDays: number }) {
+  return (
+    <StatusBadge
+      label={followUpLabel(overdueDays)}
+      tone={followUpTone(overdueDays)}
+    />
   )
 }
