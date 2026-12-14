@@ -1,4 +1,3 @@
-import { format, isValid, parseISO } from "date-fns"
 import {
   Bar,
   BarChart,
@@ -16,16 +15,16 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import { formatDayMonthVi, parseIsoDate } from "@/lib/date-vi"
 
 const HIGHLIGHT_FILL = "var(--chart-1)"
 const MUTED_FILL = "color-mix(in oklch, var(--chart-1) 40%, var(--background))"
 
 /** `date` dạng `yyyy-MM-dd`; ngày sai định dạng thì giữ nguyên chuỗi gốc. */
 function formatDay(date: string, withWeekday: boolean): string {
-  const parsed = parseISO(date)
-  if (!isValid(parsed)) return date
-  const dayMonth = format(parsed, "dd/MM")
-  if (!withWeekday) return dayMonth
+  const dayMonth = formatDayMonthVi(date)
+  const parsed = parseIsoDate(date)
+  if (!withWeekday || !parsed) return dayMonth
   // `getDay()`: 0 là Chủ nhật; `WEEKDAY_LABELS` bắt đầu từ thứ Hai.
   return `${WEEKDAY_LABELS[(parsed.getDay() + 6) % 7]} ${dayMonth}`
 }

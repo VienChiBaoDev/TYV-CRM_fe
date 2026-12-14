@@ -1,10 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
-import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
-import { FollowUpBadge, StatusBadge } from "../../components/ui/StatusBadge"
-import { PHARMACY_STATUS_TONE } from "../../constants/status-colors"
+import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
+import { formatDayMonthVi, formatTimeDayMonthVi } from "@/lib/date-vi"
+import { FollowUpBadge } from "../../components/ui/StatusBadge"
 import type { AdvisorPatientRow } from "../../types/dashboard"
-import { formatDateTime, formatDayMonth } from "../format"
 import { patientColumn, phoneColumn } from "../shared/columns"
 import { lastVisitText, visitedToday } from "./advisor-stats"
 import { Dash, LabeledLine, PackagesDetail } from "./MyPatientCells"
@@ -45,7 +44,9 @@ export const MY_PATIENT_COLUMNS: ColumnDef<AdvisorPatientRow>[] = [
           )}
           <LabeledLine
             label="Hẹn"
-            value={nextAppointmentAt ? formatDateTime(nextAppointmentAt) : null}
+            value={
+              nextAppointmentAt ? formatTimeDayMonthVi(nextAppointmentAt) : null
+            }
           />
         </>
       )
@@ -70,12 +71,9 @@ export const MY_PATIENT_COLUMNS: ColumnDef<AdvisorPatientRow>[] = [
               title="Đơn thuốc gần nhất"
             >
               <span className="sr-only">Đơn thuốc gần nhất: </span>
-              <StatusBadge
-                label={PHARMACY_ORDER_STATUS_LABEL[order.status]}
-                tone={PHARMACY_STATUS_TONE[order.status]}
-              />
+              <PharmacyOrderStatusBadge status={order.status} />
               <span className="text-xs text-muted-foreground tabular-nums">
-                {formatDayMonth(order.at)}
+                {formatDayMonthVi(order.at)}
               </span>
             </div>
           ) : (

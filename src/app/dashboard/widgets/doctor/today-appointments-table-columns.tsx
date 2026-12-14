@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table"
-import { format } from "date-fns"
-
+import { formatTimeVi } from "@/lib/date-vi"
 import {
   appointmentStatusColumn,
   patientColumn,
@@ -14,7 +13,7 @@ export const TODAY_APPOINTMENT_COLUMNS: ColumnDef<DoctorTodayRow>[] = [
     id: "time",
     header: "Giờ",
     meta: { width: "72px", cellClassName: "font-medium tabular-nums" },
-    cell: ({ row }) => format(new Date(row.original.scheduledAt), "HH:mm"),
+    cell: ({ row }) => formatTimeVi(row.original.scheduledAt),
   },
   patientColumn("Bệnh nhân"),
   appointmentStatusColumn({ width: "132px" }),

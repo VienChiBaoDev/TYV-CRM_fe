@@ -1,11 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table"
-import { format } from "date-fns"
 
-import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
-import { StatusBadge } from "../../components/ui/StatusBadge"
-import { PHARMACY_STATUS_TONE } from "../../constants/status-colors"
+import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
+import { formatDayMonthVi, formatTimeVi } from "@/lib/date-vi"
 import type { ClinicPharmacyData } from "../../types/dashboard"
-import { formatDayMonth } from "../format"
 import { PharmacyOrderAction } from "./PharmacyOrderAction"
 import { WaitingTime } from "./WaitingTime"
 
@@ -52,7 +49,7 @@ export function createPharmacyQueueColumns({
         <>
           <p>Lần {row.original.visitNumber}</p>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {formatDayMonth(row.original.visitDate)}
+            {formatDayMonthVi(row.original.visitDate)}
           </p>
         </>
       ),
@@ -74,7 +71,7 @@ export function createPharmacyQueueColumns({
       id: "reportedAt",
       header: "Báo lúc",
       meta: { width: "58px", cellClassName: "tabular-nums" },
-      cell: ({ row }) => format(new Date(row.original.reportedAt), "HH:mm"),
+      cell: ({ row }) => formatTimeVi(row.original.reportedAt),
     },
     {
       id: "waiting",
@@ -93,10 +90,7 @@ export function createPharmacyQueueColumns({
       meta: { width: "132px" },
       cell: ({ row }) => (
         <div className="flex flex-col items-start gap-1">
-          <StatusBadge
-            label={PHARMACY_ORDER_STATUS_LABEL[row.original.status]}
-            tone={PHARMACY_STATUS_TONE[row.original.status]}
-          />
+          <PharmacyOrderStatusBadge status={row.original.status} />
           {canFulfill ? (
             <PharmacyOrderAction
               id={row.original.id}

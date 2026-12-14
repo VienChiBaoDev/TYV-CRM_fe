@@ -1,4 +1,4 @@
-import { APPOINTMENT_STATUS_LABELS } from "@/app/appointments/constants/calendar"
+import { AppointmentStatusBadge } from "@/components/UiCustom/AppointmentStatusBadge"
 import { urlPaths } from "@/constants/urlPaths"
 import { cn } from "@/lib/utils"
 import { FixedList } from "../../components/ui/FixedList"
@@ -8,9 +8,7 @@ import {
   LIST_ITEM_HEIGHT,
 } from "../../components/ui/list-layout"
 import { SectionCard } from "../../components/ui/SectionCard"
-import { StatusBadge } from "../../components/ui/StatusBadge"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
-import { APPOINTMENT_STATUS_TONE } from "../../constants/status-colors"
 import type { AssistantCheckInsData } from "../../types/dashboard"
 import { UPCOMING_PAGE_SIZE, upcomingSlot } from "./assistant-stats"
 
@@ -74,10 +72,7 @@ export function UpcomingCard({
                   <p className="truncate font-medium" title={item.fullName}>
                     {item.fullName}
                   </p>
-                  <StatusBadge
-                    label={APPOINTMENT_STATUS_LABELS[item.status]}
-                    tone={APPOINTMENT_STATUS_TONE[item.status]}
-                  />
+                  <AppointmentStatusBadge status={item.status} />
                 </div>
               </li>
             )

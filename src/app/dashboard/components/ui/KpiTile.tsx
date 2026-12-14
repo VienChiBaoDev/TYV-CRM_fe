@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { BADGE_TONE_COLORS } from "../../constants/status-colors"
+import { BADGE_TONE_CLASS } from "./badge-tone"
 
 export interface KpiTileProps {
   label: string
@@ -12,10 +12,10 @@ export interface KpiTileProps {
   sub?: string
 }
 
-const DELTA_STYLE = {
-  up: BADGE_TONE_COLORS.success,
-  warn: BADGE_TONE_COLORS.warn,
-  down: undefined,
+const DELTA_CLASS = {
+  up: BADGE_TONE_CLASS.success,
+  warn: BADGE_TONE_CLASS.warn,
+  down: "border-transparent bg-muted text-muted-foreground",
 } as const
 
 /** Ô chỉ số: nhãn, ô icon, số lớn, nhãn so sánh kỳ và dòng phụ. */
@@ -42,10 +42,9 @@ export function KpiTile({
           {delta ? (
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 font-medium",
-                delta.tone === "down" && "bg-muted text-muted-foreground"
+                "rounded-full border px-2 py-px font-medium",
+                DELTA_CLASS[delta.tone]
               )}
-              style={DELTA_STYLE[delta.tone]}
             >
               {delta.text}
             </span>

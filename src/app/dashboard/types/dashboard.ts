@@ -8,7 +8,7 @@ import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 /**
  * Kiểu response `GET /dashboard/me` — keep in sync with BE
  * `src/dashboard/dashboard.service.ts` và `src/dashboard/widgets/*.widget.ts`.
- * Mọi ô `server` trả thời điểm ISO 8601 và ngày không giờ `yyyy-MM-dd`, FE tự format bằng date-fns.
+ * Mọi ô `server` trả thời điểm ISO 8601 và ngày không giờ `yyyy-MM-dd`, FE tự format bằng các hàm trong `lib/date-vi.ts`.
  */
 
 export type DashboardPeriod = "today" | "week" | "month"

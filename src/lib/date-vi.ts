@@ -1,4 +1,4 @@
-import { format, isValid, parse } from "date-fns"
+import { format, isValid, parse, parseISO } from "date-fns"
 import { vi } from "date-fns/locale"
 
 /** Hiển thị: 26/06/2026 */
@@ -6,6 +6,15 @@ export const VI_DATE_FORMAT = "dd/MM/yyyy"
 
 /** Hiển thị: 26/06/2026 09:30 */
 export const VI_DATETIME_FORMAT = "dd/MM/yyyy HH:mm"
+
+/** Hiển thị: 26/06 */
+export const VI_DAY_MONTH_FORMAT = "dd/MM"
+
+/** Hiển thị: 09:30 26/06 */
+export const VI_TIME_DAY_MONTH_FORMAT = "HH:mm dd/MM"
+
+/** Hiển thị: Thứ sáu, 26/06/2026 */
+export const VI_WEEKDAY_DATE_FORMAT = "EEEE, dd/MM/yyyy"
 
 /** Giá trị form/API: 2026-06-26 */
 export const ISO_DATE_FORMAT = "yyyy-MM-dd"
@@ -61,10 +70,37 @@ export function formatDateVi(input: Date | string): string {
   return format(date, VI_DATE_FORMAT, { locale: vi })
 }
 
+/** Hiển thị: Thứ sáu, 26/06/2026 (chữ đầu viết hoa). */
+export function formatWeekdayDateVi(date: Date): string {
+  if (!isValid(date)) return ""
+  const text = format(date, VI_WEEKDAY_DATE_FORMAT, { locale: vi })
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 export function formatDatetimeVi(input: Date | string): string {
   const date = typeof input === "string" ? parseDisplayDatetime(input) : input
   if (!date || !isValid(date)) return ""
   return format(date, VI_DATETIME_FORMAT, { locale: vi })
+}
+
+/**
+ * Định dạng một thời điểm ISO 8601 hoặc ngày `yyyy-MM-dd` (đọc theo giờ máy) bằng `pattern`.
+ * Chuỗi sai định dạng thì giữ nguyên, `Date` không hợp lệ thì trả "".
+ */
+function formatIsoLike(input: Date | string, pattern: string): string {
+  const date = typeof input === "string" ? parseISO(input) : input
+  if (!isValid(date)) return typeof input === "string" ? input : ""
+  return format(date, pattern)
+}
+
+/** Hiển thị: 26/06 (từ ISO 8601 hoặc `yyyy-MM-dd`). */
+export function formatDayMonthVi(input: Date | string): string {
+  return formatIsoLike(input, VI_DAY_MONTH_FORMAT)
+}
+
+/** Hiển thị: 09:30 26/06 (từ ISO 8601, theo giờ máy). */
+export function formatTimeDayMonthVi(input: Date | string): string {
+  return formatIsoLike(input, VI_TIME_DAY_MONTH_FORMAT)
 }
 
 export function formatIsoDateToVi(isoDate: string): string {

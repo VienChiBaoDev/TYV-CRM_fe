@@ -1,6 +1,5 @@
-import { format } from "date-fns"
-
 import { urlPaths } from "@/constants/urlPaths"
+import { formatTimeDayMonthVi } from "@/lib/date-vi"
 import { cn } from "@/lib/utils"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
@@ -66,7 +65,7 @@ export function RecentShippedCard({
                   </p>
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {format(new Date(order.shippedAt), "HH:mm dd/MM")}
+                  {formatTimeDayMonthVi(order.shippedAt)}
                 </span>
               </li>
             )

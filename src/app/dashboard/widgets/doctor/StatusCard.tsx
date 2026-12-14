@@ -2,7 +2,6 @@ import { APPOINTMENT_STATUS_LABELS } from "@/app/appointments/constants/calendar
 import { APPOINTMENT_STATUSES } from "@/app/appointments/services/appointmentService"
 import { HBarList } from "../../components/ui/HBarList"
 import { SectionCard } from "../../components/ui/SectionCard"
-import { BADGE_TONE_COLORS } from "../../constants/status-colors"
 import type {
   DashboardPeriod,
   DoctorAppointmentsData,
@@ -38,7 +37,7 @@ export function StatusCard({
           />
           <p className="text-xs text-muted-foreground">
             Tỉ lệ hủy{" "}
-            <b style={{ color: BADGE_TONE_COLORS.danger.color }}>
+            <b className="text-destructive">
               {(rate * 100).toLocaleString("vi-VN", {
                 maximumFractionDigits: 1,
               })}

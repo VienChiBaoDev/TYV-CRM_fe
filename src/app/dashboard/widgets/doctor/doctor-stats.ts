@@ -1,5 +1,4 @@
-import { FLOW_STEPS } from "@/app/appointments/constants/flow"
-import type { AppointmentStage } from "@/app/appointments/services/appointmentService"
+import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 
 export type DoctorTodayRow = DoctorAppointmentsData["today"][number]
@@ -9,15 +8,6 @@ export type DoctorFollowUpRow =
 /** Số dòng mỗi trang: hai tab "Lịch hôm nay" và "Tái khám tới hạn" (6), "Mỗi bệnh nhân hẹn bao nhiêu lịch" (7). Spec dashboard 5.8. */
 export const APPOINTMENT_LIST_PAGE_SIZE = 6
 export const PATIENT_COUNTS_PAGE_SIZE = 7
-
-/** Các bước khách đã vào phòng khám nhưng chưa xong: từ "Đã đến" tới "Điều trị". */
-const IN_CLINIC_STAGES: readonly AppointmentStage[] = [
-  "arrived",
-  "screening",
-  "ready",
-  "exam",
-  "treatment",
-]
 
 export interface WaitingStats {
   total: number

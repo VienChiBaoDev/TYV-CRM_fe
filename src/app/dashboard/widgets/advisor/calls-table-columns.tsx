@@ -1,8 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
+import { formatIsoDateToVi, formatTimeDayMonthVi } from "@/lib/date-vi"
 import { FollowUpBadge } from "../../components/ui/StatusBadge"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
-import { formatDate, formatDateTime } from "../format"
 import { copyPhoneColumn, patientColumn, phoneColumn } from "../shared/columns"
 
 export type CallRow = AdvisorMyPatientsData["calls"]["items"][number]
@@ -26,7 +26,9 @@ export const CALL_COLUMNS: ColumnDef<CallRow>[] = [
     meta: { headClassName: "w-[136px] 2xl:w-[23.5%]" },
     cell: ({ row }) => (
       <div className="flex flex-col items-start gap-0.5">
-        <span className="tabular-nums">{formatDate(row.original.dueDate)}</span>
+        <span className="tabular-nums">
+          {formatIsoDateToVi(row.original.dueDate)}
+        </span>
         <FollowUpBadge overdueDays={row.original.overdueDays} />
       </div>
     ),
@@ -40,7 +42,7 @@ export const CALL_COLUMNS: ColumnDef<CallRow>[] = [
     },
     cell: ({ row }) =>
       row.original.nextAppointmentAt
-        ? formatDateTime(row.original.nextAppointmentAt)
+        ? formatTimeDayMonthVi(row.original.nextAppointmentAt)
         : "—",
   },
   copyPhoneColumn({ headClassName: "w-[116px] 2xl:w-[15.5%]" }),

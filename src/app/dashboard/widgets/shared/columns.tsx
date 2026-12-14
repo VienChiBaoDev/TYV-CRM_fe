@@ -1,10 +1,8 @@
 import type { ColumnDef, ColumnMeta } from "@tanstack/react-table"
 import type { ReactNode } from "react"
 
-import { APPOINTMENT_STATUS_LABELS } from "@/app/appointments/constants/calendar"
 import type { AppointmentStatus } from "@/app/appointments/services/appointmentService"
-import { StatusBadge } from "../../components/ui/StatusBadge"
-import { APPOINTMENT_STATUS_TONE } from "../../constants/status-colors"
+import { AppointmentStatusBadge } from "@/components/UiCustom/AppointmentStatusBadge"
 import { CopyPhoneButton } from "./CopyPhoneButton"
 import { PatientCell } from "./PatientCell"
 import { PhoneLink } from "./PhoneLink"
@@ -99,7 +97,7 @@ export function copyPhoneColumn<T extends { phone: string; fullName: string }>(
   }
 }
 
-/** Cột "Trạng thái" của lịch hẹn: nhãn và màu theo `status`. */
+/** Cột "Trạng thái" của lịch hẹn: `AppointmentStatusBadge` (cùng nhãn và màu với trang Lịch hẹn). */
 export function appointmentStatusColumn<
   T extends { status: AppointmentStatus },
 >(meta?: Meta<T>): ColumnDef<T> {
@@ -107,11 +105,6 @@ export function appointmentStatusColumn<
     id: "status",
     header: "Trạng thái",
     meta,
-    cell: ({ row }) => (
-      <StatusBadge
-        label={APPOINTMENT_STATUS_LABELS[row.original.status]}
-        tone={APPOINTMENT_STATUS_TONE[row.original.status]}
-      />
-    ),
+    cell: ({ row }) => <AppointmentStatusBadge status={row.original.status} />,
   }
 }

@@ -1,16 +1,16 @@
-import { FLOW_STEPS } from "@/app/appointments/constants/flow"
-import { format, isToday, isValid, parseISO } from "date-fns"
+import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
+import { formatDayMonthVi, formatTimeVi } from "@/lib/date-vi"
+import { isToday, isValid, parseISO } from "date-fns"
 
 import {
   followUpLabel,
   followUpTone,
   type BadgeTone,
-} from "../../constants/status-colors"
+} from "../../components/ui/badge-tone"
 import type {
   AssistantCheckInItem,
   AssistantCheckInsData,
 } from "../../types/dashboard"
-import { formatDayMonth } from "../format"
 
 export type ReasonTab = "all" | "overdue" | "today" | "shipped"
 
@@ -127,10 +127,10 @@ export function emptyTabText(
 export function detailParts(item: AssistantCheckInItem): string[] {
   const parts: string[] = []
   if (item.followUp) {
-    parts.push(`Tái khám ${formatDayMonth(item.followUp.dueDate)}`)
+    parts.push(`Tái khám ${formatDayMonthVi(item.followUp.dueDate)}`)
   }
   if (item.shippedAt) {
-    parts.push(`Nhận thuốc ${formatDayMonth(item.shippedAt)}`)
+    parts.push(`Nhận thuốc ${formatDayMonthVi(item.shippedAt)}`)
   }
   return parts
 }
@@ -139,8 +139,8 @@ export function detailParts(item: AssistantCheckInItem): string[] {
 export function inClinicBreakdown(
   todayStages: AssistantCheckInsData["todayStages"]
 ): string | undefined {
-  const text = FLOW_STEPS.filter(
-    (step) => step.stage !== "booked" && step.stage !== "done"
+  const text = FLOW_STEPS.filter((step) =>
+    IN_CLINIC_STAGES.includes(step.stage)
   )
     .filter((step) => todayStages[step.stage] > 0)
     .map((step) => `${step.label} ${todayStages[step.stage]}`)
@@ -160,7 +160,7 @@ export function upcomingSlot(iso: string): { time: string; day: string } {
   const at = parseISO(iso)
   if (!isValid(at)) return { time: iso, day: "" }
   return {
-    time: format(at, "HH:mm"),
-    day: isToday(at) ? "Hôm nay" : format(at, "dd/MM"),
+    time: formatTimeVi(at),
+    day: isToday(at) ? "Hôm nay" : formatDayMonthVi(at),
   }
 }

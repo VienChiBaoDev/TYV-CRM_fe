@@ -1,7 +1,5 @@
-import { format } from "date-fns"
-
+import { cn } from "@/lib/utils"
 import { SectionCard } from "../../components/ui/SectionCard"
-import { BADGE_TONE_COLORS } from "../../constants/status-colors"
 import { useNow } from "../../hooks/use-now"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 import { showCount } from "../format"
@@ -20,12 +18,12 @@ export function MonthCard({
     {
       label: "Hủy / không đến",
       value: month.cancelledOrNoShow,
-      color: BADGE_TONE_COLORS.danger.color,
+      danger: true,
     },
   ]
 
   return (
-    <SectionCard title={`Tháng ${format(now, "M")} của tôi`}>
+    <SectionCard title={`Tháng ${now.getMonth() + 1} của tôi`}>
       <dl className="grid flex-1 grid-cols-2 grid-rows-2 gap-3">
         {stats.map((stat) => (
           <div
@@ -34,8 +32,10 @@ export function MonthCard({
           >
             <dt className="text-xs text-muted-foreground">{stat.label}</dt>
             <dd
-              className="text-[22px] font-bold text-primary tabular-nums"
-              style={stat.color ? { color: stat.color } : undefined}
+              className={cn(
+                "text-[22px] font-bold tabular-nums",
+                stat.danger ? "text-destructive" : "text-primary"
+              )}
             >
               {showCount(stat.value)}
             </dd>

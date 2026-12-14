@@ -1,12 +1,14 @@
 import type { KpiTileProps } from "../../components/ui/KpiTile"
+import { PERIOD_LABEL, PERIODS } from "../../constants/period"
 import type { DashboardPeriod } from "../../types/dashboard"
 
-/** Từ chỉ kỳ trong câu: "hôm nay", "tuần này", "tháng này". */
-export const PERIOD_WORD: Record<DashboardPeriod, string> = {
-  today: "hôm nay",
-  week: "tuần này",
-  month: "tháng này",
-}
+/** Từ chỉ kỳ trong câu: "hôm nay", "tuần này", "tháng này"; lấy từ `PERIOD_LABEL` viết thường. */
+export const PERIOD_WORD = Object.fromEntries(
+  PERIODS.map((period) => [
+    period,
+    PERIOD_LABEL[period].toLocaleLowerCase("vi"),
+  ])
+) as Record<DashboardPeriod, string>
 
 /** Từ chỉ kỳ trước, để so sánh: "hôm qua", "tuần trước", "tháng trước". */
 const PREVIOUS_PERIOD_WORD: Record<DashboardPeriod, string> = {

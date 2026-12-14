@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
-import { format } from "date-fns"
-import { vi } from "date-fns/locale"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { DASHBOARD_WIDGET_KEYS } from "@/constants/dashboard-widgets"
 import { ROLE_LABEL } from "@/interfaces/auth"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
+import { formatWeekdayDateVi } from "@/lib/date-vi"
 import { cn } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 import { useClinicDashboardData } from "../hooks/use-clinic-dashboard-data"
@@ -24,10 +23,6 @@ import { DashboardSkeleton } from "./DashboardSkeleton"
 import { DashboardHeader } from "./ui/DashboardHeader"
 import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
 import { WidgetErrorBoundary } from "./WidgetErrorBoundary"
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
 
 /** Chạy hàm của một ô; ô lỗi thì bỏ qua phần đó (ghi log) để một ô hỏng không làm vỡ cả trang. */
 function guard<T>(key: string, fallback: T, run: () => T): T {
@@ -61,10 +56,7 @@ export function DashboardPage() {
 
   const roleLabel = user ? (user.roleName ?? ROLE_LABEL[user.role]) : null
   const eyebrow = roleLabel ? `Dashboard · ${roleLabel}` : "Dashboard"
-  const subtitle = [
-    capitalize(format(now, "EEEE, dd/MM/yyyy", { locale: vi })),
-    activeClinic?.name,
-  ]
+  const subtitle = [formatWeekdayDateVi(now), activeClinic?.name]
     .filter(Boolean)
     .join(" · ")
 

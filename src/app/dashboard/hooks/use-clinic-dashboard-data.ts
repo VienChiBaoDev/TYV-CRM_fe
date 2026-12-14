@@ -1,14 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
-import {
-  eachDayOfInterval,
-  endOfDay,
-  format,
-  startOfDay,
-  subDays,
-} from "date-fns"
+import { eachDayOfInterval, endOfDay, startOfDay, subDays } from "date-fns"
 import { useMemo, useState } from "react"
 
-import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { FLOW_STEPS, IN_CLINIC_STAGES } from "@/app/appointments/constants/flow"
 import {
   todayAppointmentsQueryOptions,
   weekAppointmentsQueryOptions,
@@ -21,6 +15,7 @@ import { patientListQueryOptions } from "@/app/medical-records/queries/patient-q
 import { roomBoardQueryOptions } from "@/app/rooms/queries/room-query"
 import type { DashboardWidgetKey } from "@/constants/dashboard-widgets"
 import { PERMISSIONS } from "@/constants/permissions"
+import { toIsoDate } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
 
 /** Trạng thái tải của một query cơ sở. Query bị tắt (ô không hiện) coi như chưa tải, không lỗi. */
@@ -138,12 +133,10 @@ export function useClinicDashboardData({
       else if (a.status === "NO_SHOW") noShow++
       if (a.stage) byStage[a.stage]++
     }
-    const inClinic =
-      byStage.arrived +
-      byStage.screening +
-      byStage.ready +
-      byStage.exam +
-      byStage.treatment
+    const inClinic = IN_CLINIC_STAGES.reduce(
+      (sum, stage) => sum + byStage[stage],
+      0
+    )
     const upcoming = list
       .filter((a) => a.stage === "booked")
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
@@ -160,10 +153,10 @@ export function useClinicDashboardData({
 
   const weekly = useMemo(() => {
     const days = eachDayOfInterval({ start: weekRange.from, end: weekRange.to })
-    const counts = new Map(days.map((d) => [format(d, "yyyy-MM-dd"), 0]))
+    const counts = new Map(days.map((d) => [toIsoDate(d), 0]))
     for (const a of week.data ?? []) {
       if (a.status === "CANCELLED") continue
-      const key = format(new Date(a.scheduledAt), "yyyy-MM-dd")
+      const key = toIsoDate(new Date(a.scheduledAt))
       if (counts.has(key)) counts.set(key, counts.get(key)! + 1)
     }
     return Array.from(counts, ([date, count]) => ({ date, count }))

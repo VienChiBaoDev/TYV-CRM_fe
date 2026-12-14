@@ -1,13 +1,15 @@
+import { cn } from "@/lib/utils"
 import {
-  BADGE_TONE_COLORS,
+  BADGE_TONE_CLASS,
   followUpLabel,
   followUpTone,
   type BadgeTone,
-} from "../../constants/status-colors"
+} from "./badge-tone"
 
-export type { BadgeTone }
-
-/** Nhãn trạng thái dạng viên thuốc, luôn có chữ; màu theo `tone`. */
+/**
+ * Nhãn dạng viên thuốc, luôn có chữ; màu theo `tone`. Dùng cho nhãn không phải trạng thái lịch hẹn hay phiếu thuốc
+ * (hai loại đó dùng `AppointmentStatusBadge` / `PharmacyOrderStatusBadge`); cùng kích cỡ với `PharmacyOrderStatusBadge`.
+ */
 export function StatusBadge({
   label,
   tone,
@@ -17,8 +19,10 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className="inline-flex items-center rounded-full px-2.5 py-[3px] text-xs font-medium whitespace-nowrap"
-      style={BADGE_TONE_COLORS[tone]}
+      className={cn(
+        "inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap",
+        BADGE_TONE_CLASS[tone]
+      )}
     >
       {label}
     </span>

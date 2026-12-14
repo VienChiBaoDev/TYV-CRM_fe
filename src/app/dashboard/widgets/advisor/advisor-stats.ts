@@ -1,7 +1,7 @@
 import { getFlowStep } from "@/app/appointments/constants/flow"
 import { removeAccents } from "@/app/medical-records/utils/address"
+import { formatIsoDateToVi } from "@/lib/date-vi"
 import type { AdvisorPatientRow } from "../../types/dashboard"
-import { formatDate } from "../format"
 
 /** Số dòng mỗi trang của các danh sách cố định của Cố vấn (spec dashboard 5.8). */
 export const ADVISOR_PAGE_SIZE = 6
@@ -36,7 +36,7 @@ export function lastVisitText(row: AdvisorPatientRow): string | null {
   if (row.todayStage && visitedToday(row)) {
     return `Hôm nay · ${getFlowStep(row.todayStage).label.toLocaleLowerCase("vi")}`
   }
-  return row.lastVisitDate ? formatDate(row.lastVisitDate) : null
+  return row.lastVisitDate ? formatIsoDateToVi(row.lastVisitDate) : null
 }
 
 /** Tỉ lệ buổi còn lại của gói (0 đến 1); gói không có buổi nào thì 0. */

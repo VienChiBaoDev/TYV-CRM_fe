@@ -1,7 +1,8 @@
 import { CalendarDays, Package, PhoneCall, Users } from "lucide-react"
 
+import { formatTimeDayMonthVi } from "@/lib/date-vi"
 import type { KpiTileProps } from "../../components/ui/KpiTile"
-import { formatDateTime, showCount } from "../format"
+import { showCount } from "../format"
 import type { WidgetInput, WidgetView } from "../types"
 import { AdvisorMyPatientsBody } from "./AdvisorMyPatientsBody"
 
@@ -44,7 +45,7 @@ function tiles({ me }: WidgetInput): KpiTileProps[] {
       icon: CalendarDays,
       value: showCount(data?.upcoming.total),
       sub: nearest
-        ? `Gần nhất ${formatDateTime(nearest.scheduledAt)} · ${nearest.fullName}`
+        ? `Gần nhất ${formatTimeDayMonthVi(nearest.scheduledAt)} · ${nearest.fullName}`
         : undefined,
     },
   ]
