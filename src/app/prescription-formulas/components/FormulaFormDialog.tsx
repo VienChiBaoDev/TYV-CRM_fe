@@ -5,6 +5,7 @@ import {
   HERB_DECOCTION_ORDER_OPTIONS,
   type HerbDecoctionOrder,
 } from "@/app/medical-records/constants/herb-decoction"
+import { getPrescribableUnits } from "@/app/medical-records/utils/herb-pricing"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -100,6 +101,13 @@ export function FormulaFormDialog({
       draft.resetAll(isEdit ? mapFormulaHerbsToHerbs(formula.herbs) : [])
     }
   }
+
+  const unitOptions = draft.selectedMedicine
+    ? getPrescribableUnits(draft.selectedMedicine.unit).map((unit) => ({
+        value: unit,
+        label: unit,
+      }))
+    : []
 
   const isPending = createMutation.isPending || updateMutation.isPending
   const canSave = name.trim().length > 0 && draft.herbs.length > 0
@@ -221,14 +229,24 @@ export function FormulaFormDialog({
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-[10px] font-medium text-slate-600">
-                  Đơn vị
-                </label>
-                <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
-                  {draft.selectedMedicine?.unit ?? "—"}
+              {unitOptions.length > 1 ? (
+                <HerbSelectField
+                  id="formula-herb-unit"
+                  label="Đơn vị"
+                  value={draft.tempUnit}
+                  onValueChange={draft.setTempUnit}
+                  options={unitOptions}
+                />
+              ) : (
+                <div>
+                  <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                    Đơn vị
+                  </label>
+                  <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
+                    {draft.selectedMedicine?.unit ?? "—"}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <HerbSelectField
                 id="formula-herb-decoction-order"

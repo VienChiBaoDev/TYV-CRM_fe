@@ -26,6 +26,8 @@ import {
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
   buildHerbFromMedicine,
+  getDefaultPrescribeUnit,
+  getPrescribableUnits,
   normalizeDoseCount,
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
@@ -72,6 +74,7 @@ export function VisitPrescriptionBlock({
     null
   )
   const [tempHerbQuantity, setTempHerbQuantity] = useState<number | "">("")
+  const [tempHerbUnit, setTempHerbUnit] = useState("")
   const [tempHerbDecoctionOrder, setTempHerbDecoctionOrder] =
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
@@ -83,10 +86,18 @@ export function VisitPrescriptionBlock({
   const quantityNumber = Number(tempHerbQuantity)
   const canAddHerb =
     !!selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
-  const previewLineTotal =
+  const draftHerb =
     selectedMedicine && canAddHerb
-      ? selectedMedicine.unitPrice * quantityNumber
-      : 0
+      ? buildHerbFromMedicine(selectedMedicine, quantityNumber, {
+          unit: tempHerbUnit,
+          decoctionOrder: tempHerbDecoctionOrder,
+          decoctionPrep: tempHerbNote,
+        })
+      : null
+  const previewLineTotal = draftHerb?.lineTotal ?? 0
+  const unitOptions = selectedMedicine
+    ? getPrescribableUnits(selectedMedicine.unit)
+    : []
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
   const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
@@ -126,15 +137,7 @@ export function VisitPrescriptionBlock({
   })
   if (selectedMedicine) medicineById.set(selectedMedicine.id, selectedMedicine)
   // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi bấm "Thêm vị"
-  const herbsWithDraft =
-    selectedMedicine && canAddHerb
-      ? [
-          ...herbs,
-          buildHerbFromMedicine(selectedMedicine, quantityNumber, {
-            decoctionOrder: tempHerbDecoctionOrder,
-          }),
-        ]
-      : herbs
+  const herbsWithDraft = draftHerb ? [...herbs, draftHerb] : herbs
   const herbWarnings = getHerbWarnings(herbsWithDraft, medicineById, isPregnant)
   const draftWarnings =
     herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
@@ -163,12 +166,8 @@ export function VisitPrescriptionBlock({
   }
 
   const addHerb = () => {
-    if (!selectedMedicine || !canAddHerb) return
-    const herb = buildHerbFromMedicine(selectedMedicine, quantityNumber, {
-      decoctionOrder: tempHerbDecoctionOrder,
-      decoctionPrep: tempHerbNote,
-    })
-    onChange({ ...value, herbs: [...herbs, herb] })
+    if (!draftHerb) return
+    onChange({ ...value, herbs: [...herbs, draftHerb] })
     resetDraft()
   }
 
@@ -252,6 +251,7 @@ export function VisitPrescriptionBlock({
                   medicine
                 )
                 setSelectedMedicine(medicine)
+                setTempHerbUnit(getDefaultPrescribeUnit(medicine.unit))
                 if (!tempHerbQuantity) setTempHerbQuantity(1)
               }}
             />
@@ -281,9 +281,27 @@ export function VisitPrescriptionBlock({
               <label className="mb-1 block text-[10px] font-medium text-slate-600">
                 Đơn vị
               </label>
-              <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
-                {selectedMedicine?.unit ?? "—"}
-              </div>
+              {unitOptions.length > 1 ? (
+                <Select value={tempHerbUnit} onValueChange={setTempHerbUnit}>
+                  <SelectTrigger
+                    aria-label="Đơn vị kê"
+                    className="h-8 w-full text-xs shadow-xs"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {unitOptions.map((unit) => (
+                      <SelectItem key={unit} value={unit} className="text-xs">
+                        {unit}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
+                  {selectedMedicine?.unit ?? "—"}
+                </div>
+              )}
             </div>
 
             <div>
@@ -364,6 +382,9 @@ export function VisitPrescriptionBlock({
           <p className="mb-3 text-[10px] text-slate-500">
             Đơn giá: {formatPrice(selectedMedicine.unitPrice)} đ/
             {selectedMedicine.unit}
+            {draftHerb && draftHerb.unit !== selectedMedicine.unit
+              ? ` (= ${formatPrice(draftHerb.unitPrice ?? 0)} đ/${draftHerb.unit})`
+              : ""}
             {selectedMedicine.minDose != null ||
             selectedMedicine.maxDose != null
               ? ` · Liều: ${selectedMedicine.minDose ?? "?"} – ${selectedMedicine.maxDose ?? "?"} g`
