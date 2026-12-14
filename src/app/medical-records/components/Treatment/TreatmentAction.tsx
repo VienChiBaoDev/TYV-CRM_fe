@@ -14,10 +14,8 @@ import {
 } from "@/app/medical-records/schemas/treatment-form"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { parseDisplayDatetimeToIsoDate } from "@/lib/date-vi"
-import { cn } from "@/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { ClipboardList } from "lucide-react"
 import { consumableOptionsQueryOptions } from "@/app/consumables/queries/consumable-query"
 import {
   useDeleteTreatmentSessionImageMutation,
@@ -47,7 +45,8 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
     [services]
   )
 
-  const [infoTab, setInfoTab] = useState<string>(INFO_TABS.INFO)
+  // Form điều trị chỉ còn một chế độ "Thông tin"
+  const infoTab = INFO_TABS.INFO
   const [statusFilter, setStatusFilter] = useState<string>(
     STATUS_FILTER.IN_PROGRESS
   )
@@ -228,33 +227,6 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
 
   return (
     <div className="rounded-2xl border border-slate-200/60 bg-white shadow-xs">
-      <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-3">
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-xl border border-emerald-600 px-5 py-2.5 text-sm font-bold text-emerald-700"
-          >
-            <ClipboardList className="h-4 w-4" />
-            Điều trị
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => setInfoTab(INFO_TABS.INFO)}
-            className={cn(
-              "rounded-md px-4 py-1.5 text-xs font-bold transition-colors",
-              infoTab === INFO_TABS.INFO
-                ? "bg-white text-slate-800 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            )}
-          >
-            Thông tin
-          </button>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr]">
         <TreatmentActionSidebar
           statusFilter={statusFilter}
