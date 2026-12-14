@@ -14,6 +14,7 @@ import {
 } from "@/app/medical-records/hooks/use-patient-service-mutations"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import { patientServicesQueryOptions } from "@/app/medical-records/queries/patient-service-query"
+import { PHARMACY_SERVICE_CODE } from "@/app/medical-records/mappers/map-patient-service-to-treatment-item"
 import {
   PATIENT_SERVICE_MODE,
   type PatientServiceFormValues,
@@ -42,8 +43,12 @@ export default function PatientServices({
     null
   )
 
-  const { data: services = [], isLoading } = useQuery(
+  const { data: allServices = [], isLoading } = useQuery(
     patientServicesQueryOptions(patientId)
+  )
+  // Đơn thuốc chỉ thu tiền ở tab Thanh toán (API dùng chung nên lọc tại đây)
+  const services = allServices.filter(
+    (service) => service.serviceCode !== PHARMACY_SERVICE_CODE
   )
 
   const createMutation = useCreatePatientServiceMutation(patientId)
