@@ -1,5 +1,4 @@
-import { Progress } from "@/components/ui/progress"
-import { cn } from "@/lib/utils"
+import { RatioBar } from "./RatioBar"
 
 /**
  * Danh sách thanh ngang: nhãn, số và thanh độ dài theo `value / max` (mặc định `max` là giá trị lớn nhất).
@@ -32,13 +31,9 @@ export function HBarList({
       {items.map((item, index) => {
         const ratio = top > 0 ? Math.min(Math.max(item.value / top, 0), 1) : 0
         const bar = (
-          <Progress
-            value={ratio * 100}
-            aria-hidden="true"
-            className={cn(
-              "h-2 *:data-[slot=progress-indicator]:rounded-full *:data-[slot=progress-indicator]:bg-[color-mix(in_oklch,var(--chart-1)_55%,var(--background))]",
-              dense ? "min-w-0 flex-1" : "mt-1.5"
-            )}
+          <RatioBar
+            ratio={ratio}
+            className={dense ? "min-w-0 flex-1" : "mt-1.5"}
           />
         )
 

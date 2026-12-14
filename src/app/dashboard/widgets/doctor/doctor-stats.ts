@@ -16,16 +16,31 @@ export interface WaitingStats {
   steps: { label: string; count: number }[]
 }
 
-/** Khách của bác sĩ đang chờ hoặc đang khám trong lịch hôm nay. */
+/**
+ * Số khách đang chờ hoặc đang khám hôm nay. Mỗi khách chỉ tính một lần,
+ * theo lịch đang diễn ra muộn nhất, như `loadTodayStageByPatient` ở BE.
+ */
 export function waitingStats(today: DoctorTodayRow[]): WaitingStats {
-  const steps = FLOW_STEPS.filter((step) =>
-    IN_CLINIC_STAGES.includes(step.stage)
-  )
-    .map((step) => ({
-      label: step.label,
-      count: today.filter((row) => row.stage === step.stage).length,
-    }))
-    .filter((step) => step.count > 0)
+  const latestByPatient = new Map<string, DoctorTodayRow>()
+
+  for (const row of today) {
+    if (!row.stage || !IN_CLINIC_STAGES.includes(row.stage)) continue
+
+    const latest = latestByPatient.get(row.patientId)
+    if (latest) {
+      const elapsed =
+        Date.parse(row.scheduledAt) - Date.parse(latest.scheduledAt)
+      if (elapsed < 0 || (elapsed === 0 && row.id <= latest.id)) continue
+    }
+
+    latestByPatient.set(row.patientId, row)
+  }
+
+  const patients = [...latestByPatient.values()]
+  const steps = FLOW_STEPS.map((step) => ({
+    label: step.label,
+    count: patients.filter((row) => row.stage === step.stage).length,
+  })).filter((step) => step.count > 0)
   return {
     total: steps.reduce((sum, step) => sum + step.count, 0),
     steps,

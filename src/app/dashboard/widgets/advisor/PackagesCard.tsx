@@ -1,6 +1,6 @@
-import { Progress } from "@/components/ui/progress"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
+import { RatioBar } from "../../components/ui/RatioBar"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
@@ -60,12 +60,8 @@ export function PackagesCard({
                   còn {pkg.remainingSessions}/{pkg.totalSessions} buổi
                 </span>
               </div>
-              <Progress
-                value={
-                  remainingRatio(pkg.remainingSessions, pkg.totalSessions) * 100
-                }
-                aria-hidden="true"
-                className="h-2 *:data-[slot=progress-indicator]:rounded-full *:data-[slot=progress-indicator]:bg-[color-mix(in_oklch,var(--chart-1)_55%,var(--background))]"
+              <RatioBar
+                ratio={remainingRatio(pkg.remainingSessions, pkg.totalSessions)}
               />
               <p
                 className="truncate text-xs text-muted-foreground"
