@@ -7,6 +7,7 @@ import {
   Landmark,
   Loader2,
   Pencil,
+  Pill,
   Plus,
   ShieldCheck,
   Trash2,
@@ -28,6 +29,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import BankAccountsSettings from "../BankAccountsSettings"
 import ClinicsSettings from "../ClinicsSettings"
+import { ProcessingFeesSettings } from "./ProcessingFeesSettings"
 import { RolesSettings } from "./RolesSettings"
 import { StaffPermissionsField } from "./StaffPermissionsField"
 import {
@@ -101,13 +103,18 @@ export default function SettingsPage() {
   const canRoles = userHasAnyPermission(currentUser, [
     PERMISSIONS.SETTINGS_ROLES,
   ])
+  const canProcessingFees = userHasAnyPermission(currentUser, [
+    PERMISSIONS.SETTINGS_PROCESSING_FEES,
+  ])
   const defaultTab = canStaff
     ? "staff"
     : canRoles
       ? "roles"
       : canClinics
         ? "clinics"
-        : "bank-accounts"
+        : canBanks
+          ? "bank-accounts"
+          : "processing-fees"
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Staff | null>(null)
@@ -143,6 +150,7 @@ export default function SettingsPage() {
       PERMISSIONS.SETTINGS_CLINICS,
       PERMISSIONS.SETTINGS_BANKS,
       PERMISSIONS.SETTINGS_ROLES,
+      PERMISSIONS.SETTINGS_PROCESSING_FEES,
     ])
   ) {
     return <Navigate to={urlPaths.medicalRecordList} replace />
@@ -190,6 +198,11 @@ export default function SettingsPage() {
               <Landmark className="h-4 w-4" /> Tài khoản ngân hàng
             </TabsTrigger>
           ) : null}
+          {canProcessingFees ? (
+            <TabsTrigger value="processing-fees" className="gap-1.5">
+              <Pill className="h-4 w-4" /> Chi phí xử lý thuốc
+            </TabsTrigger>
+          ) : null}
         </TabsList>
 
         {canRoles ? (
@@ -207,6 +220,12 @@ export default function SettingsPage() {
         {canBanks ? (
           <TabsContent value="bank-accounts">
             <BankAccountsSettings />
+          </TabsContent>
+        ) : null}
+
+        {canProcessingFees ? (
+          <TabsContent value="processing-fees">
+            <ProcessingFeesSettings />
           </TabsContent>
         ) : null}
 

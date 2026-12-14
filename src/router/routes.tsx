@@ -107,7 +107,6 @@ export const router = createBrowserRouter([
       { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },
-      { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
     ],
   },
 ])
