@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Copy, X } from "lucide-react"
 import { toast } from "sonner"
@@ -14,6 +14,8 @@ import {
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { Button } from "@/components/ui/button"
+import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
+import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   MODAL_CONFIG,
@@ -51,6 +53,33 @@ export function VisitFormModal() {
     visit.prescriptions && visit.prescriptions.length > 0
       ? visit.prescriptions
       : [emptyVisitPrescription()]
+  // Thêm lần khám mới: đơn thuốc chưa có vị nào được điền sẵn phí theo cách dùng (đúng một lần mỗi lần mở form).
+  // Không áp cho lần khám đang sửa để không đổi giá đơn đã lưu.
+  const { data: processingFees } = useQuery(processingFeesQueryOptions())
+  const feeFilledFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (visitModalMode !== "add") {
+      feeFilledFor.current = null
+      return
+    }
+    if (!processingFees || feeFilledFor.current === "add") return
+    feeFilledFor.current = "add"
+    const next = prescriptions.map((item) => {
+      if (item.herbs.length > 0 || item.preparationFee) return item
+      const fee =
+        processingFees.find(
+          (entry) =>
+            entry.usageMethod ===
+            (item.usageMethod ?? DEFAULT_HERB_USAGE_METHOD)
+        )?.fee ?? 0
+      return fee > 0 ? { ...item, preparationFee: fee } : item
+    })
+    if (next.some((item, index) => item !== prescriptions[index])) {
+      updateVisit({ prescriptions: next })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [processingFees, visitModalMode])
+
   const aiTools = useVisitAiTools({
     patientId: activePatient?.id,
     visit,
