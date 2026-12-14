@@ -356,7 +356,7 @@ export default function VisitDetails() {
             {activeVisit.labResults && (
               <div id="lab-results-block" className="space-y-2">
                 <h5 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-[#1b5e3a] uppercase">
-                  Chuẩn đoán
+                  Chẩn đoán
                 </h5>
                 <div className="rounded-xl border border-slate-200/50 bg-slate-50 p-4 text-xs leading-relaxed whitespace-pre-wrap text-slate-700 shadow-2xs">
                   {activeVisit.labResults}
