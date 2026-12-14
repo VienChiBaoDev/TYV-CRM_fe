@@ -3,6 +3,8 @@ import type { AppointmentStage } from "@/app/appointments/services/appointmentSe
 import type { DoctorAppointmentsData } from "../../types/dashboard"
 
 export type DoctorTodayRow = DoctorAppointmentsData["today"][number]
+export type DoctorFollowUpRow =
+  DoctorAppointmentsData["followUpsDue"]["items"][number]
 
 /** Số dòng mỗi trang: hai tab "Lịch hôm nay" và "Tái khám tới hạn" (6), "Mỗi bệnh nhân hẹn bao nhiêu lịch" (7). Spec dashboard 5.8. */
 export const APPOINTMENT_LIST_PAGE_SIZE = 6

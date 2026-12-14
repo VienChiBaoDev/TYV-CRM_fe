@@ -1,3 +1,4 @@
+import type { PaginationState } from "@tanstack/react-table"
 import { useState } from "react"
 
 /** Phần trạng thái trang mà `ListFooter` cần để vẽ chữ "từ–đến / n" và nút chuyển trang. */
@@ -18,8 +19,10 @@ export interface PagerState {
 }
 
 export interface PagedRows<T> extends PagerState {
-  /** Các dòng của trang hiện tại, tối đa `pageSize`. */
+  /** Các dòng của trang hiện tại, tối đa `pageSize`. Danh sách không phải bảng vẽ thẳng các dòng này; bảng không dùng nó. */
   rows: T[]
+  /** Trang đang xem theo dạng của TanStack Table (`pageIndex` tính từ 0), để bảng truyền cho `CompactDataTable`. */
+  pagination: PaginationState
 }
 
 function sameKeys(a: readonly unknown[], b: readonly unknown[]): boolean {
@@ -27,9 +30,14 @@ function sameKeys(a: readonly unknown[], b: readonly unknown[]): boolean {
 }
 
 /**
- * Chia `rows` thành trang `pageSize` dòng. Đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm kiếm...) thì quay lại trang 1;
- * danh sách ngắn đi thì trang lùi về trang cuối còn dòng và nhớ luôn trang đó (danh sách dài ra lại cũng không nhảy về trang cũ).
- * Danh sách chỉ có link "Xem tất cả" cũng dùng hook này, chỉ không gọi `next` / `prev`, để luôn lấy `pageSize` dòng đầu.
+ * Nơi duy nhất giữ trang đang xem của mọi danh sách dashboard, bảng lẫn danh sách thường. Quy tắc:
+ * - đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm kiếm...) thì quay lại trang 1;
+ * - danh sách ngắn đi thì trang lùi về trang cuối còn dòng và nhớ luôn trang đó (dài ra lại cũng không nhảy về trang cũ);
+ * - dữ liệu tải lại ngầm (cùng `resetKeys`) thì giữ nguyên trang;
+ * - danh sách rỗng vẫn là trang 1/1.
+ * Bảng: truyền MỌI dòng vào `CompactDataTable` cùng `paged.pagination`, TanStack Table (`getPaginationRowModel`) cắt trang.
+ * Danh sách không phải bảng vẽ `paged.rows`. Danh sách chỉ có link "Xem tất cả" cũng dùng hook này, chỉ không gọi
+ * `next` / `prev`, để luôn lấy `pageSize` dòng đầu.
  */
 export function usePagedRows<T>(
   rows: readonly T[],
@@ -52,6 +60,7 @@ export function usePagedRows<T>(
 
   return {
     rows: pageRows,
+    pagination: { pageIndex: current, pageSize },
     page: current + 1,
     pageCount,
     total: rows.length,

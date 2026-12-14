@@ -1,16 +1,20 @@
 import { Search } from "lucide-react"
 import { useState } from "react"
 
+import { CompactDataTable } from "@/components/data-table/compact-data-table"
 import { Input } from "@/components/ui/input"
 import { FixedList } from "../../components/ui/FixedList"
-import { LIST_HEAD_HEIGHT } from "../../components/ui/list-layout"
+import {
+  LIST_HEAD_HEIGHT,
+  LIST_TABLE_CLASSES,
+} from "../../components/ui/list-layout"
 import { ListFooter } from "../../components/ui/ListFooter"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { AdvisorMyPatientsData } from "../../types/dashboard"
 import { ADVISOR_PAGE_SIZE, filterPatients } from "./advisor-stats"
 import { MY_PATIENTS_MIN_WIDTH_CLASS } from "./my-patients-layout"
-import { MyPatientsTable } from "./MyPatientsTable"
+import { MY_PATIENT_COLUMNS } from "./my-patients-table-columns"
 
 /**
  * "Khách tôi đang chăm sóc": ô tìm theo tên, mã khách, SĐT rồi 6 dòng mỗi trang, nút chuyển trang ở đáy.
@@ -66,7 +70,13 @@ export function MyPatientsCard({
           />
         }
       >
-        <MyPatientsTable rows={paged.rows} />
+        <CompactDataTable
+          {...LIST_TABLE_CLASSES}
+          columns={MY_PATIENT_COLUMNS}
+          data={rows}
+          getRowId={(row) => row.id}
+          pagination={paged.pagination}
+        />
       </FixedList>
     </SectionCard>
   )

@@ -16,10 +16,8 @@ import {
  */
 export function PackagesCard({
   packages,
-  className,
 }: {
   packages: AdvisorMyPatientsData["packages"]
-  className?: string
 }) {
   const { items, active } = packages
   const paged = usePagedRows(items, ADVISOR_PAGE_SIZE)
@@ -28,7 +26,6 @@ export function PackagesCard({
     <SectionCard
       title="Gói dịch vụ đang chạy"
       description="Còn ít buổi nhất trước"
-      className={className}
     >
       <FixedList
         rows={ADVISOR_PAGE_SIZE}

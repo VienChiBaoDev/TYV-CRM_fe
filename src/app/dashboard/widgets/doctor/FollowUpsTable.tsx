@@ -1,26 +1,14 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { CompactDataTable } from "@/components/data-table/compact-data-table"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
 import {
-  LIST_CELL_CLASS,
   LIST_HEAD_HEIGHT,
-  LIST_ROW_CLASS,
+  LIST_TABLE_CLASSES,
 } from "../../components/ui/list-layout"
-import { StatusBadge } from "../../components/ui/StatusBadge"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
-import { followUpLabel, followUpTone } from "../../constants/status-colors"
 import type { DoctorAppointmentsData } from "../../types/dashboard"
-import { formatDate, TABLE_HEAD_CLASS } from "../format"
-import { PatientCell } from "../shared/PatientCell"
 import { APPOINTMENT_LIST_PAGE_SIZE } from "./doctor-stats"
+import { FOLLOW_UP_COLUMNS } from "./follow-ups-table-columns"
 
 /** Bệnh nhân tới hạn tái khám mà chưa đặt lịch, quá hạn lâu nhất trước: 6 dòng mỗi trang, nút chuyển trang ở đáy. */
 export function FollowUpsTable({
@@ -52,49 +40,13 @@ export function FollowUpsTable({
         />
       }
     >
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead className={TABLE_HEAD_CLASS}>Bệnh nhân</TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[116px]")}>
-              SĐT
-            </TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[112px]")}>
-              Ngày tái khám
-            </TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[150px]")}>
-              Tình trạng
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {paged.rows.map((item) => (
-            <TableRow key={item.patientId} className={LIST_ROW_CLASS}>
-              <TableCell className={LIST_CELL_CLASS}>
-                <PatientCell
-                  patientId={item.patientId}
-                  fullName={item.fullName}
-                  patientCode={item.patientCode}
-                />
-              </TableCell>
-              <TableCell className={cn(LIST_CELL_CLASS, "tabular-nums")}>
-                <p className="truncate" title={item.phone}>
-                  {item.phone}
-                </p>
-              </TableCell>
-              <TableCell className={cn(LIST_CELL_CLASS, "tabular-nums")}>
-                {formatDate(item.dueDate)}
-              </TableCell>
-              <TableCell className={LIST_CELL_CLASS}>
-                <StatusBadge
-                  label={followUpLabel(item.overdueDays)}
-                  tone={followUpTone(item.overdueDays)}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <CompactDataTable
+        {...LIST_TABLE_CLASSES}
+        columns={FOLLOW_UP_COLUMNS}
+        data={items}
+        getRowId={(item) => item.patientId}
+        pagination={paged.pagination}
+      />
     </FixedList>
   )
 }

@@ -1,54 +1,14 @@
-import { Fragment } from "react"
-
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { CompactDataTable } from "@/components/data-table/compact-data-table"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
 import {
-  LIST_CELL_CLASS,
   LIST_HEAD_HEIGHT,
-  LIST_ROW_CLASS,
+  LIST_TABLE_CLASSES,
 } from "../../components/ui/list-layout"
-import { StatusBadge } from "../../components/ui/StatusBadge"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
 import type { AssistantCheckInItem } from "../../types/dashboard"
-import { TABLE_HEAD_CLASS } from "../format"
-import { CopyPhoneButton } from "../shared/CopyPhoneButton"
-import { PatientCell } from "../shared/PatientCell"
-import { PhoneLink } from "../shared/PhoneLink"
-import {
-  CHECK_IN_PAGE_SIZE,
-  detailParts,
-  emptyTabText,
-  reasonTags,
-} from "./assistant-stats"
-
-/** Cột "Chi tiết": các phần ngăn bằng " · ", chỉ được xuống dòng ở chỗ ngăn (dấu "·" ở cuối dòng trên), không ngắt giữa một phần: tối đa hai dòng. */
-function Detail({ item }: { item: AssistantCheckInItem }) {
-  const parts = detailParts(item)
-  if (parts.length === 0) return <>—</>
-
-  return (
-    <div>
-      {parts.map((part, index) => (
-        <Fragment key={part}>
-          {index > 0 ? " " : null}
-          <span className="whitespace-nowrap">
-            {part}
-            {index < parts.length - 1 ? " ·" : null}
-          </span>
-        </Fragment>
-      ))}
-    </div>
-  )
-}
+import { CHECK_IN_PAGE_SIZE, emptyTabText } from "./assistant-stats"
+import { CHECK_IN_COLUMNS } from "./check-ins-table-columns"
 
 /**
  * Khách cần hỏi thăm của một tab: 6 dòng cố định mỗi trang, nút chuyển trang ở đáy, kèm nút sao chép số điện thoại.
@@ -88,64 +48,13 @@ export function CheckInsTable({
         />
       }
     >
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow>
-            <TableHead className={TABLE_HEAD_CLASS}>Khách</TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[108px]")}>
-              Số điện thoại
-            </TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[132px]")}>
-              Lý do
-            </TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[20%]")}>
-              Chi tiết
-            </TableHead>
-            <TableHead className={cn(TABLE_HEAD_CLASS, "w-[116px]")}>
-              <span className="sr-only">Sao chép số điện thoại</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {paged.rows.map((item) => (
-            <TableRow key={item.id} className={LIST_ROW_CLASS}>
-              <TableCell className={LIST_CELL_CLASS}>
-                <PatientCell
-                  patientId={item.id}
-                  fullName={item.fullName}
-                  patientCode={item.patientCode}
-                />
-              </TableCell>
-              <TableCell className={cn(LIST_CELL_CLASS, "tabular-nums")}>
-                <PhoneLink phone={item.phone} />
-              </TableCell>
-              <TableCell className={LIST_CELL_CLASS}>
-                {/* Hai lý do xếp dọc (2 × 22px + 2px) vẫn vừa trong dòng 56px. */}
-                <div className="flex flex-col items-start gap-0.5">
-                  {reasonTags(item).map((tag) => (
-                    <StatusBadge
-                      key={tag.label}
-                      label={tag.label}
-                      tone={tag.tone}
-                    />
-                  ))}
-                </div>
-              </TableCell>
-              <TableCell
-                className={cn(
-                  LIST_CELL_CLASS,
-                  "whitespace-normal text-muted-foreground tabular-nums"
-                )}
-              >
-                <Detail item={item} />
-              </TableCell>
-              <TableCell className={cn(LIST_CELL_CLASS, "text-right")}>
-                <CopyPhoneButton phone={item.phone} fullName={item.fullName} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <CompactDataTable
+        {...LIST_TABLE_CLASSES}
+        columns={CHECK_IN_COLUMNS}
+        data={rows}
+        getRowId={(item) => item.id}
+        pagination={paged.pagination}
+      />
     </FixedList>
   )
 }

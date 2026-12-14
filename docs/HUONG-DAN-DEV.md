@@ -835,6 +835,7 @@ src/dashboard/
 | `HBarList`                        | Thanh ngang bằng `div`; `dense` mỗi mục một dòng 28px, `spread` giãn đều theo thẻ                                 |
 | `StatusBadge`                     | Nhãn trạng thái, luôn có chữ; màu theo `tone` (`constants/status-colors.ts`)                                      |
 | Bộ khung cố định (xem 17.8)       | `usePagedRows`, `ListFooter`, `FixedList`, `CardRow`, `list-layout.ts`                                            |
+| `CompactDataTable` (xem 17.8)     | Bảng chung của mọi bảng dashboard, ở `src/components/data-table/` (không nằm trong `dashboard/components/ui/`)    |
 
 ### 17.8. Danh sách khung cố định (spec đợt 2, mục 5.8)
 
@@ -847,7 +848,7 @@ Mọi danh sách trong thẻ dashboard theo cùng một quy tắc. Chi tiết v�
   - **‹ trang/số trang ›** (nút 36px, khoá ở hai đầu) khi không có trang riêng.
 - Đổi tab hoặc gõ ô tìm thì về trang 1.
 - **Hai thẻ cạnh nhau cao bằng nhau**, rộng 2:1 (biểu đồ hàng gọn của bác sĩ là 2:1:1); từ `xl` nằm cạnh nhau, hẹp hơn thì xếp chồng.
-- **Cột co dãn**: bảng `table-fixed`; cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Bảng chỉ có vài cột ngắn thì đặt % cho cả cột tên lẫn cột phụ để chỗ dư ở màn rộng chia đều cho các cột, không dồn thành một khoảng trống lớn sau cột tên (ví dụ `clinic-upcoming`: Khách 35,5%, Bác sĩ 30%, Giờ 72px, Trạng thái lấy phần còn lại; bảng vẫn vừa thẻ 598px ở 1280px). Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
+- **Cột co dãn**: bảng `table-fixed`; bề rộng từng cột là `meta.width` của cột (px hoặc %). Cột tên khách không đặt độ rộng nên lấy phần dư; cột ngắn (giờ, SĐT, nhãn, nút) đặt px vừa nội dung; cột chữ phụ đặt % nhỏ. Bảng chỉ có vài cột ngắn thì đặt % cho mọi cột để chỗ dư ở màn rộng chia đều cho các cột, không dồn thành một khoảng trống lớn sau cột tên. Ví dụ `clinic-upcoming` (vẫn vừa thẻ 598px ở 1280px): Khách 35,5%, Bác sĩ 30%, Giờ 72px, Trạng thái lấy phần còn lại. Số dòng không đổi theo cỡ màn hình. Điện thoại: bảng cuộn ngang trong thẻ.
 
 | Màn hình | Danh sách                          | Số dòng            | Đáy                               |
 | -------- | ---------------------------------- | ------------------ | --------------------------------- |
@@ -871,58 +872,59 @@ Bảng đầy đủ (kể cả cách xếp từng hàng) ở spec đợt 2, mụ
 
 | Thành phần       | Việc                                                                                                                                                                                                                                                                                            |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list-layout.ts` | Hằng số chiều cao: `LIST_ROW_HEIGHT` 56px (dòng bảng), `LIST_ITEM_HEIGHT` 52px (dòng gọn không phải bảng), `LIST_HEAD_HEIGHT` 36px (đầu bảng), `LIST_CELL_CLASS`; đầu file có cách chia cột                                                                                                     |
-| `usePagedRows`   | `usePagedRows(rows, pageSize, resetKeys?)` trả `{ rows, page, pageCount, total, from, to, canPrev, canNext, prev, next }`; đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm) thì về trang 1; danh sách ngắn đi thì trang lùi về trang cuối và nhớ luôn trang đó |
+| `list-layout.ts` | Hằng số chiều cao: `LIST_ROW_HEIGHT` 56px (dòng bảng), `LIST_ITEM_HEIGHT` 52px (dòng gọn không phải bảng), `LIST_HEAD_HEIGHT` 36px (đầu bảng), `LIST_CELL_CLASS`, `TABLE_HEAD_CLASS`; `LIST_TABLE_CLASSES` gom ba class của bảng để truyền cho `CompactDataTable`; đầu file có cách chia cột                                                                                                     |
+| `usePagedRows`   | Nơi duy nhất giữ trang đang xem của mọi danh sách (bảng lẫn danh sách thường). `usePagedRows(rows, pageSize, resetKeys?)` trả `{ rows, pagination, page, pageCount, total, from, to, canPrev, canNext, prev, next }`; đổi một giá trị trong `resetKeys` (tab đang mở, ô tìm) thì về trang 1; danh sách ngắn đi thì trang lùi về trang cuối và nhớ luôn trang đó; tải lại ngầm thì giữ trang; rỗng thì trang 1/1. Bảng đưa `pagination` cho `CompactDataTable`, danh sách thường vẽ `rows` |
 | `ListFooter`     | Thanh đáy 48px. `paged` (kết quả của `usePagedRows`), `capped={{ loaded, total }}` khi BE cắt, `linkTo` (và `linkLabel`) khi có trang riêng, không có thì hiện nút chuyển trang; `summary` thay chữ "{từ}–{đến} / {n}" cho thẻ không có danh sách để đếm; `label` đặt tên cho nhãn đọc màn hình |
 | `FixedList`      | Giữ chỗ cho thân danh sách: `rows`, `rowHeight` (mặc định 56), `headHeight`, `empty` (câu rỗng), `footer`; truyền `minWidthClass` để bảng cuộn ngang trên điện thoại. Thanh cuộn ngang kiểu cũ (Windows) chiếm thêm chiều cao nên khung đo và cộng bề dày đó vào chỗ giữ, trang cuối ít dòng vẫn cao bằng trang đầy; thanh nổi (macOS) thì không đổi |
+| `CompactDataTable` | `src/components/data-table/compact-data-table.tsx`, bảng chung của mọi bảng dashboard (dựng bằng TanStack Table như `DataTable`, nhưng gọn; `DataTable` không đổi). Props: `columns` (`ColumnDef<Row>[]`), `data` (MỌI dòng, chưa cắt trang), `getRowId` (khoá dòng, không dùng chỉ số), `pagination` (`paged.pagination`; bảng cắt trang bằng `getPaginationRowModel` và không tự đổi trang), `headClassName`, `rowClassName`, `cellClassName` (dashboard truyền `LIST_TABLE_CLASSES`; bảng có dòng khác chiều cao ghi đè `rowClassName`). Bề rộng và class riêng của cột đặt ở `meta.width` (px hoặc %) và `meta.cellClassName`; chữ chỉ dành cho trình đọc màn hình đặt trong `header` bằng `<span className="sr-only">`. Câu rỗng và thanh chuyển trang không thuộc bảng: câu rỗng là `empty` của `FixedList`, thanh chuyển trang là `ListFooter` |
 | `CardRow`        | Hàng hai hoặc ba thẻ cao bằng nhau: `ratio="2:1"` hoặc `"2:1:1"`                                                                                                                                                                                                                                |
 
-**Thêm một danh sách vào thẻ**:
+**Thêm một bảng vào thẻ** (mọi bảng dashboard làm đúng ba bước này; không viết `<Table>` tay):
+
+1. Cột ở file `*-table-columns.tsx` cạnh widget, như các module khác (xem `pharmacy-order-table-columns.tsx`): hằng `ColumnDef<Row>[]`, hoặc `createXxxColumns(options)` khi cột cần tuỳ chọn (ví dụ `canFulfill` và `now` của `createPharmacyQueueColumns`; nhớ `useMemo` ở nơi gọi). Mỗi cột là cột hiển thị (`id`, `header`, `cell`); `meta.width` là bề rộng (px hoặc %, cột lấy phần dư thì bỏ trống), `meta.cellClassName` là class thêm cho ô thân. Component nhỏ dùng trong ô để file riêng (`CheckInDetail.tsx`, `MyPatientCells.tsx`), vì file cột chỉ được export hằng (quy tắc `react-refresh`).
+2. Widget chỉ còn dữ liệu, khung và thanh đáy:
 
 ```tsx
 const PAGE_SIZE = 6 // hằng số trong file *-stats.ts của nhóm ô
 
-function ExampleListCard({ rows, total }: { rows: Row[]; total: number }) {
+function ExampleTable({ rows, total }: { rows: Row[]; total: number }) {
   const paged = usePagedRows(rows, PAGE_SIZE, [tab]) // [tab]: đổi thì về trang 1
   return (
-    <SectionCard title="Tiêu đề" className="h-full">
-      <FixedList
-        rows={PAGE_SIZE}
-        headHeight={LIST_HEAD_HEIGHT}
-        minWidthClass="min-w-[560px]"
-        empty={rows.length === 0 ? "Câu rỗng theo spec 5.6." : undefined}
-        footer={
-          // Có trang riêng: <ListFooter paged={paged} linkTo={urlPaths.appointments} label="tên danh sách" />
-          // `label` làm nhãn đọc màn hình của nút chuyển trang, để các thanh đáy trên cùng một trang không trùng tên.
-          <ListFooter
-            paged={paged}
-            capped={{ loaded: rows.length, total }}
-            label="tên danh sách"
-          />
-        }
-      >
-        <Table className="table-fixed">
-          {/* TableHeader: cột tên khách không đặt độ rộng, cột ngắn đặt px */}
-          <TableBody>
-            {paged.rows.map((row) => (
-              <TableRow key={row.id} className={LIST_ROW_CLASS}>
-                {/* TableCell className={LIST_CELL_CLASS} */}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </FixedList>
-    </SectionCard>
+    <FixedList
+      rows={PAGE_SIZE}
+      headHeight={LIST_HEAD_HEIGHT}
+      minWidthClass="min-w-[560px]"
+      empty={rows.length === 0 ? "Câu rỗng theo spec 5.6." : undefined}
+      footer={
+        // Có trang riêng: <ListFooter paged={paged} linkTo={urlPaths.appointments} label="tên danh sách" />
+        // `label` làm nhãn đọc màn hình của nút chuyển trang, để các thanh đáy trên cùng một trang không trùng tên.
+        <ListFooter
+          paged={paged}
+          capped={{ loaded: rows.length, total }}
+          label="tên danh sách"
+        />
+      }
+    >
+      <CompactDataTable
+        {...LIST_TABLE_CLASSES}
+        columns={EXAMPLE_COLUMNS}
+        data={rows} // MỌI dòng; TanStack cắt trang theo `pagination`
+        getRowId={(row) => row.id}
+        pagination={paged.pagination}
+      />
+    </FixedList>
   )
 }
 ```
 
+3. Đặt `FixedList` trong `SectionCard className="h-full"` (hoặc trong thẻ có tab, xem dưới). Danh sách không phải bảng (dòng `<li>`) vẫn dùng `usePagedRows` và `FixedList`, chỉ vẽ `paged.rows` thay cho `CompactDataTable`.
+
 - Đặt hai thẻ cạnh nhau trong `<CardRow>`. Thẻ nằm trong `Tabs` cần `className="h-full"` trên `SectionCard` và mỗi `TabsContent` là `className="flex min-h-0 flex-1 flex-col"`, nếu không thanh đáy nổi lên giữa thẻ khi thẻ bên cạnh cao hơn.
-- Danh sách chỉ có link "Xem tất cả →" vẫn dùng `usePagedRows` để lấy `PAGE_SIZE` dòng đầu, chỉ là không gọi `next`, `prev`.
+- Danh sách chỉ có link "Xem tất cả →" vẫn dùng `usePagedRows` để lấy `PAGE_SIZE` dòng đầu (bảng thì `pagination` vẫn trang 1), chỉ là không gọi `next`, `prev`.
 - Bảng thấp hơn khung (trang cuối ít dòng) thì phần dư để trống; `FixedList` đã giữ chiều cao nên không đặt chiều cao riêng cho bảng.
 - Bảng phải vừa thẻ ở 1280px (thẻ 2/3 hàng rộng khoảng 598px) mà không cuộn ngang: `minWidthClass` của bảng nhỏ hơn 598px (520 đến 580px), và cột chữ phụ đặt `%` nhỏ.
 - Ba chỗ chọn bố cục riêng để giữ điều kiện đó (đổi thì kiểm lại ở 1280px):
-  - Cố vấn, "Khách tôi đang chăm sóc": không ẩn cột nào ở mọi bề rộng từ 1280px (không có mốc 1536 / 1800 nữa). Bảng có 4 cột, ô phụ xếp hai dòng trong dòng 56px: "Khách · gói đang chạy" (dòng một là tên, dòng hai là mã, gói đầu "{dịch vụ} {còn}/{tổng}" và "+n gói" nếu có nhiều gói), "Số điện thoại", "Khám · hẹn" (hai dòng "Khám {ngày}" hoặc "Hôm nay · {bước}", và "Hẹn {giờ dd/MM}"), "Tái khám · thuốc" (nhãn tái khám, rồi nhãn đơn thuốc gần nhất kèm ngày). Bề rộng các cột (% tổng 100) và `MY_PATIENTS_MIN_WIDTH_CLASS` nằm cùng một chỗ ở `widgets/advisor/my-patients-layout.ts`. Ở 1280px tên rất dài và tên gói bị cắt "…" (số buổi và "+n gói" luôn hiện, `title` liệt kê mọi gói); từ 1440px hầu hết tên không bị cắt.
+  - Cố vấn, "Khách tôi đang chăm sóc": không ẩn cột nào ở mọi bề rộng từ 1280px (không có mốc 1536 / 1800 nữa). Bảng có 4 cột, ô phụ xếp hai dòng trong dòng 56px: "Khách · gói đang chạy" (dòng một là tên, dòng hai là mã, gói đầu "{dịch vụ} {còn}/{tổng}" và "+n gói" nếu có nhiều gói), "Số điện thoại", "Khám · hẹn" (hai dòng "Khám {ngày}" hoặc "Hôm nay · {bước}", và "Hẹn {giờ dd/MM}"), "Tái khám · thuốc" (nhãn tái khám, rồi nhãn đơn thuốc gần nhất kèm ngày). Bề rộng các cột (% tổng 100) ở `widgets/advisor/my-patients-table-columns.tsx`, `MY_PATIENTS_MIN_WIDTH_CLASS` ở `my-patients-layout.ts`. Ở 1280px tên rất dài và tên gói bị cắt "…" (số buổi và "+n gói" luôn hiện, `title` liệt kê mọi gói); từ 1440px hầu hết tên không bị cắt.
   - Cố vấn, "Cần gọi tái khám": ngày hẹn tái khám và nhãn tình trạng xếp hai dòng trong cột "Tái khám".
   - Dược sĩ, "Phiếu cần xử lý": nhãn trạng thái và nút thao tác xếp dọc trong cùng cột "Trạng thái"; dòng có nút cao 72px (`QUEUE_ROW_HEIGHT_WITH_ACTION`), người không có `pharmacy:fulfill` thì dòng 56px.
 

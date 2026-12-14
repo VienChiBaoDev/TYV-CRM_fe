@@ -1,32 +1,18 @@
-import { format } from "date-fns"
-
-import { APPOINTMENT_STATUS_LABELS } from "@/app/appointments/constants/calendar"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { CompactDataTable } from "@/components/data-table/compact-data-table"
 import { urlPaths } from "@/constants/urlPaths"
-import { cn } from "@/lib/utils"
 import { FixedList } from "../../components/ui/FixedList"
 import { ListFooter } from "../../components/ui/ListFooter"
 import {
-  LIST_CELL_CLASS,
   LIST_HEAD_HEIGHT,
-  LIST_ROW_CLASS,
   LIST_ROW_HEIGHT,
+  LIST_TABLE_CLASSES,
 } from "../../components/ui/list-layout"
 import { SectionCard } from "../../components/ui/SectionCard"
-import { StatusBadge } from "../../components/ui/StatusBadge"
 import { usePagedRows } from "../../components/ui/use-paged-rows"
-import { APPOINTMENT_STATUS_TONE } from "../../constants/status-colors"
-import { TABLE_HEAD_CLASS } from "../format"
 import type { WidgetInput } from "../types"
 import { CLINIC_UPCOMING_PAGE_SIZE } from "./clinic-layout"
 import { QueryGate } from "./QueryGate"
+import { UPCOMING_APPOINTMENT_COLUMNS } from "./upcoming-table-columns"
 
 /** Khung chờ của danh sách: tiêu đề bảng, 6 dòng và thanh đáy. */
 const SKELETON_HEIGHT =
@@ -58,64 +44,13 @@ export function UpcomingBody({ input }: { input: WidgetInput }) {
             />
           }
         >
-          <Table className="table-fixed">
-            <TableHeader>
-              <TableRow>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[72px]")}>
-                  Giờ
-                </TableHead>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[35.5%]")}>
-                  Khách
-                </TableHead>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "w-[30%]")}>
-                  Bác sĩ
-                </TableHead>
-                <TableHead className={TABLE_HEAD_CLASS}>Trạng thái</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paged.rows.map((a) => {
-                const name = a.patient?.fullName ?? "—"
-                const doctor = a.doctorName ?? "—"
-                return (
-                  <TableRow key={a.id} className={LIST_ROW_CLASS}>
-                    <TableCell
-                      className={cn(
-                        LIST_CELL_CLASS,
-                        "font-medium tabular-nums"
-                      )}
-                    >
-                      {format(new Date(a.scheduledAt), "HH:mm")}
-                    </TableCell>
-                    <TableCell className={LIST_CELL_CLASS}>
-                      <p className="truncate font-medium" title={name}>
-                        {name}
-                      </p>
-                      {a.patient?.patientCode ? (
-                        <p
-                          className="truncate text-xs text-muted-foreground"
-                          title={a.patient.patientCode}
-                        >
-                          {a.patient.patientCode}
-                        </p>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className={LIST_CELL_CLASS}>
-                      <p className="truncate" title={doctor}>
-                        {doctor}
-                      </p>
-                    </TableCell>
-                    <TableCell className={LIST_CELL_CLASS}>
-                      <StatusBadge
-                        label={APPOINTMENT_STATUS_LABELS[a.status]}
-                        tone={APPOINTMENT_STATUS_TONE[a.status]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+          <CompactDataTable
+            {...LIST_TABLE_CLASSES}
+            columns={UPCOMING_APPOINTMENT_COLUMNS}
+            data={todayStats.upcoming}
+            getRowId={(appointment) => appointment.id}
+            pagination={paged.pagination}
+          />
         </FixedList>
       </QueryGate>
     </SectionCard>

@@ -9,10 +9,8 @@ const CHART_HEIGHT = 200
 /** "Lịch hẹn của khách tôi, 7 ngày tới": bắt đầu từ ngày mai, không tô cột nào, cao theo khung bên trái. */
 export function UpcomingChartCard({
   byDay,
-  className,
 }: {
   byDay: AdvisorMyPatientsData["upcoming"]["byDay"]
-  className?: string
 }) {
   const hasData = byDay.some((day) => day.count > 0)
 
@@ -20,7 +18,6 @@ export function UpcomingChartCard({
     <SectionCard
       title="Lịch hẹn của khách tôi, 7 ngày tới"
       description="Lịch đã đặt hoặc đã xác nhận"
-      className={className}
     >
       {hasData ? (
         <DayBarChart
