@@ -2,6 +2,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useState, type ErrorInfo } from "react"
 import { ErrorBoundary } from "react-error-boundary"
 
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { DASHBOARD_WIDGET_KEYS } from "@/constants/dashboard-widgets"
 import { ROLE_LABEL } from "@/interfaces/auth"
@@ -27,12 +33,9 @@ import { KpiTile, type KpiTileProps } from "./ui/KpiTile"
 
 /** Thẻ thay cho một ô vẽ lỗi: chỉ ô đó hỏng, cả dashboard vẫn dùng được. */
 const WIDGET_ERROR_FALLBACK = (
-  <div
-    role="alert"
-    className="h-full rounded-[14px] border bg-card p-5 text-sm text-muted-foreground"
-  >
-    Không hiển thị được ô này.
-  </div>
+  <Alert className="h-full">
+    <AlertDescription>Không hiển thị được ô này.</AlertDescription>
+  </Alert>
 )
 
 function logWidgetError(error: unknown, info: ErrorInfo) {
@@ -151,20 +154,19 @@ export function DashboardPage() {
             cơ sở.
           </p>
         ) : me.isError && !me.data ? (
-          <div
-            role="alert"
-            className="flex flex-col items-start gap-3 rounded-[14px] border bg-card p-5"
-          >
-            <p className="text-sm">Không tải được dashboard.</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => void me.refetch()}
-            >
-              Thử lại
-            </Button>
-          </div>
+          <Alert className="min-h-14 content-center">
+            <AlertTitle>Không tải được dashboard.</AlertTitle>
+            <AlertAction className="top-1/2 -translate-y-1/2">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => void me.refetch()}
+              >
+                Thử lại
+              </Button>
+            </AlertAction>
+          </Alert>
         ) : !input ? (
           <DashboardSkeleton />
         ) : widgets.length === 0 ? (

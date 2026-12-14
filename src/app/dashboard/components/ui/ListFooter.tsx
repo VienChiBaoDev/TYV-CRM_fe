@@ -50,13 +50,14 @@ export function ListFooter({
         {text}
       </p>
       {linkTo ? (
-        <Link
-          to={linkTo}
-          aria-label={label ? `Xem tất cả ${label}` : undefined}
-          className="inline-flex h-9 shrink-0 items-center text-sm font-medium text-primary hover:underline"
-        >
-          {linkLabel}
-        </Link>
+        <Button asChild variant="link" className="h-9 border-0 px-0">
+          <Link
+            to={linkTo}
+            aria-label={label ? `Xem tất cả ${label}` : undefined}
+          >
+            {linkLabel}
+          </Link>
+        </Button>
       ) : paged ? (
         <nav
           aria-label={label ? `Chuyển trang, ${label}` : "Chuyển trang"}

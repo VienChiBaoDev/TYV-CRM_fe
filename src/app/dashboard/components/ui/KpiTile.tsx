@@ -1,5 +1,13 @@
 import type { LucideIcon } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { BADGE_TONE_CLASS } from "./badge-tone"
 
@@ -27,31 +35,31 @@ export function KpiTile({
   sub,
 }: KpiTileProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-[14px] border bg-card p-5 text-card-foreground">
-      <div className="flex items-start justify-between gap-3">
-        <span className="text-[13px] text-muted-foreground">{label}</span>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-primary">
+    <Card className="min-w-0 gap-3 [--card-spacing:--spacing(5)]">
+      <CardHeader className="gap-3 has-data-[slot=card-description]:grid-rows-[auto]">
+        <CardDescription className="text-[13px]">{label}</CardDescription>
+        <CardAction className="row-span-1 flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
           <Icon className="size-[18px]" aria-hidden="true" />
-        </span>
-      </div>
-      <p className="text-[34px] leading-none font-bold text-primary tabular-nums">
-        {value}
-      </p>
-      {delta || sub ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {delta ? (
-            <span
-              className={cn(
-                "rounded-full border px-2 py-px font-medium",
-                DELTA_CLASS[delta.tone]
-              )}
-            >
-              {delta.text}
-            </span>
-          ) : null}
-          {sub ? <span className="text-muted-foreground">{sub}</span> : null}
-        </div>
-      ) : null}
-    </div>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="text-[34px] leading-none font-bold text-primary tabular-nums">
+          {value}
+        </p>
+        {delta || sub ? (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {delta ? (
+              <Badge
+                variant="outline"
+                className={cn("py-px", DELTA_CLASS[delta.tone])}
+              >
+                {delta.text}
+              </Badge>
+            ) : null}
+            {sub ? <span className="text-muted-foreground">{sub}</span> : null}
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
   )
 }

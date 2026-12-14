@@ -1,4 +1,5 @@
 import { FLOW_STEPS } from "@/app/appointments/constants/flow"
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { SectionCard } from "../../components/ui/SectionCard"
 import type { AssistantCheckInsData } from "../../types/dashboard"
@@ -32,21 +33,25 @@ export function TodayStagesCard({
             const count = todayStages[step.stage]
             const active = count > 0
             return (
-              <li
-                key={step.stage}
-                className={cn(
-                  "flex h-14 items-center justify-between gap-2 rounded-[10px] px-3",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                <span className={cn("min-w-0 text-xs", active && "opacity-80")}>
-                  {index + 1}. {step.label}
-                </span>
-                <span className="text-2xl leading-none font-bold tabular-nums">
-                  {count}
-                </span>
+              <li key={step.stage}>
+                <Card
+                  size="sm"
+                  className={cn(
+                    "h-14 flex-row items-center justify-between gap-2 px-3 py-0 ring-0",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  <span
+                    className={cn("min-w-0 text-xs", active && "opacity-80")}
+                  >
+                    {index + 1}. {step.label}
+                  </span>
+                  <span className="text-2xl leading-none font-bold tabular-nums">
+                    {count}
+                  </span>
+                </Card>
               </li>
             )
           })}

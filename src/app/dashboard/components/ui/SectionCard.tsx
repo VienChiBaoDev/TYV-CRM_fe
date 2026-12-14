@@ -1,5 +1,13 @@
 import { useId, type ReactNode } from "react"
 
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 /** Phần đầu của thẻ: tiêu đề kèm mô tả, hoặc nội dung tuỳ ý (ví dụ hàng tab) kèm nhãn đặt tên cho thẻ. */
@@ -40,35 +48,48 @@ export function SectionCard({
 }) {
   const titleId = useId()
   return (
-    <section
+    <Card
+      role="region"
       aria-labelledby={header ? undefined : titleId}
       aria-label={header ? ariaLabel : undefined}
       className={cn(
-        "flex min-w-0 flex-col rounded-[14px] border bg-card p-5 text-card-foreground",
+        "min-w-0 [--card-spacing:--spacing(5)]",
+        header ? "gap-3" : "gap-4",
         className
       )}
     >
-      {header ? (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          {header}
-          {action ? <div className="shrink-0">{action}</div> : null}
-        </div>
-      ) : (
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-semibold">
-              {title}
-            </h2>
+      <CardHeader
+        className={
+          header
+            ? "flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+            : "gap-x-3 gap-y-0.5"
+        }
+      >
+        {header ? (
+          header
+        ) : (
+          <>
+            <CardTitle className="min-w-0">
+              <h2 id={titleId} className="font-sans text-base font-semibold">
+                {title}
+              </h2>
+            </CardTitle>
             {description ? (
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <CardDescription className="text-xs">
                 {description}
-              </p>
+              </CardDescription>
             ) : null}
-          </div>
-          {action ? <div className="shrink-0">{action}</div> : null}
-        </div>
-      )}
-      {children}
-    </section>
+          </>
+        )}
+        {action ? (
+          <CardAction className={header ? "shrink-0 self-auto" : undefined}>
+            {action}
+          </CardAction>
+        ) : null}
+      </CardHeader>
+      <CardContent className="flex min-h-0 flex-1 flex-col">
+        {children}
+      </CardContent>
+    </Card>
   )
 }

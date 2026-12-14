@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { SectionCard } from "../../components/ui/SectionCard"
 import { useNow } from "../../hooks/use-now"
@@ -26,9 +27,10 @@ export function MonthCard({
     <SectionCard title={`Tháng ${now.getMonth() + 1} của tôi`}>
       <dl className="grid flex-1 grid-cols-2 grid-rows-2 gap-3">
         {stats.map((stat) => (
-          <div
+          <Card
             key={stat.label}
-            className="flex flex-col justify-center rounded-[10px] bg-muted/50 p-3"
+            size="sm"
+            className="justify-center gap-0 bg-muted/50 px-3 ring-0"
           >
             <dt className="text-xs text-muted-foreground">{stat.label}</dt>
             <dd
@@ -39,7 +41,7 @@ export function MonthCard({
             >
               {showCount(stat.value)}
             </dd>
-          </div>
+          </Card>
         ))}
       </dl>
     </SectionCard>

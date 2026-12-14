@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import {
   BADGE_TONE_CLASS,
@@ -18,14 +19,12 @@ export function StatusBadge({
   tone: BadgeTone
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap",
-        BADGE_TONE_CLASS[tone]
-      )}
+    <Badge
+      variant="outline"
+      className={cn("px-2.5 text-[11px] font-semibold", BADGE_TONE_CLASS[tone])}
     >
       {label}
-    </span>
+    </Badge>
   )
 }
 
