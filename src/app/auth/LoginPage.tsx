@@ -1,14 +1,14 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { isAxiosError } from "axios"
 import { Loader2 } from "lucide-react"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { urlPaths } from "@/constants/urlPaths"
-import { syncClinicFromUser } from "@/lib/sync-clinic-from-user"
 import { queryClient } from "@/lib/query-client"
+import { syncClinicFromUser } from "@/lib/sync-clinic-from-user"
 import { authKeys } from "@/queries/auth-query"
 import { login } from "@/services/authService"
 import { useAuthStore } from "@/stores/auth-store"
@@ -31,7 +31,7 @@ export default function LoginPage() {
       setAuth(user)
       queryClient.setQueryData(authKeys.me(), user)
       syncClinicFromUser(user)
-      navigate(urlPaths.medicalRecordList, { replace: true })
+      navigate(urlPaths.dashboard, { replace: true })
     } catch (err) {
       const message = isAxiosError(err)
         ? (err.response?.data?.message ??
@@ -105,8 +105,6 @@ export default function LoginPage() {
             )}
           </Button>
         </form>
-
-
       </div>
     </div>
   )
