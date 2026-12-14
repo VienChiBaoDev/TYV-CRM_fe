@@ -1,9 +1,10 @@
 import httpService from "@/services/httpService"
 
-/** Phiếu sàng lọc lâm sàng trước khám — khớp BE `VisitIntakeResponse`. */
+/** Phiếu lâm sàng của khách — khớp BE `VisitIntakeResponse`. */
 export interface VisitIntake {
   id: string
-  visitId: string
+  /** Lần khám gần nhất lúc tạo phiếu (null nếu khách chưa có lần khám) */
+  visitId: string | null
   reason: string | null
   onset: string | null
   onsetType: string | null
@@ -42,6 +43,7 @@ export interface VisitIntake {
   alertAcknowledged: boolean
   readyAt: string | null
   readyByName: string | null
+  createdAt: string
   updatedAt: string
 }
 
@@ -52,52 +54,57 @@ export interface JourneyStep {
 
 export type VisitIntakePayload = Omit<
   VisitIntake,
-  "id" | "visitId" | "updatedAt" | "checkedByName" | "readyAt" | "readyByName"
+  | "id"
+  | "visitId"
+  | "createdAt"
+  | "updatedAt"
+  | "checkedByName"
+  | "readyAt"
+  | "readyByName"
 >
 
-const intakePath = (patientId: string, visitId: string) =>
-  `/patients/${patientId}/visits/${visitId}/intake`
+const intakesPath = (patientId: string) => `/patients/${patientId}/intakes`
 
-/** null nếu lần khám chưa có phiếu (BE trả body rỗng). */
-export async function fetchVisitIntake(
-  patientId: string,
-  visitId: string
-): Promise<VisitIntake | null> {
-  const { data } = await httpService.get<VisitIntake | "">(
-    intakePath(patientId, visitId)
-  )
-  return data || null
-}
-
-export async function saveVisitIntake(
-  patientId: string,
-  visitId: string,
-  payload: VisitIntakePayload
-): Promise<VisitIntake> {
-  const { data } = await httpService.put<VisitIntake>(
-    intakePath(patientId, visitId),
-    payload
-  )
+/** Các phiếu lâm sàng của khách, mới nhất trước. */
+export async function fetchVisitIntakes(
+  patientId: string
+): Promise<VisitIntake[]> {
+  const { data } = await httpService.get<VisitIntake[]>(intakesPath(patientId))
   return data
 }
 
-/** Sẵn sàng khám — BE từ chối nếu phiếu đã lưu còn thiếu mục bắt buộc. */
+/** intakeId null: tạo phiếu mới (chỉ khi bác sĩ bấm Thêm lâm sàng rồi lưu). */
+export async function saveVisitIntake(
+  patientId: string,
+  intakeId: string | null,
+  payload: VisitIntakePayload
+): Promise<VisitIntake> {
+  const { data } = intakeId
+    ? await httpService.put<VisitIntake>(
+        `${intakesPath(patientId)}/${intakeId}`,
+        payload
+      )
+    : await httpService.post<VisitIntake>(intakesPath(patientId), payload)
+  return data
+}
+
+/** Sẵn sàng khám — không trường nào bắt buộc; BE chỉ chặn khi cảnh báo đỏ chưa được xác nhận. */
 export async function markVisitIntakeReady(
   patientId: string,
-  visitId: string
+  intakeId: string
 ): Promise<VisitIntake> {
   const { data } = await httpService.post<VisitIntake>(
-    `${intakePath(patientId, visitId)}/ready`
+    `${intakesPath(patientId)}/${intakeId}/ready`
   )
   return data
 }
 
 export async function fetchVisitJourney(
   patientId: string,
-  visitId: string
+  intakeId: string
 ): Promise<JourneyStep[]> {
   const { data } = await httpService.get<JourneyStep[]>(
-    `${intakePath(patientId, visitId)}/journey`
+    `${intakesPath(patientId)}/${intakeId}/journey`
   )
   return data
 }

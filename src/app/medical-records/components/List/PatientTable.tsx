@@ -1,10 +1,5 @@
-import {
-  CalendarClock,
-  ExternalLink,
-  MoreHorizontal,
-  Pencil,
-  UserPlus,
-} from "lucide-react"
+import { ExternalLink, MoreHorizontal, Pencil, UserPlus } from "lucide-react"
+import { differenceInYears } from "date-fns"
 import { useNavigate } from "react-router-dom"
 
 import { DataTablePagination } from "@/components/data-table/data-table-pagination"
@@ -18,9 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
 import { urlPaths } from "@/constants/urlPaths"
-import { formatIsoDateToVi, toIsoDate } from "@/lib/date-vi"
-import { cn } from "@/lib/utils"
-import { getCustomerStatusMeta } from "@/app/medical-records/constants/customer-status"
+import { formatDateVi, parseIsoDate } from "@/lib/date-vi"
+import { GENDER_LABELS } from "@/app/medical-records/constants/patient-create"
 import type { Patient } from "../../data/patientService"
 
 interface PatientTableProps {
@@ -37,15 +31,14 @@ interface PatientTableProps {
   restrictedToAssigned: boolean
 }
 
-const COLUMN_COUNT = 5
+const COLUMN_COUNT = 7
 
-/** "2026-12-10T00:00:00.000Z" hoặc "2026-12-10" → "10/12/2026". */
-function formatFollowUp(value: string): string {
-  return formatIsoDateToVi(value.slice(0, 10))
-}
+const EMPTY_CELL = <span className="text-slate-400">—</span>
 
-function isOverdue(value: string): boolean {
-  return value.slice(0, 10) < toIsoDate(new Date())
+/** birthDate có thể là "1980-05-01" hoặc ISO datetime; null nếu không có/không hợp lệ. */
+function ageFromBirthDate(birthDate: string | null): number | null {
+  const date = birthDate ? parseIsoDate(birthDate.slice(0, 10)) : undefined
+  return date ? differenceInYears(new Date(), date) : null
 }
 
 /** Chuỗi chỉ gồm chữ số/dấu phân cách → coi là SĐT, còn lại là tên. */
@@ -125,9 +118,11 @@ export function PatientTable({
           <thead className="border-b border-gray-200 bg-[#f8fbfb] text-xs font-semibold text-slate-600 uppercase">
             <tr>
               <th className="px-4 py-3">Khách hàng</th>
-              <th className="px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3">Tái khám</th>
+              <th className="px-4 py-3 whitespace-nowrap">Giới · Tuổi</th>
+              <th className="px-4 py-3">Địa chỉ</th>
+              <th className="px-4 py-3">Bác sĩ phụ trách</th>
               <th className="px-4 py-3">Nguồn / Người giới thiệu</th>
+              <th className="px-4 py-3 whitespace-nowrap">Ngày tạo</th>
               <th className="w-40 px-4 py-3" aria-label="Thao tác" />
             </tr>
           </thead>
@@ -161,9 +156,10 @@ export function PatientTable({
               </tr>
             ) : (
               patients.map((row) => {
-                const status = getCustomerStatusMeta(row.customerStatus)
-                const followUp = row.nextFollowUpDate
-                const overdue = followUp ? isOverdue(followUp) : false
+                const age = ageFromBirthDate(row.birthDate)
+                const doctors = (row.assignedDoctors ?? [])
+                  .map((doctor) => doctor.fullName)
+                  .join(", ")
 
                 return (
                   <tr
@@ -196,45 +192,40 @@ export function PatientTable({
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant="outline"
-                        className={cn("font-medium", status.className)}
-                      >
-                        {status.label}
-                      </Badge>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                      {GENDER_LABELS[row.gender]}
+                      {age !== null && (
+                        <span className="text-slate-500"> · {age} tuổi</span>
+                      )}
                     </td>
-                    <td className="px-4 py-3">
-                      {followUp ? (
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 text-xs font-medium",
-                            overdue ? "text-red-600" : "text-slate-700"
-                          )}
-                        >
-                          <CalendarClock className="h-3.5 w-3.5" />
-                          {formatFollowUp(followUp)}
-                          {overdue && (
-                            <span className="text-[10px] font-semibold uppercase">
-                              Quá hạn
-                            </span>
-                          )}
+                    <td className="max-w-56 px-4 py-3 text-slate-700">
+                      {row.address ? (
+                        <span className="line-clamp-2" title={row.address}>
+                          {row.address}
                         </span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        EMPTY_CELL
+                      )}
+                    </td>
+                    <td className="max-w-48 px-4 py-3 text-slate-700">
+                      {doctors ? (
+                        <span className="line-clamp-2" title={doctors}>
+                          {doctors}
+                        </span>
+                      ) : (
+                        EMPTY_CELL
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-700">
-                      <div>
-                        {row.source ?? (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </div>
+                      <div>{row.source ?? EMPTY_CELL}</div>
                       {row.referrer?.fullName && (
                         <div className="mt-0.5 text-xs text-slate-500">
                           GT: {row.referrer.fullName}
                         </div>
                       )}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                      {formatDateVi(row.createdAt)}
                     </td>
                     <td
                       className="px-4 py-3 text-right whitespace-nowrap"

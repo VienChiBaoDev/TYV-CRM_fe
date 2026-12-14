@@ -1,20 +1,17 @@
 import { ONSET_TYPE_OPTIONS } from "@/app/medical-records/constants/clinical-intake"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
-import {
-  CONTROL_CLASS,
-  Field,
-  Section,
-  Segmented,
-  type SectionProps,
-} from "./ClinicalFields"
+import { Field, Section, Segmented, type SectionProps } from "./ClinicalFields"
 
 const PAIN_LEVELS = Array.from({ length: 11 }, (_, index) => index)
 
 function painTone(level: number): string {
-  if (level >= 8) return "border-red-500 bg-red-500 text-white"
-  if (level >= 5) return "border-amber-500 bg-amber-500 text-white"
-  return "border-emerald-600 bg-emerald-600 text-white"
+  if (level >= 8) return "border-red-500 bg-red-500 text-white hover:bg-red-500"
+  if (level >= 5)
+    return "border-amber-500 bg-amber-500 text-white hover:bg-amber-500"
+  return "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600"
 }
 
 export function ClinicalReasonSection({ form, setField }: SectionProps) {
@@ -30,15 +27,14 @@ export function ClinicalReasonSection({ form, setField }: SectionProps) {
 
       <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <Field label="Bắt đầu từ khi nào">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.onset}
             onChange={(e) => setField("onset", e.target.value)}
           />
         </Field>
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-xs text-slate-500">Xuất hiện</span>
-          <div className="flex h-9 items-center">
+          <div className="flex h-8 items-center">
             <Segmented
               options={ONSET_TYPE_OPTIONS}
               value={form.onsetType}
@@ -47,22 +43,19 @@ export function ClinicalReasonSection({ form, setField }: SectionProps) {
           </div>
         </div>
         <Field label="Vị trí khó chịu">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.site}
             onChange={(e) => setField("site", e.target.value)}
           />
         </Field>
         <Field label="Triệu chứng khó chịu nhất" className="sm:col-span-2">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.worstSymptom}
             onChange={(e) => setField("worstSymptom", e.target.value)}
           />
         </Field>
         <Field label="Đã khám/điều trị ở đâu, bằng cách nào">
-          <input
-            className={CONTROL_CLASS}
+          <Input
             value={form.previousTreatment}
             onChange={(e) => setField("previousTreatment", e.target.value)}
           />
@@ -76,22 +69,23 @@ export function ClinicalReasonSection({ form, setField }: SectionProps) {
           </span>
           <div className="flex flex-wrap gap-1">
             {PAIN_LEVELS.map((level) => (
-              <button
+              <Button
                 key={level}
                 type="button"
+                size="icon"
+                variant="outline"
                 aria-pressed={form.painScale === level}
                 onClick={() =>
                   setField("painScale", form.painScale === level ? null : level)
                 }
                 className={cn(
-                  "h-8 w-8 rounded-md border text-xs font-semibold transition-colors disabled:cursor-not-allowed",
-                  form.painScale === level
-                    ? painTone(level)
-                    : "border-slate-200 bg-white text-slate-600 enabled:hover:bg-slate-50"
+                  "text-xs font-semibold",
+                  form.painScale === level &&
+                    `${painTone(level)} hover:text-white`
                 )}
               >
                 {level}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

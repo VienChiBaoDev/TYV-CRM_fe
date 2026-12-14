@@ -17,6 +17,7 @@ import { roomKeys } from "@/app/rooms/queries/room-query"
 import { appointmentKeys } from "../queries/appointment-query"
 import { isAxiosError } from "axios"
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
+import { followUpKeys } from "@/app/standard-medical-record/queries/follow-up-query"
 
 export function useCreateAppointmentMutation() {
   const queryClient = useQueryClient()
@@ -98,6 +99,8 @@ export function useCheckInAppointmentMutation() {
       queryClient.invalidateQueries({
         queryKey: medicalRecordKeys.detail(appointment.patientId),
       })
+      // Tiếp nhận lịch đặt từ tái khám thì BE đánh dấu tái khám đó đã thực hiện
+      queryClient.invalidateQueries({ queryKey: followUpKeys.all })
       toast.success("Đã tiếp nhận bệnh nhân")
     },
     onError: (error) => {

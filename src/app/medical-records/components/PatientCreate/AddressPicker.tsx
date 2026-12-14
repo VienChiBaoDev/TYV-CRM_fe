@@ -3,6 +3,11 @@ import { ChevronDown, MapPin, X } from "lucide-react"
 import { useState } from "react"
 
 import {
+  provincesQueryOptions,
+  wardsQueryOptions,
+} from "@/app/medical-records/queries/vn-address-query"
+import { Button } from "@/components/ui/button"
+import {
   Command,
   CommandEmpty,
   CommandGroup,
@@ -19,19 +24,39 @@ import {
 import { cn } from "@/lib/utils"
 import {
   composeAddress,
-  provincesQueryOptions,
   removeAccents,
-  wardsQueryOptions,
-} from "./address"
-import type { PatientFormState, SetPatientField } from "./patientForm"
-
-const CHIP_CLASS =
-  "flex max-w-full items-center gap-1 rounded-md bg-[#1f4d3a]/10 px-2 py-1 text-xs font-semibold text-[#1f4d3a] hover:bg-[#1f4d3a]/20"
+} from "@/app/medical-records/utils/address"
+import type {
+  PatientFormState,
+  SetPatientField,
+} from "@/app/medical-records/schemas/patient-create-form"
 
 interface AddressPickerProps {
   id: string
   form: PatientFormState
   setField: SetPatientField
+}
+
+/** Chip đã chọn: bấm để bỏ chọn. */
+function ChipButton({
+  label,
+  onClick,
+}: {
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant="secondary"
+      onClick={onClick}
+      className="max-w-full bg-[#1f4d3a]/10 font-semibold text-[#1f4d3a] hover:bg-[#1f4d3a]/20"
+    >
+      <span className="truncate">{label}</span>
+      <X />
+    </Button>
+  )
 }
 
 /** Một ô địa chỉ: chọn tỉnh/thành → phường/xã → ghi số nhà trong cùng một khung. */
@@ -53,39 +78,30 @@ export function AddressPicker({ id, form, setField }: AddressPickerProps) {
   return (
     <Popover modal open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
           id={id}
           type="button"
+          variant="outline"
+          size="lg"
           title={address}
-          className="flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full justify-start font-normal"
         >
-          <MapPin className="h-4 w-4 shrink-0 text-[#1f4d3a]" />
+          <MapPin className="text-[#1f4d3a]" />
           <span className={cn("truncate", !address && "text-muted-foreground")}>
             {address || "Chọn địa chỉ"}
           </span>
-          <ChevronDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
-        </button>
+          <ChevronDown className="ml-auto opacity-50" />
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 gap-2 p-2">
         {form.province && (
           <div className="flex flex-wrap gap-1">
-            <button
-              type="button"
-              onClick={clearProvince}
-              className={CHIP_CLASS}
-            >
-              <span className="truncate">{form.province.name}</span>
-              <X className="h-3 w-3 shrink-0" />
-            </button>
+            <ChipButton label={form.province.name} onClick={clearProvince} />
             {form.ward && (
-              <button
-                type="button"
+              <ChipButton
+                label={form.ward}
                 onClick={() => setField("ward", "")}
-                className={CHIP_CLASS}
-              >
-                <span className="truncate">{form.ward}</span>
-                <X className="h-3 w-3 shrink-0" />
-              </button>
+              />
             )}
           </div>
         )}
@@ -94,12 +110,12 @@ export function AddressPicker({ id, form, setField }: AddressPickerProps) {
           // key: sang bước mới thì xoá chữ đang tìm
           <Command
             key={step}
-            className="rounded-md border border-stone-200"
+            className="rounded-md border"
             filter={(item, search) =>
               removeAccents(item).includes(removeAccents(search)) ? 1 : 0
             }
           >
-            <CommandInput placeholder={`Tìm ${stepLabel}...`} className="h-9" />
+            <CommandInput placeholder={`Tìm ${stepLabel}...`} />
             <CommandList className="max-h-48">
               <CommandEmpty>
                 {list.isLoading ? "Đang tải..." : "Không có kết quả"}
@@ -129,7 +145,7 @@ export function AddressPicker({ id, form, setField }: AddressPickerProps) {
         )}
 
         {list.isError && step !== "done" && (
-          <p className="text-xs text-red-600">
+          <p className="text-xs text-destructive">
             Không tải được danh sách. Bạn có thể ghi đầy đủ địa chỉ vào ô bên
             dưới.
           </p>
@@ -137,7 +153,6 @@ export function AddressPicker({ id, form, setField }: AddressPickerProps) {
 
         <Input
           aria-label="Số nhà, đường"
-          className="h-9 text-sm"
           placeholder="Số nhà, đường (không bắt buộc)"
           value={form.street}
           onChange={(e) => setField("street", e.target.value)}
@@ -147,23 +162,26 @@ export function AddressPicker({ id, form, setField }: AddressPickerProps) {
         />
 
         <div className="flex items-center justify-between">
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={() => {
               clearProvince()
               setField("street", "")
             }}
-            className="text-xs text-stone-500 hover:underline"
+            className="px-0 text-muted-foreground"
           >
             Xoá
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="xs"
             onClick={() => setOpen(false)}
-            className="rounded-md bg-[#1f4d3a] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1f4d3a]/90"
+            className="bg-[#1f4d3a] px-3 font-semibold text-white hover:bg-[#1f4d3a]/90"
           >
             Xong
-          </button>
+          </Button>
         </div>
       </PopoverContent>
     </Popover>

@@ -6,6 +6,7 @@ import { DataTable } from "@/components/data-table/data-table"
 import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
 import { Button } from "@/components/ui/button"
 import {
+  useApplyComboMutation,
   useCancelPatientServiceMutation,
   useCreatePatientServiceMutation,
   useDeletePatientServiceMutation,
@@ -13,7 +14,10 @@ import {
 } from "@/app/medical-records/hooks/use-patient-service-mutations"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import { patientServicesQueryOptions } from "@/app/medical-records/queries/patient-service-query"
-import type { PatientServiceFormValues } from "@/app/medical-records/schemas/patient-service-form"
+import {
+  PATIENT_SERVICE_MODE,
+  type PatientServiceFormValues,
+} from "@/app/medical-records/schemas/patient-service-form"
 
 import { AddPatientServiceDialog } from "./AddPatientServiceDialog"
 import { PatientServiceTableColumns } from "./patient-service-table-columns"
@@ -39,6 +43,7 @@ export default function PatientServices() {
   const updateMutation = useUpdatePatientServiceMutation(patientId)
   const deleteMutation = useDeletePatientServiceMutation(patientId)
   const cancelMutation = useCancelPatientServiceMutation(patientId)
+  const applyComboMutation = useApplyComboMutation(patientId)
 
   const columns = useMemo(
     () =>
@@ -66,6 +71,13 @@ export default function PatientServices() {
   }
 
   const handleSaveService = (values: PatientServiceFormValues) => {
+    if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
+      applyComboMutation.mutate(values, {
+        onSuccess: () => handleDialogOpenChange(false),
+      })
+      return
+    }
+
     if (editingService) {
       updateMutation.mutate(
         { serviceId: editingService.id, values },
@@ -97,7 +109,10 @@ export default function PatientServices() {
     })
   }
 
-  const isSubmitting = createMutation.isPending || updateMutation.isPending
+  const isSubmitting =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    applyComboMutation.isPending
 
   return (
     <div className="space-y-3">

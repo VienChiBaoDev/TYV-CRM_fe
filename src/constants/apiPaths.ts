@@ -53,6 +53,7 @@ const API_PATHS = {
   patientServices: {
     list: (patientId: string) => `/patients/${patientId}/services`,
     create: (patientId: string) => `/patients/${patientId}/services`,
+    applyCombo: (patientId: string) => `/patients/${patientId}/services/combo`,
     update: (patientId: string, serviceId: string) =>
       `/patients/${patientId}/services/${serviceId}`,
     cancel: (patientId: string, serviceId: string) =>
@@ -90,9 +91,16 @@ const API_PATHS = {
   staffShifts: {
     list: "/staff-shifts",
     create: "/staff-shifts",
+    createBulk: "/staff-shifts/bulk",
     detail: (id: string) => `/staff-shifts/${id}`,
     update: (id: string) => `/staff-shifts/${id}`,
     delete: (id: string) => `/staff-shifts/${id}`,
+  },
+  treatmentCombos: {
+    list: "/treatment-combos",
+    create: "/treatment-combos",
+    update: (id: string) => `/treatment-combos/${id}`,
+    delete: (id: string) => `/treatment-combos/${id}`,
   },
   prescriptionFormulaTemplates: {
     list: "/prescription-formula-templates",

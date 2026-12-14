@@ -16,6 +16,8 @@ import { groupAppointmentsByDay } from "../utils/appointment-position"
 
 import { CALENDAR_HOUR_ROW_CLASS } from "../constants/calendar"
 
+import { getDoctorColor } from "../utils/doctor-colors"
+
 import { DayTimeColumn } from "./DayTimeColumn"
 
 import { WeeklyCalendarSkeleton } from "./WeeklyCalendarSkeleton"
@@ -23,13 +25,21 @@ import { WeeklyCalendarSkeleton } from "./WeeklyCalendarSkeleton"
 interface WeeklyCalendarGridProps {
   anchorDate: Date
 
+  /** Có thì xem riêng hôm nay, mỗi bác sĩ một cột; không thì xem cả tuần của anchorDate */
+  doctorColumns?: { id: string; name: string }[]
+
   appointments: Appointment[]
 
   loading: boolean
 
   showDoctor?: boolean
 
-  onSlotClick: (day: Date, hour: number, minute: number) => void
+  onSlotClick: (
+    day: Date,
+    hour: number,
+    minute: number,
+    doctorId?: string
+  ) => void
 
   onAppointmentClick: (appointment: Appointment) => void
 
@@ -38,15 +48,24 @@ interface WeeklyCalendarGridProps {
 
 const TIME_SLOTS = buildTimeSlots()
 
-const GRID_STYLE = {
-  gridTemplateColumns: "72px repeat(7, minmax(120px, 1fr))",
-  gridTemplateRows: "auto minmax(0, 1fr)",
-} as const
+const UNASSIGNED_DOCTOR = { id: "", name: "Chưa phân công" }
+
+interface CalendarColumn {
+  key: string
+  day: Date
+  doctorId?: string
+  header: React.ReactNode
+  appointments: Appointment[]
+  isToday: boolean
+  isPast: boolean
+}
 
 const CALENDAR_MIN_HEIGHT = "min-h-[calc(100dvh-10.5rem)]"
 
 export function WeeklyCalendarGrid({
   anchorDate,
+
+  doctorColumns,
 
   appointments,
 
@@ -60,11 +79,14 @@ export function WeeklyCalendarGrid({
 
   className,
 }: WeeklyCalendarGridProps) {
-  const weekDays = getWeekDays(anchorDate)
-
-  const dayMap = groupAppointmentsByDay(appointments)
-
   const now = new Date()
+  const columns = doctorColumns
+    ? buildDoctorColumns(doctorColumns, appointments, now)
+    : buildDayColumns(anchorDate, appointments, now)
+  const gridStyle = {
+    gridTemplateColumns: `72px repeat(${columns.length}, minmax(${doctorColumns ? 200 : 120}px, 1fr))`,
+    gridTemplateRows: "auto minmax(0, 1fr)",
+  }
 
   return (
     <Card
@@ -79,35 +101,29 @@ export function WeeklyCalendarGrid({
             <WeeklyCalendarSkeleton />
           ) : (
             <div
-              className={cn("grid h-full min-w-[900px]", CALENDAR_MIN_HEIGHT)}
-              style={GRID_STYLE}
+              className={cn(
+                "grid h-full",
+                !doctorColumns && "min-w-[900px]",
+                CALENDAR_MIN_HEIGHT
+              )}
+              style={gridStyle}
             >
               <div className="sticky left-0 z-20 border-r border-b border-border bg-muted" />
 
-              {weekDays.map((day) => {
-                const today = isSameDay(day, now)
-                const pastDay = isBefore(day, startOfDay(now))
-
-                return (
-                  <div
-                    key={day.toISOString()}
-                    className={cn(
-                      "sticky top-0 z-10 border-r border-b border-border bg-muted p-2 text-center text-xs font-semibold",
-                      today &&
-                        "border-b-2 border-b-primary bg-primary/10 text-primary",
-                      !today && pastDay && "text-muted-foreground"
-                    )}
-                  >
-                    <div>{formatDayHeader(day)}</div>
-
-                    {today ? (
-                      <Badge className="mt-1 border-primary/20 bg-primary text-primary-foreground">
-                        Hôm nay
-                      </Badge>
-                    ) : null}
-                  </div>
-                )
-              })}
+              {columns.map((column) => (
+                <div
+                  key={column.key}
+                  className={cn(
+                    "sticky top-0 z-10 border-r border-b border-border bg-muted p-2 text-center text-xs font-semibold",
+                    column.isToday &&
+                      !doctorColumns &&
+                      "border-b-2 border-b-primary bg-primary/10 text-primary",
+                    column.isPast && "text-muted-foreground"
+                  )}
+                >
+                  {column.header}
+                </div>
+              ))}
 
               <div className="sticky left-0 z-10 row-start-2 flex h-full min-h-0 flex-col border-r border-border bg-muted">
                 {TIME_SLOTS.map((slot) => (
@@ -123,18 +139,19 @@ export function WeeklyCalendarGrid({
                 ))}
               </div>
 
-              {weekDays.map((day) => (
+              {columns.map((column) => (
                 <DayTimeColumn
-                  key={day.toISOString()}
+                  key={column.key}
                   className="row-start-2"
-                  day={day}
+                  day={column.day}
                   slots={TIME_SLOTS}
-                  appointments={dayMap.get(format(day, "yyyy-MM-dd")) ?? []}
-                  isToday={isSameDay(day, now)}
+                  appointments={column.appointments}
+                  isToday={column.isToday && !doctorColumns}
                   now={now}
-                  showDoctor={showDoctor}
+                  showDoctor={showDoctor && !doctorColumns}
+                  detailed={!!doctorColumns}
                   onSlotClick={(hour, minute) =>
-                    onSlotClick(day, hour, minute)
+                    onSlotClick(column.day, hour, minute, column.doctorId)
                   }
                   onAppointmentClick={onAppointmentClick}
                 />
@@ -145,4 +162,76 @@ export function WeeklyCalendarGrid({
       </CardContent>
     </Card>
   )
+}
+
+function buildDayColumns(
+  anchorDate: Date,
+  appointments: Appointment[],
+  now: Date
+): CalendarColumn[] {
+  const dayMap = groupAppointmentsByDay(appointments)
+  return getWeekDays(anchorDate).map((day) => {
+    const isToday = isSameDay(day, now)
+    return {
+      key: day.toISOString(),
+      day,
+      header: (
+        <>
+          <div>{formatDayHeader(day)}</div>
+          {isToday ? (
+            <Badge className="mt-1 border-primary/20 bg-primary text-primary-foreground">
+              Hôm nay
+            </Badge>
+          ) : null}
+        </>
+      ),
+      appointments: dayMap.get(format(day, "yyyy-MM-dd")) ?? [],
+      isToday,
+      isPast: !isToday && isBefore(day, startOfDay(now)),
+    }
+  })
+}
+
+function buildDoctorColumns(
+  doctors: { id: string; name: string }[],
+  appointments: Appointment[],
+  now: Date
+): CalendarColumn[] {
+  const known = new Set(doctors.map((doctor) => doctor.id))
+  const hasUnassigned = appointments.some(
+    (item) => !item.doctorId || !known.has(item.doctorId)
+  )
+  const list = hasUnassigned ? [...doctors, UNASSIGNED_DOCTOR] : doctors
+  return list.map((doctor) => {
+    const own = appointments.filter((item) =>
+      doctor.id
+        ? item.doctorId === doctor.id
+        : !item.doctorId || !known.has(item.doctorId)
+    )
+    return {
+      key: doctor.id || "unassigned",
+      day: now,
+      doctorId: doctor.id || undefined,
+      header: (
+        <div className="flex items-center justify-center gap-1.5">
+          {doctor.id ? (
+            <span
+              className={cn(
+                "size-2.5 shrink-0 rounded-full",
+                getDoctorColor(doctor.name).dot
+              )}
+              aria-hidden
+            />
+          ) : null}
+          <span className="truncate">{doctor.name}</span>
+          <span className="font-normal text-muted-foreground tabular-nums">
+            ({own.length})
+          </span>
+        </div>
+      ),
+      appointments: own,
+      isToday: true,
+      isPast: false,
+    }
+  })
 }

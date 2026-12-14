@@ -9,11 +9,18 @@ import {
   DAY_START_HOUR,
   SLOT_MINUTES,
 } from "../constants/calendar"
+import { format } from "date-fns"
+
+import { viLocale } from "@/lib/date-vi"
+
 import { formatWeekTitle, shiftWeek } from "../utils/week-range"
 
 interface WeekNavigatorProps {
   anchorDate: Date
   onAnchorChange: (date: Date) => void
+  /** Đang xem riêng ngày hôm nay */
+  todayView: boolean
+  onTodayViewChange: (todayView: boolean) => void
   activeClinicName: string
   appointmentCount: number
 }
@@ -21,6 +28,8 @@ interface WeekNavigatorProps {
 export function WeekNavigator({
   anchorDate,
   onAnchorChange,
+  todayView,
+  onTodayViewChange,
   activeClinicName,
   appointmentCount,
 }: WeekNavigatorProps) {
@@ -28,7 +37,11 @@ export function WeekNavigator({
     <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
       <PageHeader
         title="Lịch hẹn"
-        description={formatWeekTitle(anchorDate)}
+        description={
+          todayView
+            ? format(new Date(), "EEEE, dd/MM/yyyy", { locale: viLocale })
+            : formatWeekTitle(anchorDate)
+        }
         actions={
           <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center lg:ml-4">
             <Button
@@ -37,18 +50,25 @@ export function WeekNavigator({
               size="sm"
               className="px-2 sm:px-3"
               aria-label="Tuần trước"
-              onClick={() => onAnchorChange(shiftWeek(anchorDate, -1))}
+              onClick={() => {
+                onTodayViewChange(false)
+                onAnchorChange(shiftWeek(anchorDate, -1))
+              }}
             >
               <ChevronLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Tuần trước</span>
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant={todayView ? "default" : "outline"}
               size="sm"
-              onClick={() => onAnchorChange(new Date())}
+              aria-pressed={todayView}
+              onClick={() => {
+                onAnchorChange(new Date())
+                onTodayViewChange(!todayView)
+              }}
             >
-              Hôm nay
+              {todayView ? "Xem cả tuần" : "Hôm nay"}
             </Button>
             <Button
               type="button"
@@ -56,7 +76,10 @@ export function WeekNavigator({
               size="sm"
               className="px-2 sm:px-3"
               aria-label="Tuần sau"
-              onClick={() => onAnchorChange(shiftWeek(anchorDate, 1))}
+              onClick={() => {
+                onTodayViewChange(false)
+                onAnchorChange(shiftWeek(anchorDate, 1))
+              }}
             >
               <span className="hidden sm:inline">Tuần sau</span>
               <ChevronRight className="h-4 w-4" />
@@ -87,7 +110,9 @@ export function WeekNavigator({
               : `${SLOT_MINUTES} phút`}
           </Badge>
 
-          <Badge variant="secondary">{appointmentCount} lịch trong tuần</Badge>
+          <Badge variant="secondary">
+            {appointmentCount} lịch {todayView ? "hôm nay" : "trong tuần"}
+          </Badge>
         </div>
       </div>
     </div>

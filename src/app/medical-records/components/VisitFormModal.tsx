@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { X } from "lucide-react"
+import { Copy, X } from "lucide-react"
+import { toast } from "sonner"
 import {
   type Visit,
   type VisitFollowUpPlan,
@@ -12,6 +13,7 @@ import {
 } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
+import { Button } from "@/components/ui/button"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   MODAL_CONFIG,
@@ -37,6 +39,8 @@ export function VisitFormModal() {
     visitSubmitError,
     activeClinicId,
     activePatient,
+    previousVisit,
+    copyFromPreviousVisit,
   } = useMedicalRecordContext()
 
   const visit = visitForm
@@ -132,10 +136,30 @@ export function VisitFormModal() {
           <X className="h-5 w-5" />
         </button>
 
-        <h3 className="text-slate-850 font-display flex items-center gap-2 border-b border-slate-100 pb-3 text-lg font-bold">
-          <Icon className="h-5 w-5 text-emerald-700" />
-          {title}
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pr-8 pb-3">
+          <h3 className="text-slate-850 font-display flex items-center gap-2 text-lg font-bold">
+            <Icon className="h-5 w-5 text-emerald-700" />
+            {title}
+          </h3>
+          {mode === "edit" && previousVisit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSubmittingVisit}
+              onClick={() => {
+                copyFromPreviousVisit()
+                toast.success(
+                  `Đã chép dữ liệu lần khám ${previousVisit.visitNumber}. Bấm "Hủy bỏ" nếu muốn bỏ thay đổi.`
+                )
+              }}
+            >
+              <Copy />
+              Copy dữ liệu lần khám trước ({previousVisit.visitNumber} ·{" "}
+              {previousVisit.date})
+            </Button>
+          )}
+        </div>
 
         <form onSubmit={handleVisitSubmit} className="mt-4 space-y-4">
           <VisitGeneralSection

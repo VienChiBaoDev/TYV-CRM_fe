@@ -1,46 +1,8 @@
-import { useEffect, useMemo, useRef } from "react"
-import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
+import { useEffect, useMemo, useRef } from "react"
+import { useForm, useWatch } from "react-hook-form"
 
-import { FormDate } from "@/components/FieldCustom/FormDate"
-import { FormInput } from "@/components/FieldCustom/FormInput"
-import { FormSelect } from "@/components/FieldCustom/FormSelect"
-import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
-import { DialogCommon } from "@/components/UiCustom/DialogCommon"
-import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
-import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
-import { fetchStaffList } from "@/services/staffService"
-import { formatPrice } from "@/app/treatment-services/utils/format-price"
-import {
-  mapCatalogServiceFromApi,
-  mapServiceGroupFromApi,
-} from "@/app/treatment-services/mappers/map-service-catalog"
-import {
-  catalogServicesQueryOptions,
-  serviceGroupQueryOptions,
-} from "@/app/treatment-services/queries/treatment-service-query"
-import type {
-  CatalogServiceApi,
-  ServiceGroupApi,
-} from "@/app/treatment-services/interfaces/treatment-services.interfaces"
-import {
-  CATALOG_SERVICE_STATUS,
-  SERVICE_ITEM_TYPE,
-  type ServiceGroup,
-  type TreatmentService,
-} from "@/app/treatment-services/types/treatment-service"
-import type { Staff } from "@/interfaces/auth"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import { mapPatientServiceToFormInput } from "@/app/medical-records/mappers/map-patient-service-request"
 import {
@@ -56,6 +18,46 @@ import {
   formatExpiryDateFromDays,
   recalculateFromVatPercent,
 } from "@/app/medical-records/utils/patient-service-pricing"
+import { treatmentComboListQueryOptions } from "@/app/treatment-combos/queries/treatment-combo-query"
+import { getComboListTotal } from "@/app/treatment-combos/types/treatment-combo"
+import { ServicePriceField } from "@/app/treatment-services/components/ServicePriceField"
+import type {
+  CatalogServiceApi,
+  ServiceGroupApi,
+} from "@/app/treatment-services/interfaces/treatment-services.interfaces"
+import {
+  mapCatalogServiceFromApi,
+  mapServiceGroupFromApi,
+} from "@/app/treatment-services/mappers/map-service-catalog"
+import {
+  catalogServicesQueryOptions,
+  serviceGroupQueryOptions,
+} from "@/app/treatment-services/queries/treatment-service-query"
+import {
+  CATALOG_SERVICE_STATUS,
+  SERVICE_ITEM_TYPE,
+  type ServiceGroup,
+  type TreatmentService,
+} from "@/app/treatment-services/types/treatment-service"
+import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { FormDate } from "@/components/FieldCustom/FormDate"
+import { FormInput } from "@/components/FieldCustom/FormInput"
+import { FormSelect } from "@/components/FieldCustom/FormSelect"
+import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
+import { DialogCommon } from "@/components/UiCustom/DialogCommon"
+import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import type { Staff } from "@/interfaces/auth"
+import { cn } from "@/lib/utils"
+import { fetchStaffList } from "@/services/staffService"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
@@ -89,6 +91,7 @@ export function AddPatientServiceDialog({
   const serviceMode = useWatch({ control: form.control, name: "serviceMode" })
   const groupId = useWatch({ control: form.control, name: "groupId" })
   const serviceId = useWatch({ control: form.control, name: "serviceId" })
+  const comboId = useWatch({ control: form.control, name: "comboId" })
   const unitPrice = useWatch({ control: form.control, name: "unitPrice" }) ?? 0
   const vatPercent =
     useWatch({ control: form.control, name: "vatPercent" }) ?? 0
@@ -119,6 +122,38 @@ export function AddPatientServiceDialog({
     }),
     enabled: open && !!groupId && serviceMode === PATIENT_SERVICE_MODE.SERVICE,
   })
+
+  const { data: combos = [] } = useQuery({
+    ...treatmentComboListQueryOptions(),
+    enabled: open && serviceMode === PATIENT_SERVICE_MODE.COMBO,
+  })
+  const activeCombos = useMemo(
+    () =>
+      combos.filter((combo) => combo.status === CATALOG_SERVICE_STATUS.ACTIVE),
+    [combos]
+  )
+  const selectedCombo = activeCombos.find((combo) => combo.id === comboId)
+  const comboItems =
+    useWatch({ control: form.control, name: "comboItems" }) ?? []
+  const comboQuantity = (catalogServiceId: string, fallback: number) =>
+    Number(
+      comboItems.find((item) => item.catalogServiceId === catalogServiceId)
+        ?.quantity ?? fallback
+    ) || 0
+  // Giữ giá combo theo buổi: cùng tỷ lệ ưu đãi với combo gốc (BE chia tới từng dòng)
+  const comboPricing = (() => {
+    if (!selectedCombo) return null
+    const comboListTotal = getComboListTotal(selectedCombo.items)
+    const ratio =
+      comboListTotal > 0 ? Math.min(1, selectedCombo.price / comboListTotal) : 1
+    const listTotal = selectedCombo.items.reduce(
+      (sum, item) =>
+        sum +
+        item.unitPrice * comboQuantity(item.catalogServiceId, item.quantity),
+      0
+    )
+    return { listTotal, finalTotal: Math.round(listTotal * ratio) }
+  })()
 
   const { data: staffList = [] as Staff[] } = useQuery({
     queryKey: ["staff"],
@@ -251,7 +286,10 @@ export function AddPatientServiceDialog({
   }
 
   const handleSave = form.handleSubmit((values) => {
-    if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) return
+    if (values.serviceMode === PATIENT_SERVICE_MODE.COMBO) {
+      onSave(values, null)
+      return
+    }
 
     const service = services.find((item) => item.id === values.serviceId)
     if (!service && !isEditMode) return
@@ -338,137 +376,241 @@ export function AddPatientServiceDialog({
             )}
           />
 
-          <FormSelect
-            control={form.control}
-            name="groupId"
-            label="Nhóm dịch vụ"
-            placeholder="eg. nhóm dịch vụ"
-            options={groupOptions}
-            disabled={!isServiceMode}
-            required
-          />
-
-          <FormField
-            control={form.control}
-            name="serviceId"
-            render={({ field }) => (
-              <FormItem className="sm:col-span-2">
-                <FormLabel>
-                  Dịch vụ<span className="text-red-500">*</span>
-                </FormLabel>
-                <FormControl>
-                  <ServiceCatalogCombobox
-                    services={services}
-                    value={field.value}
-                    disabled={!isServiceMode || !groupId || isServicesLoading}
-                    onChange={(value) => {
-                      field.onChange(value)
-                      if (!value) {
-                        form.setValue("unitPrice", 0)
-                        form.setValue("vatPercent", 0)
-                        form.setValue("vatAmount", 0)
-                        form.setValue("unitPriceAfterVat", 0)
-                        form.setValue("quantity", 1)
-                        form.setValue("treatmentCount", 0)
-                        form.setValue("expiryDate", "")
-                        form.setValue("note", "")
-                      }
-                    }}
-                    onSelectService={handleServiceSelect}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
           {!isServiceMode ? (
-            <p className="text-sm text-amber-700 sm:col-span-3">
-              Combo dịch vụ đang được phát triển. Vui lòng chọn chế độ Dịch vụ.
-            </p>
-          ) : null}
-
-          <ServicePriceField
-            control={form.control}
-            name="unitPrice"
-            label="Đơn giá"
-            disabled={!serviceId}
-          />
-
-          <FormField
-            control={form.control}
-            name="vatPercent"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>VAT</FormLabel>
-                <div className="flex gap-2">
-                  <FormControl>
-                    <Input
-                      type="number"
-                      min={0}
-                      placeholder="eg. phần trăm"
-                      disabled={!serviceId}
-                      name={field.name}
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                      value={Number(field.value) || 0}
-                      onChange={(event) =>
-                        field.onChange(Number(event.target.value) || 0)
-                      }
-                    />
-                  </FormControl>
-                  <Input
-                    readOnly
-                    value={formatPrice(Number(vatAmount))}
-                    className="w-28 bg-muted text-muted-foreground"
-                  />
+            <>
+              <FormSelect
+                control={form.control}
+                name="comboId"
+                label="Combo điều trị"
+                placeholder="combo"
+                options={activeCombos.map((combo) => ({
+                  value: combo.id,
+                  label: `${combo.code} · ${combo.name}`,
+                }))}
+                className="sm:col-span-3"
+                required
+                // Chọn combo khác thì lấy lại số buổi mặc định của combo đó
+                onValueChange={(value) =>
+                  form.setValue(
+                    "comboItems",
+                    (
+                      activeCombos.find((combo) => combo.id === value)?.items ??
+                      []
+                    ).map((item) => ({
+                      catalogServiceId: item.catalogServiceId,
+                      quantity: item.quantity,
+                    }))
+                  )
+                }
+              />
+              {selectedCombo && comboPricing ? (
+                <div className="rounded-lg border border-slate-200 text-sm sm:col-span-3">
+                  {comboItems.map((comboItem, index) => {
+                    const item = selectedCombo.items.find(
+                      (entry) =>
+                        entry.catalogServiceId === comboItem.catalogServiceId
+                    )
+                    if (!item) return null
+                    const quantity = comboQuantity(
+                      item.catalogServiceId,
+                      item.quantity
+                    )
+                    return (
+                      <FormField
+                        key={item.catalogServiceId}
+                        control={form.control}
+                        name={`comboItems.${index}.quantity`}
+                        render={({ field }) => (
+                          <FormItem className="flex flex-wrap items-center justify-between gap-2 space-y-0 border-b border-slate-100 px-4 py-2">
+                            <FormLabel className="font-normal">
+                              {item.code} · {item.name}
+                            </FormLabel>
+                            <div className="flex items-center gap-3">
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  min={1}
+                                  step={1}
+                                  aria-label={`Số buổi ${item.name}`}
+                                  className="h-8 w-20"
+                                  name={field.name}
+                                  ref={field.ref}
+                                  onBlur={field.onBlur}
+                                  value={String(field.value ?? "")}
+                                  onChange={(event) =>
+                                    field.onChange(event.target.value)
+                                  }
+                                />
+                              </FormControl>
+                              <span className="w-10 text-slate-500">buổi</span>
+                              {quantity !== item.quantity && (
+                                <span className="text-xs text-amber-600">
+                                  (gốc {item.quantity})
+                                </span>
+                              )}
+                              <span className="w-28 text-right text-slate-500">
+                                {formatPrice(item.unitPrice * quantity)}
+                              </span>
+                            </div>
+                            <FormMessage className="w-full text-right" />
+                          </FormItem>
+                        )}
+                      />
+                    )
+                  })}
+                  <div className="flex justify-between px-4 py-2">
+                    <span className="text-slate-500">
+                      Tổng giá lẻ{" "}
+                      <span className="line-through">
+                        {formatPrice(comboPricing.listTotal)}
+                      </span>
+                    </span>
+                    <span className="font-bold text-emerald-800">
+                      Giá áp dụng: {formatPrice(comboPricing.finalTotal)} đ
+                    </span>
+                  </div>
+                  {comboPricing.finalTotal !== selectedCombo.price && (
+                    <p className="px-4 pb-2 text-xs text-slate-500">
+                      Giá combo gốc {formatPrice(selectedCombo.price)} đ; đã đổi
+                      số buổi nên giá tính theo đơn giá combo mỗi buổi.
+                    </p>
+                  )}
                 </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              ) : null}
+            </>
+          ) : (
+            <>
+              <FormSelect
+                control={form.control}
+                name="groupId"
+                label="Nhóm dịch vụ"
+                placeholder="eg. nhóm dịch vụ"
+                options={groupOptions}
+                disabled={!isServiceMode}
+                required
+              />
 
-          <ServicePriceField
-            control={form.control}
-            name="unitPriceAfterVat"
-            label="Đơn giá - VAT"
-            showInfo
-            disabled={!serviceId}
-          />
+              <FormField
+                control={form.control}
+                name="serviceId"
+                render={({ field }) => (
+                  <FormItem className="sm:col-span-2">
+                    <FormLabel>
+                      Dịch vụ<span className="text-red-500">*</span>
+                    </FormLabel>
+                    <FormControl>
+                      <ServiceCatalogCombobox
+                        services={services}
+                        value={field.value}
+                        disabled={
+                          !isServiceMode || !groupId || isServicesLoading
+                        }
+                        onChange={(value) => {
+                          field.onChange(value)
+                          if (!value) {
+                            form.setValue("unitPrice", 0)
+                            form.setValue("vatPercent", 0)
+                            form.setValue("vatAmount", 0)
+                            form.setValue("unitPriceAfterVat", 0)
+                            form.setValue("quantity", 1)
+                            form.setValue("treatmentCount", 0)
+                            form.setValue("expiryDate", "")
+                            form.setValue("note", "")
+                          }
+                        }}
+                        onSelectService={handleServiceSelect}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormInput
-            control={form.control}
-            name="quantity"
-            label="Số buổi điều trị"
-            type="number"
-            disabled={!serviceId}
-          />
+              <ServicePriceField
+                control={form.control}
+                name="unitPrice"
+                label="Đơn giá"
+                disabled={!serviceId}
+              />
 
-          <ServicePriceField
-            control={form.control}
-            name="discount"
-            label="C.Khấu"
-            disabled={!serviceId}
-          />
+              <FormField
+                control={form.control}
+                name="vatPercent"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>VAT</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder="eg. phần trăm"
+                          disabled={!serviceId}
+                          name={field.name}
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          value={Number(field.value) || 0}
+                          onChange={(event) =>
+                            field.onChange(Number(event.target.value) || 0)
+                          }
+                        />
+                      </FormControl>
+                      <Input
+                        readOnly
+                        value={formatPrice(Number(vatAmount))}
+                        className="w-28 bg-muted text-muted-foreground"
+                      />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3">
-            <p className="text-xs font-medium text-emerald-700">Thành tiền</p>
-            <p className="text-lg font-bold text-emerald-900">
-              {formatPrice(totalAmount)} đ
-            </p>
-            <p className="mt-1 text-[11px] text-emerald-700">
-              ({formatPrice(Number(unitPriceAfterVat))} × {Number(quantity)} buổi) −{" "}
-              {formatPrice(Number(discount))}
-            </p>
-          </div>
+              <ServicePriceField
+                control={form.control}
+                name="unitPriceAfterVat"
+                label="Đơn giá - VAT"
+                showInfo
+                disabled={!serviceId}
+              />
 
-          <FormDate
-            control={form.control}
-            name="expiryDate"
-            label="Hạn sử dụng"
-            placeholder="eg. hạn sử dụng"
-            disabled={!serviceId}
-          />
+              <FormInput
+                control={form.control}
+                name="quantity"
+                label="Số buổi điều trị"
+                type="number"
+                disabled={!serviceId}
+              />
+
+              <ServicePriceField
+                control={form.control}
+                name="discount"
+                label="C.Khấu"
+                disabled={!serviceId}
+              />
+
+              <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3">
+                <p className="text-xs font-medium text-emerald-700">
+                  Thành tiền
+                </p>
+                <p className="text-lg font-bold text-emerald-900">
+                  {formatPrice(totalAmount)} đ
+                </p>
+                <p className="mt-1 text-[11px] text-emerald-700">
+                  ({formatPrice(Number(unitPriceAfterVat))} × {Number(quantity)}{" "}
+                  buổi) − {formatPrice(Number(discount))}
+                </p>
+              </div>
+
+              <FormDate
+                control={form.control}
+                name="expiryDate"
+                label="Hạn sử dụng"
+                placeholder="eg. hạn sử dụng"
+                disabled={!serviceId}
+              />
+            </>
+          )}
 
           <FormTextarea
             control={form.control}
@@ -476,7 +618,7 @@ export function AddPatientServiceDialog({
             label="Ghi chú"
             placeholder="eg. ghi chú"
             rows={3}
-            disabled={!serviceId}
+            disabled={isServiceMode && !serviceId}
             className="sm:col-span-3"
           />
         </div>

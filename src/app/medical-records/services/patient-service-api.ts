@@ -56,3 +56,20 @@ export async function cancelPatientService(
   )
   return data
 }
+
+export async function applyComboToPatient(
+  patientId: string,
+  payload: {
+    comboId: string
+    consultantId: string
+    telesaleId?: string
+    note?: string
+    items?: { catalogServiceId: string; quantity: number }[]
+  }
+): Promise<PatientServiceApi[]> {
+  const { data } = await httpService.post<PatientServiceApi[]>(
+    API_PATHS.patientServices.applyCombo(patientId),
+    payload
+  )
+  return data
+}

@@ -1,9 +1,4 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from "react"
-import { useParams, useSearchParams } from "react-router-dom"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Patient, Visit } from "@/app/medical-records/interfaces/types"
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
-import { useClinicStore } from "@/stores/clinic-store"
 import {
   CARE_VIEW_QUERY_KEY,
   CARE_VIEWS,
@@ -15,27 +10,34 @@ import {
 } from "@/app/medical-records/constants/tab-values"
 import {
   buildVisitFormFromPrevious,
+  copyExamFromVisit,
+  findPreviousVisit,
   findVisitToPrefillFrom,
-  getDefaultVisitForm,
   getDefaultFollowUpPlan,
+  getDefaultVisitForm,
   type VisitFormMode,
 } from "@/app/medical-records/constants/visit-form"
+import type { Patient, Visit } from "@/app/medical-records/interfaces/types"
+import {
+  getApiErrorMessage,
+  mapVisitFormToCreatePayload,
+  mapVisitFormToUpdatePayload,
+} from "@/app/medical-records/mappers/map-visit-request"
 import {
   medicalRecordKeys,
   patientMedicalRecordQueryOptions,
 } from "@/app/medical-records/queries/patient-medical-record-query"
-import { followUpKeys } from "@/app/standard-medical-record/queries/follow-up-query"
 import {
   createMedicalVisit,
   deleteClinicalImage,
   updateMedicalVisit,
   uploadClinicalImage,
 } from "@/app/medical-records/services/medical-record-service"
-import {
-  getApiErrorMessage,
-  mapVisitFormToCreatePayload,
-  mapVisitFormToUpdatePayload,
-} from "@/app/medical-records/mappers/map-visit-request"
+import { followUpKeys } from "@/app/standard-medical-record/queries/follow-up-query"
+import { useClinicStore } from "@/stores/clinic-store"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useParams, useSearchParams } from "react-router-dom"
 
 const EMPTY_PATIENT: Patient = {
   id: "",
@@ -320,6 +322,19 @@ export function useMedicalRecords() {
     })
     setVisitModalMode("edit")
   }
+  // Lần khám trước đó
+  const previousVisit = activeVisit
+    ? findPreviousVisit(activePatient.visits, activeVisit)
+    : null
+
+  // Giữ thông tin riêng của lần khám đang sửa (số lần, ngày, bác sĩ, sinh hiệu đo hôm nay)
+  const copyFromPreviousVisit = () => {
+    if (!previousVisit) return
+    setVisitForm((current) => ({
+      ...current,
+      ...copyExamFromVisit(previousVisit),
+    }))
+  }
 
   const closeVisitModal = () => {
     setVisitModalMode(null)
@@ -387,6 +402,8 @@ export function useMedicalRecords() {
     setVisitForm,
     openAddVisitModal,
     openEditVisitModal,
+    previousVisit,
+    copyFromPreviousVisit,
     closeVisitModal,
     handleVisitSubmit,
     isSubmittingVisit: visitMutation.isPending,

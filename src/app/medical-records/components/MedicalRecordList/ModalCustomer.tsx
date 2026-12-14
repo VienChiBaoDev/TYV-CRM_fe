@@ -17,7 +17,7 @@ import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   validateNationalId,
   validatePatientAssignments,
-} from "@/app/medical-records/components/PatientCreate/patientForm"
+} from "@/app/medical-records/schemas/patient-create-form"
 import { useUpdatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
 import { patientDetailQueryOptions } from "@/app/medical-records/queries/patient-query"
 import type { Gender } from "@/app/medical-records/services/patient-api"
