@@ -9,6 +9,7 @@ import {
   normalizeDoseCount,
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { cn } from "@/lib/utils"
 
@@ -31,6 +32,8 @@ export function HerbPrescriptionTable({
   className,
   compact = false,
 }: HerbPrescriptionTableProps) {
+  const { names: usageMethodNames } = useUsageMethods()
+
   if (herbs.length === 0) {
     return (
       <p className={cn("text-[11px] text-slate-400 italic", className)}>
@@ -160,7 +163,7 @@ export function HerbPrescriptionTable({
               Cách sử dụng
             </td>
             <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
-              {getHerbUsageMethodLabel(usageMethod)}
+              {getHerbUsageMethodLabel(usageMethod, usageMethodNames)}
             </td>
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">

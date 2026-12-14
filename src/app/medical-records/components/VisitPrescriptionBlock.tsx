@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { X } from "lucide-react"
 import { toast } from "sonner"
@@ -12,7 +11,7 @@ import {
 } from "@/app/medical-records/constants/herb-decoction"
 import {
   DEFAULT_HERB_USAGE_METHOD,
-  HERB_USAGE_METHOD_OPTIONS,
+  getHerbUsageMethodLabel,
   type HerbUsageMethod,
 } from "@/app/medical-records/constants/herb-usage-method"
 import {
@@ -26,7 +25,7 @@ import {
 } from "@/app/medical-records/utils/herb-pricing"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
-import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
 import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
 import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
@@ -68,9 +67,8 @@ export function VisitPrescriptionBlock({
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
 
-  const { data: processingFees } = useQuery(processingFeesQueryOptions())
-  const feeOf = (method: HerbUsageMethod): number =>
-    processingFees?.find((item) => item.usageMethod === method)?.fee ?? 0
+  const usageMethods = useUsageMethods()
+  const feeOf = (method: HerbUsageMethod): number => usageMethods.feeOf(method)
 
   const herbs = value.herbs
   const quantityNumber = Number(tempHerbQuantity)
@@ -83,6 +81,21 @@ export function VisitPrescriptionBlock({
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
   const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
+  // Cách dùng đang bật; giữ thêm cách dùng của đơn này dù đã tắt / bị xóa để ô chọn không trống
+  const usageMethodOptions = [
+    ...usageMethods.active.map((item) => ({
+      value: item.usageMethod,
+      label: item.name,
+    })),
+    ...(usageMethods.active.some((item) => item.usageMethod === usageMethod)
+      ? []
+      : [
+          {
+            value: usageMethod,
+            label: getHerbUsageMethodLabel(usageMethod, usageMethods.names),
+          },
+        ]),
+  ]
   const preparationFee = normalizePreparationFee(value.preparationFee)
   const prescriptionGrandTotal = getPrescriptionGrandTotal(herbs, {
     doseCount: value.doseCount,
@@ -466,7 +479,7 @@ export function VisitPrescriptionBlock({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {HERB_USAGE_METHOD_OPTIONS.map((option) => (
+                          {usageMethodOptions.map((option) => (
                             <SelectItem
                               key={option.value}
                               value={option.value}
