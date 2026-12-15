@@ -98,7 +98,13 @@ export default function TreatmentActionFormPanel({
       <form onSubmit={onFinish} className="flex flex-col p-5">
         {infoTab === INFO_TABS.INFO ? (
           <div className="flex flex-1 flex-col gap-4">
-            {indication && (
+            {!detailTreatment && (
+              <p className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
+                Chọn một dịch vụ bên trái để bắt đầu buổi điều trị
+              </p>
+            )}
+            {/* Chỉ hiện khi đã chọn một dịch vụ, cùng các phần còn lại của buổi */}
+            {detailTreatment && indication && (
               <p className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
                 <strong>Chỉ định của {indication.doctorName}:</strong>{" "}
                 {[
@@ -110,100 +116,105 @@ export default function TreatmentActionFormPanel({
                   .join(" · ") || "—"}
               </p>
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <FormSelect
-                control={form.control}
-                name="doctorId"
-                label="Bác sĩ"
-                placeholder="eg .bác sĩ"
-                options={doctorOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormSelect
-                control={form.control}
-                name="ptKtvId"
-                label="PT/KTV"
-                placeholder="eg .pt/ktv"
-                options={staffSelectOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormSelect
-                control={form.control}
-                name="professionalSupport"
-                label="Hỗ trợ chuyên môn"
-                placeholder="eg .hỗ trợ chuyên môn"
-                options={staffSelectOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormDate
-                control={form.control}
-                name="nextTreatmentDate"
-                label="Ngày điều trị kế tiếp"
-                placeholder="Chọn ngày"
-                labelClassName={labelClassName}
-                className={fieldClassName}
-              />
-            </div>
+            {detailTreatment && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <FormSelect
+                  control={form.control}
+                  name="doctorId"
+                  label="Bác sĩ"
+                  placeholder="eg .bác sĩ"
+                  options={doctorOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormSelect
+                  control={form.control}
+                  name="ptKtvId"
+                  label="PT/KTV"
+                  placeholder="eg .pt/ktv"
+                  options={staffSelectOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormSelect
+                  control={form.control}
+                  name="professionalSupport"
+                  label="Hỗ trợ chuyên môn"
+                  placeholder="eg .hỗ trợ chuyên môn"
+                  options={staffSelectOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormDate
+                  control={form.control}
+                  name="nextTreatmentDate"
+                  label="Ngày điều trị kế tiếp"
+                  placeholder="Chọn ngày"
+                  labelClassName={labelClassName}
+                  className={fieldClassName}
+                />
+              </div>
+            )}
 
             {/* Thay cho "Nội dung kế tiếp" + "Ghi chú": 2 trường đó vẫn giữ trong form để không xoá dữ liệu cũ khi lưu */}
-            <FormField
-              control={form.control}
-              name="checklist"
-              render={({ field }) => {
-                const checkedKeys = field.value ?? []
-                const checkedCount = PRE_PROCEDURE_CHECKLIST.filter((item) =>
-                  checkedKeys.includes(item.key)
-                ).length
-                const toggle = (key: string, checked: boolean) =>
-                  field.onChange(
-                    checked
-                      ? [...checkedKeys, key]
-                      : checkedKeys.filter((value) => value !== key)
-                  )
+            {detailTreatment && (
+              <FormField
+                control={form.control}
+                name="checklist"
+                render={({ field }) => {
+                  const checkedKeys = field.value ?? []
+                  const checkedCount = PRE_PROCEDURE_CHECKLIST.filter((item) =>
+                    checkedKeys.includes(item.key)
+                  ).length
+                  const toggle = (key: string, checked: boolean) =>
+                    field.onChange(
+                      checked
+                        ? [...checkedKeys, key]
+                        : checkedKeys.filter((value) => value !== key)
+                    )
 
-                return (
-                  <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
-                    <legend className="sr-only">
-                      Checklist trước thủ thuật
-                    </legend>
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-emerald-900">
+                  return (
+                    <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+                      <legend className="sr-only">
                         Checklist trước thủ thuật
-                      </h3>
-                      <span
-                        className={cn(
-                          "text-xs font-semibold",
-                          checkedCount === PRE_PROCEDURE_CHECKLIST.length
-                            ? "text-emerald-700"
-                            : "text-slate-500"
-                        )}
-                      >
-                        Đã kiểm {checkedCount}/{PRE_PROCEDURE_CHECKLIST.length}
-                      </span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {PRE_PROCEDURE_CHECKLIST.map((item) => (
-                        <label
-                          key={item.key}
-                          className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                      </legend>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-emerald-900">
+                          Checklist trước thủ thuật
+                        </h3>
+                        <span
+                          className={cn(
+                            "text-xs font-semibold",
+                            checkedCount === PRE_PROCEDURE_CHECKLIST.length
+                              ? "text-emerald-700"
+                              : "text-slate-500"
+                          )}
                         >
-                          <Checkbox
-                            checked={checkedKeys.includes(item.key)}
-                            onChange={(event) =>
-                              toggle(item.key, event.target.checked)
-                            }
-                          />
-                          {item.label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )
-              }}
-            />
+                          Đã kiểm {checkedCount}/
+                          {PRE_PROCEDURE_CHECKLIST.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {PRE_PROCEDURE_CHECKLIST.map((item) => (
+                          <label
+                            key={item.key}
+                            className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                          >
+                            <Checkbox
+                              checked={checkedKeys.includes(item.key)}
+                              onChange={(event) =>
+                                toggle(item.key, event.target.checked)
+                              }
+                            />
+                            {item.label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )
+                }}
+              />
+            )}
 
             {detailTreatment && (
               // key: đổi dịch vụ/buổi thì đếm lại từ đầu
