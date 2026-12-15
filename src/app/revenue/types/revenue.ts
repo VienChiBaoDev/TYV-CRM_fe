@@ -15,7 +15,12 @@ export const REVENUE_PARAM_KEYS = [
 
 export type RevenueParamKey = (typeof REVENUE_PARAM_KEYS)[number]
 
-/** Chuỗi thô, đúng như trên URL. `clinicId = "all"` nghĩa là mọi cơ sở được phép. */
+/** Tham số giữ trên URL. Cơ sở không nằm ở đây: lấy từ ô chọn cơ sở chung của app. */
+export const REVENUE_URL_PARAM_KEYS = REVENUE_PARAM_KEYS.filter(
+  (key) => key !== "clinicId"
+)
+
+/** Chuỗi thô gửi nguyên cho BE: bộ lọc trên URL cộng `clinicId` của cơ sở đang chọn. */
 export type RevenueParams = Partial<Record<RevenueParamKey, string>>
 
 export type RevenueTabKey = "revenue" | "kpi"

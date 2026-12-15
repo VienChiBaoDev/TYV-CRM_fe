@@ -1,53 +1,57 @@
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import {
-  REVENUE_PARAM_KEYS,
+  REVENUE_URL_PARAM_KEYS,
   type RevenueParams,
   type RevenueTabKey,
 } from "../types/revenue"
 
 /**
- * Bộ lọc doanh thu đã áp dụng, đọc và ghi trên URL. Hook không kiểm hợp lệ: giá trị sai được gửi
+ * Bộ lọc doanh thu đã áp dụng, đọc và ghi trên URL; cơ sở lấy từ ô chọn cơ sở chung. Hook không kiểm hợp lệ: giá trị sai được gửi
  * nguyên cho BE, BE trả 400 kèm thông điệp.
  */
 export function useRevenueQueryParams() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { activeClinicId, clinicOptions } = useActiveClinic()
   const { isSuccess: clinicsLoaded } = useQuery(clinicOptionsQueryOptions())
-  const hasClinicParam = searchParams.has("clinicId")
 
-  // Lần đầu vào trang: lấy cơ sở đang chọn (thay URL, không thêm lịch sử).
+  // Đổi cơ sở ở ô chọn chung: về trang 1 (thay URL, không thêm lịch sử).
+  const previousClinicId = useRef(activeClinicId)
   useEffect(() => {
-    if (hasClinicParam || !activeClinicId) return
+    if (previousClinicId.current === activeClinicId) return
+    const hadClinic = previousClinicId.current !== null
+    previousClinicId.current = activeClinicId
+    if (!hadClinic) return
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
-        next.set("clinicId", activeClinicId)
+        next.delete("page")
         return next
       },
       { replace: true }
     )
-  }, [hasClinicParam, activeClinicId, setSearchParams])
+  }, [activeClinicId, setSearchParams])
 
   const params = useMemo(() => {
     const out: RevenueParams = {}
-    for (const key of REVENUE_PARAM_KEYS) {
+    for (const key of REVENUE_URL_PARAM_KEYS) {
       const value = searchParams.get(key)
       if (value) out[key] = value
     }
+    if (activeClinicId) out.clinicId = activeClinicId
     return out
-  }, [searchParams])
+  }, [searchParams, activeClinicId])
 
   const page = searchParams.get("page") ?? "1"
   const tab: RevenueTabKey = searchParams.get("tab") === "kpi" ? "kpi" : "revenue"
-  // Chờ cơ sở mặc định lên URL rồi mới gọi API, để không gọi hai lần. Khi danh sách cơ sở có phần
-  // tử, useActiveClinic luôn chọn một cơ sở (store chưa có giá trị ở lần render đầu sau F5), nên chỉ
-  // gọi không kèm cơ sở khi người dùng thật sự không có cơ sở nào (BE tự giới hạn).
-  const ready = hasClinicParam || (clinicsLoaded && clinicOptions.length === 0)
+  // Chờ biết cơ sở đang chọn rồi mới gọi API, để không gọi hai lần sau F5. Chỉ gọi không kèm cơ sở
+  // khi người dùng thật sự không có cơ sở nào (BE tự giới hạn).
+  const ready =
+    activeClinicId !== null || (clinicsLoaded && clinicOptions.length === 0)
 
   const apply = useCallback(
     (next: RevenueParams) => {
@@ -55,7 +59,7 @@ export function useRevenueQueryParams() {
         const out = new URLSearchParams()
         const currentTab = prev.get("tab")
         if (currentTab) out.set("tab", currentTab)
-        for (const key of REVENUE_PARAM_KEYS) {
+        for (const key of REVENUE_URL_PARAM_KEYS) {
           const value = next[key]
           if (value) out.set(key, value)
         }
@@ -66,8 +70,8 @@ export function useRevenueQueryParams() {
   )
 
   const reset = useCallback(() => {
-    apply({ preset: "thisMonth", clinicId: activeClinicId ?? "all" })
-  }, [apply, activeClinicId])
+    apply({ preset: "thisMonth" })
+  }, [apply])
 
   const setPage = useCallback(
     (nextPage: number) => {

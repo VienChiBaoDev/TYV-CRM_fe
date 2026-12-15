@@ -8,13 +8,12 @@ import {
   type RevenueSummary,
 } from "../types/revenue"
 
-/** Gửi nguyên tham số cho BE; chỉ bỏ key rỗng và `clinicId=all` (mọi cơ sở được phép). */
+/** Gửi nguyên tham số cho BE; chỉ bỏ key rỗng. */
 function toRequestParams(params: RevenueParams): Record<string, string> {
   const out: Record<string, string> = {}
   for (const key of REVENUE_PARAM_KEYS) {
     const value = params[key]
     if (!value) continue
-    if (key === "clinicId" && value === "all") continue
     out[key] = value
   }
   return out
