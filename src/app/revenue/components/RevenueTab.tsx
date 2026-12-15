@@ -47,6 +47,14 @@ export function RevenueTab() {
           <RevenueSummaryCards summary={summary} loading={summaryQuery.isPending} />
           <RevenueByDayChart data={summary?.byDay} loading={summaryQuery.isPending} />
           <DataTable
+            title="Danh sách phiếu"
+            actions={
+              paymentsQuery.data && (
+                <span className="text-sm text-muted-foreground">
+                  Tổng {paymentsQuery.data.meta.total.toLocaleString("vi-VN")} phiếu
+                </span>
+              )
+            }
             columns={revenuePaymentColumns}
             data={paymentsQuery.data?.data ?? []}
             loading={paymentsQuery.isPending}
