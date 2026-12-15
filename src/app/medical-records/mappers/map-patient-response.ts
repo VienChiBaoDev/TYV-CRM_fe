@@ -50,6 +50,8 @@ export interface PatientDetailApiResponse {
   readonly treatmentDays: number
   readonly assignedDoctors: ReadonlyArray<{ id: string; fullName: string }>
   readonly assignedAssistants: ReadonlyArray<{ id: string; fullName: string }>
+  /** Response cũ chưa có field này */
+  readonly assignedAdvisors?: ReadonlyArray<{ id: string; fullName: string }>
   readonly visits: MedicalVisitApiResponse[]
 }
 
@@ -315,6 +317,10 @@ export function mapPatientDetailToPatient(
       fullName: s.fullName,
     })),
     assignedAssistants: response.assignedAssistants.map((s) => ({
+      id: s.id,
+      fullName: s.fullName,
+    })),
+    assignedAdvisors: (response.assignedAdvisors ?? []).map((s) => ({
       id: s.id,
       fullName: s.fullName,
     })),

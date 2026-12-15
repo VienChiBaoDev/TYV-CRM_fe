@@ -26,9 +26,12 @@ interface WeeklyCalendarGridProps {
   anchorDate: Date
 
   /** Có thì xem riêng hôm nay, mỗi bác sĩ một cột; không thì xem cả tuần của anchorDate */
-  doctorColumns?: { id: string; name: string }[]
+  doctorColumns?: DoctorColumnInput[]
 
   appointments: Appointment[]
+
+  /** Màu đã chọn của từng bác sĩ (theo id) để tô thẻ lịch hẹn. */
+  doctorColorById?: ReadonlyMap<string, string>
 
   loading: boolean
 
@@ -48,7 +51,13 @@ interface WeeklyCalendarGridProps {
 
 const TIME_SLOTS = buildTimeSlots()
 
-const UNASSIGNED_DOCTOR = { id: "", name: "Chưa phân công" }
+interface DoctorColumnInput {
+  id: string
+  name: string
+  color?: string | null
+}
+
+const UNASSIGNED_DOCTOR: DoctorColumnInput = { id: "", name: "Chưa phân công" }
 
 interface CalendarColumn {
   key: string
@@ -68,6 +77,8 @@ export function WeeklyCalendarGrid({
   doctorColumns,
 
   appointments,
+
+  doctorColorById,
 
   loading,
 
@@ -149,6 +160,7 @@ export function WeeklyCalendarGrid({
                   isToday={column.isToday && !doctorColumns}
                   now={now}
                   showDoctor={showDoctor && !doctorColumns}
+                  doctorColorById={doctorColorById}
                   detailed={!!doctorColumns}
                   onSlotClick={(hour, minute) =>
                     onSlotClick(column.day, hour, minute, column.doctorId)
@@ -193,7 +205,7 @@ function buildDayColumns(
 }
 
 function buildDoctorColumns(
-  doctors: { id: string; name: string }[],
+  doctors: DoctorColumnInput[],
   appointments: Appointment[],
   now: Date
 ): CalendarColumn[] {
@@ -216,10 +228,10 @@ function buildDoctorColumns(
         <div className="flex items-center justify-center gap-1.5">
           {doctor.id ? (
             <span
-              className={cn(
-                "size-2.5 shrink-0 rounded-full",
-                getDoctorColor(doctor.name).dot
-              )}
+              className="size-2.5 shrink-0 rounded-full"
+              style={{
+                backgroundColor: getDoctorColor(doctor.name, doctor.color),
+              }}
               aria-hidden
             />
           ) : null}

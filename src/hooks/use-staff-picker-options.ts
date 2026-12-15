@@ -56,6 +56,18 @@ export function useStaffPickerOptions(enabled = true, clinicId?: string) {
     [staffOptions, clinicId]
   )
 
+  const advisorOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff: StaffOption) => staff.role === "ADVISOR")
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
   const receptionistOptions = useMemo<FormSelectOption[]>(
     () =>
       staffOptions
@@ -72,6 +84,7 @@ export function useStaffPickerOptions(enabled = true, clinicId?: string) {
     staffOptions,
     doctorOptions,
     assistantOptions,
+    advisorOptions,
     receptionistOptions,
     isLoading,
   }

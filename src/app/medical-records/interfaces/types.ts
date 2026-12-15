@@ -106,5 +106,6 @@ export interface Patient {
   avatarInitials: string
   assignedDoctors: { id: string; fullName: string }[]
   assignedAssistants: { id: string; fullName: string }[]
+  assignedAdvisors: { id: string; fullName: string }[]
   visits: Visit[]
 }

@@ -121,6 +121,7 @@ export default function PatientCreatePage() {
         receptionistId: form.receptionistId || undefined,
         assignedDoctorIds: form.assignedDoctorIds,
         assignedAssistantIds: form.assignedAssistantIds,
+        assignedAdvisorIds: form.assignedAdvisorIds,
         isElderly: form.isElderly,
         needsWheelchair: form.needsWheelchair,
         needsPrivacy: form.needsPrivacy,
