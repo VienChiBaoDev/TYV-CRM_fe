@@ -19,6 +19,8 @@ interface AppointmentCardProps {
   appointment: Appointment
   variant?: "default" | "overlay"
   showDoctor?: boolean
+  /** Màu đã chọn của bác sĩ; chưa có thì dùng màu dự phòng theo tên. */
+  doctorColor?: string | null
   /** Thẻ rộng: hiện trạng thái ngay trên thẻ */
   detailed?: boolean
   onClick: () => void
@@ -28,6 +30,7 @@ export function AppointmentCard({
   appointment,
   variant = "default",
   showDoctor = false,
+  doctorColor: chosenDoctorColor,
   detailed = false,
   onClick,
 }: AppointmentCardProps) {
@@ -41,7 +44,9 @@ export function AppointmentCard({
   const isOverlay = variant === "overlay"
   const doctorName = appointment.doctorName
   const doctorColor =
-    showDoctor && doctorName ? getDoctorColor(doctorName) : null
+    showDoctor && doctorName
+      ? getDoctorColor(doctorName, chosenDoctorColor)
+      : null
   const showDoctorBorder = isOverlay && doctorColor != null
 
   const cardTitle = [
@@ -76,8 +81,9 @@ export function AppointmentCard({
         "cursor-pointer gap-0.5 shadow-none ring-0 transition-colors hover:brightness-95",
         isOverlay ? "h-full min-h-0 overflow-hidden py-1" : "gap-1 py-1.5",
         statusStyle,
-        showDoctorBorder && cn("border-l-4", doctorColor.border)
+        showDoctorBorder && "border-l-4"
       )}
+      style={showDoctorBorder ? { borderLeftColor: doctorColor } : undefined}
     >
       <div className="flex items-start justify-between gap-1 px-1.5 sm:px-2">
         <p className="truncate text-[11px] leading-tight font-semibold">

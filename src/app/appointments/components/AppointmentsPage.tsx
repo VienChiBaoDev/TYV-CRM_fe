@@ -59,8 +59,25 @@ export function AppointmentsPage() {
             activeClinicId !== null &&
             (staff.clinicIds ?? []).includes(activeClinicId)
         )
-        .map((staff) => ({ value: staff.id, label: staff.fullName })),
+        .map((staff) => ({
+          value: staff.id,
+          label: staff.fullName,
+          color: staff.color,
+        })),
     [staffOptions, activeClinicId]
+  )
+
+  // Mọi bác sĩ (kể cả khác cơ sở) để ca hẹn cũ vẫn đúng màu.
+  const doctorColorById = useMemo(
+    () =>
+      new Map(
+        staffOptions.flatMap((staff) =>
+          staff.role === "DOCTOR" && staff.color
+            ? [[staff.id, staff.color] as const]
+            : []
+        )
+      ),
+    [staffOptions]
   )
 
   const showAllDoctors = !doctorId
@@ -101,6 +118,7 @@ export function AppointmentsPage() {
 
     return doctorSelectOptions.map((option) => ({
       name: option.label,
+      color: option.color,
       count: counts.get(option.label) ?? 0,
     }))
   }, [doctorSelectOptions, visibleAppointments])
@@ -191,10 +209,15 @@ export function AppointmentsPage() {
           todayView
             ? doctorSelectOptions
                 .filter((option) => !doctorId || option.value === doctorId)
-                .map((option) => ({ id: option.value, name: option.label }))
+                .map((option) => ({
+                  id: option.value,
+                  name: option.label,
+                  color: option.color,
+                }))
             : undefined
         }
         appointments={visibleAppointments}
+        doctorColorById={doctorColorById}
         loading={isLoading}
         showDoctor={showAllDoctors}
         onSlotClick={openCreateDialog}

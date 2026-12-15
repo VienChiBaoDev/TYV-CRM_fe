@@ -5,6 +5,7 @@ import { CLINICAL_IMAGE_CATEGORY_LABELS } from "@/app/medical-records/constants/
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import type {
   ClinicalImage,
+  VisitIndicationStatus,
   VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
@@ -13,6 +14,7 @@ import { useReportPharmacyOrderMutation } from "@/app/pharmacy-orders/hooks/use-
 import { activePharmacyOrderByVisitQueryOptions } from "@/app/pharmacy-orders/queries/pharmacy-order-query"
 import { SaveFormulaDialog } from "@/app/prescription-formulas/components/SaveFormulaDialog"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -29,8 +31,15 @@ import {
   Leaf,
   Loader2,
   Pill,
+  Stethoscope,
 } from "lucide-react"
 import { useMemo, useState } from "react"
+
+const INDICATION_STATUS_LABEL: Record<VisitIndicationStatus, string> = {
+  PENDING: "Chờ chốt",
+  ACCEPTED: "Đã chốt",
+  DECLINED: "Không chốt",
+}
 
 const CLINICAL_IMAGE_SECTIONS: ClinicalImageCategory[] = [
   "DIAGNOSIS",
@@ -361,6 +370,53 @@ export default function VisitDetails() {
                 <div className="rounded-xl border border-slate-200/50 bg-slate-50 p-4 text-xs leading-relaxed whitespace-pre-wrap text-slate-700 shadow-2xs">
                   {activeVisit.labResults}
                 </div>
+              </div>
+            )}
+            {/* Hiển thị chỉ định trị liệu */}
+            {(activeVisit.indications?.length ?? 0) > 0 && (
+              <div id="indications-block" className="space-y-2">
+                <h5 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider text-[#1b5e3a] uppercase">
+                  <Stethoscope className="h-3.5 w-3.5" /> Chỉ định trị liệu
+                </h5>
+                <ul className="divide-y divide-slate-200/60 rounded-xl border border-slate-200/50 bg-slate-50 text-xs shadow-2xs">
+                  {activeVisit.indications?.map((item, index) => (
+                    <li
+                      key={item.id ?? index}
+                      className="flex items-start justify-between gap-3 px-4 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-bold text-slate-800">
+                          {item.serviceName}
+                        </span>
+                        <span className="text-slate-500">
+                          {" "}
+                          · {item.sessionCount} buổi
+                          {item.minutes ? ` · ${item.minutes} phút` : ""}
+                          {item.acupoints ? ` · ${item.acupoints}` : ""}
+                        </span>
+                        {item.status === "DECLINED" && item.declineReason ? (
+                          <p className="text-slate-500">
+                            Lý do: {item.declineReason}
+                          </p>
+                        ) : item.note ? (
+                          <p className="text-slate-500">{item.note}</p>
+                        ) : null}
+                      </div>
+                      <Badge
+                        variant={
+                          item.status === "ACCEPTED"
+                            ? "default"
+                            : item.status === "DECLINED"
+                              ? "secondary"
+                              : "outline"
+                        }
+                        className="shrink-0 px-1.5 text-[10px]"
+                      >
+                        {INDICATION_STATUS_LABEL[item.status ?? "PENDING"]}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>

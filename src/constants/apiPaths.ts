@@ -134,6 +134,14 @@ const API_PATHS = {
     delete: (id: string) => `/roles/${id}`,
   },
 
+  visitIndications: {
+    pending: "/visit-indications/pending",
+    decline: (visitId: string) => `/visit-indications/visits/${visitId}/decline`,
+  },
+  treatmentSchedule: {
+    upcoming: "/treatment-sessions/upcoming",
+  },
+
   pharmacyOrders: {
     list: "/pharmacy-orders",
     detail: (id: string) => `/pharmacy-orders/${id}`,

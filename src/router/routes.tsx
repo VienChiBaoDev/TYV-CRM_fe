@@ -10,6 +10,7 @@ import PatientCreatePage from "@/app/medical-records/components/PatientCreate/Pa
 import ReferrersPage from "@/app/medical-records/components/Referrers/ReferrersPage"
 import { MedicinesPage } from "@/app/medicines/components/MedicinesPage"
 import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
+import { ConsultantQueuePage } from "@/app/consultant-queue/components/ConsultantQueuePage"
 import { PrescriptionFormulasPage } from "@/app/prescription-formulas/components/PrescriptionFormulasPage"
 import { RoomBoardPage } from "@/app/rooms/components/RoomBoardPage"
 import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
@@ -106,6 +107,7 @@ export const router = createBrowserRouter([
       },
       { path: urlPaths.consumables, element: <ConsumablesPage /> },
       { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
+      { path: urlPaths.consultantQueue, element: <ConsultantQueuePage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },
     ],

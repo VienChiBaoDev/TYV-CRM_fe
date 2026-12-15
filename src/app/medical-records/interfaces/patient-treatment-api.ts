@@ -33,6 +33,7 @@ export interface TreatmentSessionApi {
   note: string | null
   nextContent: string | null
   nextTreatmentDate: string | null
+  checklist: string[]
   performedAt: string
   performedByName: string | null
   images: TreatmentSessionImageApi[]
@@ -50,6 +51,13 @@ export interface TreatmentSessionListApi {
     sessionTotal: number
     completedSessions: number
     maxAllowedSession: number
+    /** Chỉ định của bác sĩ đã chốt thành dịch vụ này */
+    indication: {
+      acupoints: string | null
+      minutes: number | null
+      note: string | null
+      doctorName: string
+    } | null
   }
   sessions: TreatmentSessionApi[]
 }

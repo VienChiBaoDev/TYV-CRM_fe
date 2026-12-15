@@ -1,34 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { NavLink, useLocation } from "react-router-dom"
 import {
-  LayoutDashboard,
+  Briefcase,
   Calendar,
   CalendarClock,
-  DoorOpen,
-  Users,
-  Briefcase,
-  TrendingUp,
-  DollarSign,
-  Leaf,
-  FlaskConical,
   ChevronDown,
   ChevronRight,
   ChevronsDown,
-  Stethoscope,
+  DollarSign,
+  DoorOpen,
+  FlaskConical,
+  Handshake,
+  LayoutDashboard,
+  Leaf,
   LogOut,
-  Settings,
-  X,
-  PanelLeftClose,
   Package,
   PackagePlus,
+  PanelLeftClose,
   Pill,
+  Settings,
+  Stethoscope,
+  TrendingUp,
+  Users,
+  X,
 } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { NavLink, useLocation } from "react-router-dom"
 
-import { urlPaths } from "@/constants/urlPaths"
-import { PERMISSIONS, type PermissionCode } from "@/constants/permissions"
-import { useActiveClinic } from "@/hooks/use-active-clinic"
-import { userHasAnyPermission } from "@/lib/permissions"
-import { resetSession } from "@/lib/reset-session"
 import {
   Select,
   SelectContent,
@@ -36,9 +32,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { PERMISSIONS, type PermissionCode } from "@/constants/permissions"
+import { urlPaths } from "@/constants/urlPaths"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { ROLE_LABEL } from "@/interfaces/auth"
-import { useAuthStore } from "@/stores/auth-store"
+import { userHasAnyPermission } from "@/lib/permissions"
+import { resetSession } from "@/lib/reset-session"
 import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/stores/auth-store"
 import { useClinicStore } from "@/stores/clinic-store"
 
 interface NavItem {
@@ -82,8 +83,14 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
   },
   {
     to: urlPaths.standardMedicalRecords,
-    label: "Bệnh án chuẩn",
+    label: "Trợ lý khám bệnh",
     icon: <Briefcase className="h-4.5 w-4.5" />,
+  },
+  {
+    to: urlPaths.consultantQueue,
+    label: "Cố vấn / CSKH",
+    icon: <Handshake className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.SERVICES_READ],
   },
   {
     to: urlPaths.treatmentServices,

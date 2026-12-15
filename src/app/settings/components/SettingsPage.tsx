@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Navigate } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import BankAccountsSettings from "../BankAccountsSettings"
 import ClinicsSettings from "../ClinicsSettings"
+import { DoctorColorField } from "./DoctorColorField"
 import { ProcessingFeesSettings } from "./ProcessingFeesSettings"
 import { RolesSettings } from "./RolesSettings"
 import { StaffPermissionsField } from "./StaffPermissionsField"
@@ -57,6 +58,10 @@ import { cn } from "@/lib/utils"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { roleKeys, roleOptionsQueryOptions } from "../queries/role-query"
 import type { RoleOption } from "../types/role"
+import {
+  findDoctorUsingColor,
+  type UsedDoctorColor,
+} from "../utils/doctor-color"
 import {
   createStaff,
   deleteStaff,
@@ -131,6 +136,22 @@ export default function SettingsPage() {
   })
 
   const { data: roleOptions = [] } = useQuery(roleOptionsQueryOptions(canStaff))
+
+  const doctorColors = useMemo(
+    () =>
+      staffList.flatMap((staff) =>
+        staff.role === "DOCTOR" && staff.color
+          ? [
+              {
+                staffId: staff.id,
+                color: staff.color,
+                fullName: staff.fullName,
+              },
+            ]
+          : []
+      ),
+    [staffList]
+  )
 
   const deleteMutation = useMutation({
     mutationFn: deleteStaff,
@@ -283,6 +304,14 @@ export default function SettingsPage() {
                         className="border-b border-gray-100 hover:bg-gray-50"
                       >
                         <td className="px-4 py-3 font-medium text-slate-700">
+                          {staff.role === "DOCTOR" && staff.color ? (
+                            <span
+                              className="mr-2 inline-block size-2.5 rounded-full align-middle"
+                              style={{ backgroundColor: staff.color }}
+                              title={`Màu trên lịch hẹn: ${staff.color}`}
+                              aria-hidden
+                            />
+                          ) : null}
                           {staff.fullName}
                           {staff.id === currentUser?.id ? (
                             <span className="ml-2 text-[10px] text-emerald-600">
@@ -349,11 +378,16 @@ export default function SettingsPage() {
               editing={editing}
               clinicOptions={clinicOptions}
               roleOptions={roleOptions}
+              doctorColors={doctorColors}
               onSaved={() => {
                 setDialogOpen(false)
                 queryClient.invalidateQueries({ queryKey: staffKeys.all })
                 queryClient.invalidateQueries({ queryKey: roleKeys.all })
                 queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
+                // Màu bác sĩ trên lịch hẹn lấy từ danh sách này.
+                queryClient.invalidateQueries({
+                  queryKey: ["staff", "options"],
+                })
               }}
             />
           </TabsContent>
@@ -395,6 +429,8 @@ interface FormState {
   isActive: boolean
   /** Quyền riêng cấp thêm; quyền của vai trò lấy từ roleOptions. */
   extraPermissionCodes: PermissionCode[]
+  /** Màu bác sĩ trên lịch hẹn (#rrggbb); chuỗi rỗng khi chưa chọn. */
+  color: string
 }
 
 function buildInitialForm(editing: Staff | null): FormState {
@@ -410,6 +446,7 @@ function buildInitialForm(editing: Staff | null): FormState {
     extraPermissionCodes: (editing?.extraPermissionCodes ?? []).filter(
       isPermissionCode
     ),
+    color: editing?.color ?? "",
   }
 }
 
@@ -419,6 +456,7 @@ function StaffFormDialog({
   editing,
   clinicOptions,
   roleOptions,
+  doctorColors,
   onSaved,
 }: {
   open: boolean
@@ -426,6 +464,7 @@ function StaffFormDialog({
   editing: Staff | null
   clinicOptions: { id: string; name: string }[]
   roleOptions: RoleOption[]
+  doctorColors: (UsedDoctorColor & { staffId: string })[]
   onSaved: () => void
 }) {
   const isEdit = Boolean(editing)
@@ -440,6 +479,11 @@ function StaffFormDialog({
   const rolePermissionCodes =
     roleOptions.find((role) => role.id === form.roleId)?.permissionCodes ?? []
 
+  const isDoctor = form.role === "DOCTOR"
+  const otherDoctorColors = doctorColors.filter(
+    (item) => item.staffId !== editing?.id
+  )
+
   const mutation = useMutation({
     mutationFn: async () => {
       const clinicIds = form.role === "ADMIN" ? [] : form.clinicIds
@@ -447,6 +491,8 @@ function StaffFormDialog({
       const permissionCodes = [
         ...new Set([...rolePermissionCodes, ...form.extraPermissionCodes]),
       ]
+      // Chỉ bác sĩ có màu; vai trò khác BE tự bỏ màu.
+      const color = isDoctor ? form.color : undefined
 
       if (isEdit && editing) {
         const payload: UpdateStaffPayload = {
@@ -456,6 +502,7 @@ function StaffFormDialog({
           clinicIds,
           isActive: form.isActive,
           permissionCodes,
+          color,
         }
         if (form.password.trim()) payload.password = form.password
         return updateStaff(editing.id, payload)
@@ -469,6 +516,7 @@ function StaffFormDialog({
         clinicIds,
         isActive: form.isActive,
         permissionCodes,
+        color,
       }
       return createStaff(payload)
     },
@@ -518,6 +566,17 @@ function StaffFormDialog({
     ) {
       toast.error("Vai trò chưa có quyền nào: chọn ít nhất một quyền riêng")
       return
+    }
+    if (isDoctor) {
+      if (!form.color) {
+        toast.error("Vui lòng chọn màu cho bác sĩ")
+        return
+      }
+      const owner = findDoctorUsingColor(form.color, otherDoctorColors)
+      if (owner) {
+        toast.error(`Màu này đã dùng cho ${owner.fullName}, chọn màu khác`)
+        return
+      }
     }
     mutation.mutate()
   }
@@ -623,6 +682,14 @@ function StaffFormDialog({
                 </div>
               )}
             </div>
+
+            {isDoctor ? (
+              <DoctorColorField
+                value={form.color}
+                onChange={(color) => setForm((prev) => ({ ...prev, color }))}
+                usedColors={otherDoctorColors}
+              />
+            ) : null}
 
             <StaffPermissionsField
               role={form.role}
