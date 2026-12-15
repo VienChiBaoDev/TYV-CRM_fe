@@ -1,3 +1,5 @@
+import { differenceInSeconds } from "date-fns"
+
 import { formatDatetimeVi } from "@/lib/date-vi"
 
 import type { RoomBoardItem, RoomFloorRef, RoomOccupant } from "../types/room"
@@ -72,6 +74,18 @@ export function shortDoctorName(name: string | null, max = 14): string {
   return truncate(`BS ${bare}`, max)
 }
 
+/**
+ * Thời gian đã ở phòng: dưới 1 giờ hiện phút/giây ("25p 08s"), từ 1 giờ hiện giờ/phút ("1g 05p").
+ * Viết tắt để vừa khoảng cách giữa hai ghế. Đồng hồ máy chậm hơn server thì tính từ 0, không ra số âm.
+ */
+export function formatStayDuration(enteredAt: string, now: Date): string {
+  const seconds = Math.max(0, differenceInSeconds(now, new Date(enteredAt)))
+  const minutes = Math.floor(seconds / 60)
+  const pad = (value: number) => String(value).padStart(2, "0")
+  if (minutes < 60) return `${minutes}p ${pad(seconds % 60)}s`
+  return `${Math.floor(minutes / 60)}g ${pad(minutes % 60)}p`
+}
+
 /** Nội dung tooltip (`<title>`) của một chỗ có người. */
 export function buildOccupantTooltip(slot: PlanSlot): string {
   const occupant = slot.occupant
@@ -84,6 +98,7 @@ export function buildOccupantTooltip(slot: PlanSlot): string {
     `BS khám: ${occupant.doctorName ?? "Chưa phân công"}`,
     others.length > 0 ? `BS phụ trách: ${others.join(", ")}` : null,
     `Hẹn lúc: ${formatDatetimeVi(occupant.scheduledAt)}`,
+    `Vào phòng lúc: ${formatDatetimeVi(occupant.roomEnteredAt)}`,
   ]
     .filter(Boolean)
     .join("\n")

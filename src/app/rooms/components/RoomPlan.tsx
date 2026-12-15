@@ -1,6 +1,9 @@
+import { useNow } from "@/app/dashboard/hooks/use-now"
+
 import type { RoomBoardItem } from "../types/room"
 import {
   buildOccupantTooltip,
+  formatStayDuration,
   shortDoctorName,
   shortenPersonName,
   type PlanSlot,
@@ -10,23 +13,26 @@ import {
 const WIDTH = 232
 const MIN_HEIGHT = 150
 const DOOR = { x: 98, width: 36 }
+const STAY_BADGE_WIDTH = 36
+const STAY_BADGE_HEIGHT = 12
+const CHAIR_BOTTOM_SPACE = 82
 
 /* Giường nằm ngang sát tường: cột trái gối bên trái, cột phải gối bên phải. */
 const BED = {
   width: 72,
   height: 34,
   top: 14,
-  rowPitch: 50,
+  rowPitch: 55,
   leftX: 10,
   rightX: 150,
 }
 /* Ghế: lưới 4 cột. */
-const CHAIR = { radius: 12, top: 30, rowPitch: 50, columns: [34, 88, 142, 196] }
+const CHAIR = { radius: 12, top: 30, rowPitch: 54, columns: [34, 88, 142, 196] }
 /* Bàn khám: ghế bệnh nhân xếp hàng trước bàn. */
 const DESK_CHAIR = {
   radius: 13,
   top: 82,
-  rowPitch: 46,
+  rowPitch: 54,
   spacing: 40,
   perRow: 4,
   centerX: 88,
@@ -109,6 +115,48 @@ function SlotNumber({
   )
 }
 
+/** Đồng hồ nằm trong nhãn để mỗi nhịp chỉ cập nhật thời gian của khách. */
+export function StayTime({
+  enteredAt,
+  position,
+}: {
+  enteredAt: string
+  position?: { x: number; y: number }
+}) {
+  const now = useNow(1000)
+  const duration = formatStayDuration(enteredAt, now)
+  if (!position) {
+    return (
+      <span className="inline-block shrink-0 rounded-full bg-rose-100 px-1.5 py-0.5 text-[11px] leading-none font-semibold whitespace-nowrap text-rose-950 tabular-nums">
+        {duration}
+      </span>
+    )
+  }
+
+  return (
+    <g transform={`translate(${position.x},${position.y})`}>
+      <rect
+        x={-STAY_BADGE_WIDTH / 2}
+        y={-STAY_BADGE_HEIGHT / 2}
+        width={STAY_BADGE_WIDTH}
+        height={STAY_BADGE_HEIGHT}
+        rx={STAY_BADGE_HEIGHT / 2}
+        strokeWidth={0.65}
+        className="fill-rose-100 stroke-rose-200"
+      />
+      <text
+        textAnchor="middle"
+        dominantBaseline="central"
+        textLength={duration.length > 7 ? STAY_BADGE_WIDTH - 7 : undefined}
+        lengthAdjust="spacingAndGlyphs"
+        className="fill-rose-950 text-[8px] font-semibold tabular-nums"
+      >
+        {duration}
+      </text>
+    </g>
+  )
+}
+
 /** Giường nhìn từ trên: khung, gối, chăn (có người) hoặc viền nét đứt (trống). */
 function BedShape({
   slot,
@@ -173,6 +221,10 @@ function BedShape({
           >
             {shortDoctorName(slot.occupant.doctorName)}
           </text>
+          <StayTime
+            position={{ x: textX, y: BED.height + 9 }}
+            enteredAt={slot.occupant.roomEnteredAt}
+          />
         </>
       ) : (
         <text
@@ -194,11 +246,13 @@ function ChairShape({
   cx,
   cy,
   radius,
+  nameMaxLength,
 }: {
   slot: PlanSlot
   cx: number
   cy: number
   radius: number
+  nameMaxLength?: number
 }) {
   const occupant = slot.occupant
   const initials = occupant
@@ -247,8 +301,16 @@ function ChairShape({
             : "fill-green-600 text-[7px]"
         }
       >
-        {occupant ? shortenPersonName(occupant.patient.fullName) : "Trống"}
+        {occupant
+          ? shortenPersonName(occupant.patient.fullName, nameMaxLength)
+          : "Trống"}
       </text>
+      {occupant ? (
+        <StayTime
+          position={{ x: cx, y: cy + radius + 19 }}
+          enteredAt={occupant.roomEnteredAt}
+        />
+      ) : null}
     </g>
   )
 }
@@ -379,6 +441,7 @@ function DeskLayout({ slots }: { slots: PlanSlot[] }) {
             cx={cx}
             cy={DESK_CHAIR.top + row * DESK_CHAIR.rowPitch}
             radius={DESK_CHAIR.radius}
+            nameMaxLength={10}
           />
         )
       })}
@@ -393,12 +456,15 @@ function getPlanHeight(room: RoomBoardItem, count: number): number {
     const rows = Math.ceil(count / DESK_CHAIR.perRow)
     return Math.max(
       MIN_HEIGHT,
-      DESK_CHAIR.top + (rows - 1) * DESK_CHAIR.rowPitch + 70
+      DESK_CHAIR.top + (rows - 1) * DESK_CHAIR.rowPitch + CHAIR_BOTTOM_SPACE
     )
   }
   if (style === "CHAIR") {
     const rows = Math.ceil(count / CHAIR.columns.length)
-    return Math.max(MIN_HEIGHT, CHAIR.top + (rows - 1) * CHAIR.rowPitch + 70)
+    return Math.max(
+      MIN_HEIGHT,
+      CHAIR.top + (rows - 1) * CHAIR.rowPitch + CHAIR_BOTTOM_SPACE
+    )
   }
   const rows = Math.ceil(count / 2)
   return Math.max(MIN_HEIGHT, BED.top + rows * BED.rowPitch + 40)

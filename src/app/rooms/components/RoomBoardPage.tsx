@@ -213,7 +213,7 @@ export function RoomBoardPage() {
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-5 rounded-sm border-[1.5px] border-rose-400 bg-rose-100" />
-            Có người (tên + bác sĩ khám)
+            Có người (tên + bác sĩ khám + thời gian đã ở phòng)
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-5 rounded-sm border-[1.5px] border-dashed border-green-400 bg-green-50" />

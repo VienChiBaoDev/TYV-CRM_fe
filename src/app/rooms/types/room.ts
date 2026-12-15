@@ -142,6 +142,8 @@ export interface RoomOccupant {
   bedId: string | null
   /** Giờ hẹn (ISO). */
   scheduledAt: string
+  /** Mốc tính thời gian ở phòng (ISO): lúc tiếp nhận hoặc chuyển phòng. */
+  roomEnteredAt: string
   /** Bác sĩ của lịch hẹn. */
   doctorName: string | null
   patient: {

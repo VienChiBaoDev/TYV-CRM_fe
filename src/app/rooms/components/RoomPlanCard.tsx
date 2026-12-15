@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 import { getRoomStatusLabel, ROOM_STATUS_STYLE } from "../constants/room"
 import type { RoomBoardItem } from "../types/room"
 import { buildPlanSlots, shortenPersonName } from "../utils/room-plan"
-import { RoomPlan } from "./RoomPlan"
+import { RoomPlan, StayTime } from "./RoomPlan"
 
 /** Một phòng trên sơ đồ: tiêu đề, trạng thái, BS phụ trách và bản vẽ thu nhỏ. */
 export function RoomPlanCard({ room }: { room: RoomBoardItem }) {
@@ -36,12 +36,22 @@ export function RoomPlanCard({ room }: { room: RoomBoardItem }) {
       </p>
       <RoomPlan room={room} slots={slots} />
       {unplaced.length > 0 ? (
-        <p className="mt-1 text-[11px] text-amber-700">
-          Chưa xếp chỗ:{" "}
-          {unplaced
-            .map((occupant) => shortenPersonName(occupant.patient.fullName))
-            .join(", ")}
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+          <span className="font-medium text-amber-800">Chưa xếp chỗ</span>
+          <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {unplaced.map((occupant) => (
+              <li
+                key={occupant.appointmentId}
+                className="flex items-center gap-1.5 text-slate-700"
+              >
+                <span title={occupant.patient.fullName}>
+                  {shortenPersonName(occupant.patient.fullName)}
+                </span>
+                <StayTime enteredAt={occupant.roomEnteredAt} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </article>
   )
