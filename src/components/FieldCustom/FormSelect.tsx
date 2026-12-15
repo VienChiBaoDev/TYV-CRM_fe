@@ -82,7 +82,6 @@ export function FormSelect<T extends FieldValues>({
               position="popper"
               sideOffset={4}
               usePortal={false}
-              disableOutsidePointerEvents={false}
               onCloseAutoFocus={(event) => event.preventDefault()}
             >
               {options.map((option) => (

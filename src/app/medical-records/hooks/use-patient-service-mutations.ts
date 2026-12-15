@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import {
   applyComboToPatient,
   cancelPatientService,
-  createPatientService,
+  createPatientServices,
   deletePatientService,
   updatePatientService,
 } from "@/app/medical-records/services/patient-service-api"
@@ -21,12 +21,12 @@ export function useCreatePatientServiceMutation(patientId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (values: PatientServiceFormValues) =>
-      createPatientService(
+    mutationFn: (items: PatientServiceFormValues[]) =>
+      createPatientServices(
         patientId,
-        mapPatientServiceFormToCreatePayload(values)
+        items.map(mapPatientServiceFormToCreatePayload)
       ),
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
         refetchType: "all",
@@ -35,7 +35,11 @@ export function useCreatePatientServiceMutation(patientId: string) {
         queryKey: patientPaymentKeys.byPatient(patientId),
         refetchType: "all",
       })
-      toast.success("Thêm dịch vụ thành công")
+      toast.success(
+        created.length > 1
+          ? `Đã thêm ${created.length} dịch vụ`
+          : "Thêm dịch vụ thành công"
+      )
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error))

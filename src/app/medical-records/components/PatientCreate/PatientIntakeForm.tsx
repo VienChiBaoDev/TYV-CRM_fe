@@ -83,8 +83,12 @@ function GroupLabel({ children }: { children: ReactNode }) {
 }
 
 export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
-  const { doctorOptions, assistantOptions, receptionistOptions } =
-    useStaffPickerOptions()
+  const {
+    doctorOptions,
+    assistantOptions,
+    advisorOptions,
+    receptionistOptions,
+  } = useStaffPickerOptions()
 
   return (
     <div className="flex flex-col gap-3">
@@ -296,6 +300,18 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             placeholder="Chọn trợ lý phụ trách"
             searchPlaceholder="Tìm trợ lý..."
             emptyMessage="Không có trợ lý"
+            className="bg-white"
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <GroupLabel>Cố vấn phụ trách</GroupLabel>
+          <MultiSelect
+            options={advisorOptions}
+            value={form.assignedAdvisorIds}
+            onChange={(ids) => setField("assignedAdvisorIds", ids)}
+            placeholder="Chọn cố vấn"
+            searchPlaceholder="Tìm cố vấn..."
+            emptyMessage="Không có cố vấn"
             className="bg-white"
           />
         </div>

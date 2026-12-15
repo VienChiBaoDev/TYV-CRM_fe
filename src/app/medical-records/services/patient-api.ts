@@ -42,6 +42,7 @@ export interface CreatePatientPayload {
   receptionistId?: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
+  assignedAdvisorIds?: string[]
 }
 
 export type UpdatePatientPayload = Partial<CreatePatientPayload>
@@ -68,6 +69,7 @@ export interface PatientApi {
   referrer: { id: string; fullName: string } | null
   assignedDoctors?: AssignedStaff[]
   assignedAssistants?: AssignedStaff[]
+  assignedAdvisors?: AssignedStaff[]
   createdAt: string
 }
 

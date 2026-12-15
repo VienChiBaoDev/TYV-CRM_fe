@@ -42,6 +42,8 @@ function buildHerbFromFormulaItem(
 
   if (medicine && item.quantity != null && item.quantity > 0) {
     return buildHerbFromMedicine(medicine, item.quantity, {
+      // Bài mẫu lưu theo g mà danh mục theo kg vẫn tính đúng giá
+      unit: item.unit ?? undefined,
       decoctionOrder,
       decoctionPrep: item.decoctionPrep ?? undefined,
     })

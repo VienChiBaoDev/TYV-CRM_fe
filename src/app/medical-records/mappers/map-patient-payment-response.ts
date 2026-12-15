@@ -17,6 +17,7 @@ export function mapPatientPaymentFromApi(
     totalAmount: api.totalAmount,
     details: api.details.map((detail) => ({
       amount: detail.amount,
+      discount: detail.discount,
       serviceCode: detail.serviceCode,
       serviceName: detail.serviceName,
     })),

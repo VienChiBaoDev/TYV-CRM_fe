@@ -53,6 +53,7 @@ const API_PATHS = {
   patientServices: {
     list: (patientId: string) => `/patients/${patientId}/services`,
     create: (patientId: string) => `/patients/${patientId}/services`,
+    createMany: (patientId: string) => `/patients/${patientId}/services/bulk`,
     applyCombo: (patientId: string) => `/patients/${patientId}/services/combo`,
     update: (patientId: string, serviceId: string) =>
       `/patients/${patientId}/services/${serviceId}`,
@@ -137,6 +138,12 @@ const API_PATHS = {
     list: "/pharmacy-orders",
     detail: (id: string) => `/pharmacy-orders/${id}`,
     updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
+    updateAddress: (id: string) => `/pharmacy-orders/${id}/address`,
+  },
+  dashboard: {
+    me: "/dashboard/me",
+    advisorPatients: "/dashboard/me/advisor-patients",
+    assistantCheckIns: "/dashboard/me/assistant-check-ins",
   },
 
   patientVisits: {

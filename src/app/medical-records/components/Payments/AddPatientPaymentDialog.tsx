@@ -52,23 +52,28 @@ interface AddPatientPaymentDialogProps {
 interface SelectedItem {
   item: UnpaidPaymentItem
   collectAmount: number
+  discountAmount: number
 }
 
 interface UnpaidItemRowProps {
   item: UnpaidPaymentItem
   collectAmount: number
+  discountAmount: number
   isSelected: boolean
   onToggle: (checked: boolean) => void
   onAmountChange: (amount: number) => void
+  onDiscountChange: (amount: number) => void
   onCollect: () => void
 }
 
 function UnpaidItemRow({
   item,
   collectAmount,
+  discountAmount,
   isSelected,
   onToggle,
   onAmountChange,
+  onDiscountChange,
   onCollect,
 }: UnpaidItemRowProps) {
   return (
@@ -113,10 +118,11 @@ function UnpaidItemRow({
             <div className="flex items-center gap-2">
               <MoneyInput
                 min={0}
-                max={item.unpaidAmount}
+                max={item.unpaidAmount - discountAmount}
                 value={collectAmount}
                 placeholder="0"
                 className="h-9 w-32"
+                aria-label={`Số tiền thu ${item.name}`}
                 onChange={onAmountChange}
               />
               <Button
@@ -128,6 +134,18 @@ function UnpaidItemRow({
                 Thu tiền
               </Button>
             </div>
+
+            <label className="flex items-center gap-2 text-xs text-slate-500">
+              Giảm giá
+              <MoneyInput
+                min={0}
+                max={item.unpaidAmount}
+                value={discountAmount}
+                placeholder="0"
+                className="h-9 w-32"
+                onChange={onDiscountChange}
+              />
+            </label>
 
             <div className="ml-auto text-right text-xs text-slate-500">
               <span>Đã thanh toán </span>
@@ -164,6 +182,7 @@ export function AddPatientPaymentDialog({
     [clinicOptions]
   )
   const [selections, setSelections] = useState<Record<string, number>>({})
+  const [discounts, setDiscounts] = useState<Record<string, number>>({})
 
   const form = useForm<
     PatientPaymentFormInput,
@@ -192,21 +211,28 @@ export function AddPatientPaymentDialog({
 
   const selectedItems = useMemo<SelectedItem[]>(() => {
     return unpaidItems
-      .filter((item) => (selections[item.id] ?? 0) > 0)
+      .filter((item) => item.id in selections)
       .map((item) => ({
         item,
-        collectAmount: selections[item.id] ?? 0,
+        collectAmount: selections[item.id],
+        discountAmount: discounts[item.id] ?? 0,
       }))
-  }, [selections, unpaidItems])
+      .filter((entry) => entry.collectAmount + entry.discountAmount > 0)
+  }, [selections, discounts, unpaidItems])
 
   const totalAmount = useMemo(
     () => selectedItems.reduce((sum, entry) => sum + entry.collectAmount, 0),
+    [selectedItems]
+  )
+  const totalDiscount = useMemo(
+    () => selectedItems.reduce((sum, entry) => sum + entry.discountAmount, 0),
     [selectedItems]
   )
 
   useEffect(() => {
     if (!open) {
       setSelections({})
+      setDiscounts({})
       return
     }
 
@@ -217,46 +243,53 @@ export function AddPatientPaymentDialog({
     })
   }, [open, form, activeClinic?.name])
 
+  // Còn phải thu sau khi trừ giảm giá đã nhập
+  const remainingOf = (item: UnpaidPaymentItem) =>
+    item.unpaidAmount - (discounts[item.id] ?? 0)
+
   const handleToggleItem = (item: UnpaidPaymentItem, checked: boolean) => {
-    setSelections((prev) => {
+    if (checked) {
+      setSelections((prev) => ({ ...prev, [item.id]: remainingOf(item) }))
+      return
+    }
+    const omitItem = (prev: Record<string, number>) => {
       const next = { ...prev }
-      if (checked) {
-        next[item.id] = item.unpaidAmount
-      } else {
-        delete next[item.id]
-      }
+      delete next[item.id]
       return next
-    })
+    }
+    setSelections(omitItem)
+    setDiscounts(omitItem)
   }
 
   const handleAmountChange = (itemId: string, amount: number) => {
-    setSelections((prev) => {
-      const next = { ...prev }
-      if (amount > 0) {
-        next[itemId] = amount
-      } else {
-        delete next[itemId]
-      }
-      return next
-    })
+    setSelections((prev) => ({ ...prev, [itemId]: amount }))
+  }
+
+  const handleDiscountChange = (item: UnpaidPaymentItem, discount: number) => {
+    setDiscounts((prev) => ({ ...prev, [item.id]: discount }))
+    // Giảm giá tăng thì hạ số thu để tổng không vượt số còn nợ
+    setSelections((prev) => ({
+      ...prev,
+      [item.id]: Math.min(prev[item.id] ?? 0, item.unpaidAmount - discount),
+    }))
   }
 
   const handleCollectItem = (item: UnpaidPaymentItem) => {
-    setSelections((prev) => ({
-      ...prev,
-      [item.id]: item.unpaidAmount,
-    }))
+    setSelections((prev) => ({ ...prev, [item.id]: remainingOf(item) }))
   }
 
   const handleCollectAll = () => {
     const next: Record<string, number> = {}
     for (const item of unpaidItems) {
-      next[item.id] = item.unpaidAmount
+      next[item.id] = remainingOf(item)
     }
     setSelections(next)
   }
 
-  const handleUndo = () => setSelections({})
+  const handleUndo = () => {
+    setSelections({})
+    setDiscounts({})
+  }
 
   const handleSave = form.handleSubmit((values) => {
     onSave?.(values, selectedItems)
@@ -380,10 +413,16 @@ export function AddPatientPaymentDialog({
                     key={item.id}
                     item={item}
                     collectAmount={selections[item.id] ?? 0}
-                    isSelected={(selections[item.id] ?? 0) > 0}
+                    discountAmount={discounts[item.id] ?? 0}
+                    isSelected={selectedItems.some(
+                      (entry) => entry.item.id === item.id
+                    )}
                     onToggle={(checked) => handleToggleItem(item, checked)}
                     onAmountChange={(amount) =>
                       handleAmountChange(item.id, amount)
+                    }
+                    onDiscountChange={(amount) =>
+                      handleDiscountChange(item, amount)
                     }
                     onCollect={() => handleCollectItem(item)}
                   />
@@ -455,8 +494,16 @@ export function AddPatientPaymentDialog({
                       Tổng tiền
                     </p>
                     <p className="text-xl font-bold text-slate-800">
-                      {formatPrice(totalAmount)}
+                      {formatPrice(totalAmount + totalDiscount)}
                     </p>
+                    {totalDiscount > 0 ? (
+                      <p className="text-xs text-slate-500">
+                        Giảm giá{" "}
+                        <span className="font-semibold text-red-600">
+                          -{formatPrice(totalDiscount)}
+                        </span>
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">

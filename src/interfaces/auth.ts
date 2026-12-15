@@ -1,10 +1,22 @@
-export type StaffRole = "ADMIN" | "DOCTOR" | "ASSISTANT" | "STAFF"
+export type StaffRole =
+  | "ADMIN"
+  | "DOCTOR"
+  | "ASSISTANT"
+  | "STAFF"
+  | "MANAGER"
+  | "ADVISOR"
+  | "PHARMACIST"
+  | "ACCOUNTANT"
 
 export const ROLE_LABEL: Record<StaffRole, string> = {
   ADMIN: "Quản trị viên",
   DOCTOR: "Bác sĩ",
   ASSISTANT: "Trợ lý",
   STAFF: "Nhân viên",
+  MANAGER: "Quản lý",
+  ADVISOR: "Cố vấn y khoa",
+  PHARMACIST: "Dược sĩ",
+  ACCOUNTANT: "Kế toán",
 }
 
 export interface LoginRequest {

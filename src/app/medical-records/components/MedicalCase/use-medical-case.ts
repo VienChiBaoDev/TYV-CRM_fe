@@ -27,7 +27,8 @@ export function useMedicalCase() {
     ...defaultData,
     ...patientDefaults,
   }))
-  const [isLoading, setIsLoading] = useState(false)
+  const [loadedPatientId, setLoadedPatientId] = useState<string | null>(null)
+  const isLoading = !!activePatient?.id && loadedPatientId !== activePatient.id
   const [isSaving, setIsSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<{
     type: "success" | "error"
@@ -40,7 +41,6 @@ export function useMedicalCase() {
     if (!patientId) return
 
     let cancelled = false
-    setIsLoading(true)
 
     fetchMedicalCase(patientId)
       .then((response) => {
@@ -56,7 +56,7 @@ export function useMedicalCase() {
         // Nếu chưa có bệnh án thì giữ default, không cần báo lỗi
       })
       .finally(() => {
-        if (!cancelled) setIsLoading(false)
+        if (!cancelled) setLoadedPatientId(patientId)
       })
 
     return () => {

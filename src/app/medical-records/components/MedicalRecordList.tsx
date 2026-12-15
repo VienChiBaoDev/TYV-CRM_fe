@@ -111,7 +111,9 @@ export default function MedicalRecordList() {
             onPageChange={(nextIndex) => setPage(nextIndex + 1)}
             onEditPatient={setEditingPatientId}
             searchText={appliedSearch}
-            restrictedToAssigned={role === "DOCTOR" || role === "ASSISTANT"}
+            restrictedToAssigned={
+              role === "DOCTOR" || role === "ASSISTANT" || role === "ADVISOR"
+            }
           />
         )}
       </div>

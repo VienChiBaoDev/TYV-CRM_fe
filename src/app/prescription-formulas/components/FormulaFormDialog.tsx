@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   HERB_DECOCTION_ORDER_OPTIONS,
   type HerbDecoctionOrder,
 } from "@/app/medical-records/constants/herb-decoction"
+import { getPrescribableUnits } from "@/app/medical-records/utils/herb-pricing"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
 import {
@@ -88,20 +89,25 @@ export function FormulaFormDialog({
   const createMutation = useCreatePrescriptionFormulaMutation()
   const updateMutation = useUpdatePrescriptionFormulaMutation()
 
-  useEffect(() => {
-    if (!open) return
-
-    if (mode === MODAL_MODE.EDIT && formula) {
-      setName(formula.name)
-      setDosage(formula.dosage ?? "")
-      draft.resetAll(mapFormulaHerbsToHerbs(formula.herbs))
-      return
+  // Nạp lại form mỗi lần mở / đổi công thức (pattern "adjust state on prop change")
+  const resetKey = open ? `${mode}:${formula?.id ?? ""}` : null
+  const [prevResetKey, setPrevResetKey] = useState<string | null>(null)
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey)
+    if (resetKey !== null) {
+      const isEdit = mode === MODAL_MODE.EDIT && formula
+      setName(isEdit ? formula.name : "")
+      setDosage(isEdit ? (formula.dosage ?? "") : "")
+      draft.resetAll(isEdit ? mapFormulaHerbsToHerbs(formula.herbs) : [])
     }
+  }
 
-    setName("")
-    setDosage("")
-    draft.resetAll([])
-  }, [open, mode, formula?.id])
+  const unitOptions = draft.selectedMedicine
+    ? getPrescribableUnits(draft.selectedMedicine.unit).map((unit) => ({
+        value: unit,
+        label: unit,
+      }))
+    : []
 
   const isPending = createMutation.isPending || updateMutation.isPending
   const canSave = name.trim().length > 0 && draft.herbs.length > 0
@@ -136,7 +142,7 @@ export function FormulaFormDialog({
       onOpenChange={onOpenChange}
       title={mode === MODAL_MODE.ADD ? "Thêm công thức" : "Sửa công thức"}
       description="Công thức lưu theo tài khoản của bạn. Giá thuốc không được lưu."
-      contentClassName="max-h-[90vh] overflow-y-auto sm:max-w-[800px]"
+      contentClassName="sm:max-w-[800px]"
       footer={
         <>
           <Button
@@ -186,7 +192,7 @@ export function FormulaFormDialog({
           <div className="mb-3 space-y-2">
             <div>
               <label className="mb-1 block text-[10px] font-medium text-slate-600">
-                Thuốc trong kho
+                Vị thuốc
               </label>
               <MedicineCatalogCombobox
                 selectedMedicine={draft.selectedMedicine}
@@ -223,14 +229,24 @@ export function FormulaFormDialog({
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-[10px] font-medium text-slate-600">
-                  Đơn vị
-                </label>
-                <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
-                  {draft.selectedMedicine?.unit ?? "—"}
+              {unitOptions.length > 1 ? (
+                <HerbSelectField
+                  id="formula-herb-unit"
+                  label="Đơn vị"
+                  value={draft.tempUnit}
+                  onValueChange={draft.setTempUnit}
+                  options={unitOptions}
+                />
+              ) : (
+                <div>
+                  <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                    Đơn vị
+                  </label>
+                  <div className="border-slate-250 flex h-8 items-center rounded-lg border bg-slate-50 px-2.5 text-xs font-medium text-slate-600">
+                    {draft.selectedMedicine?.unit ?? "—"}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <HerbSelectField
                 id="formula-herb-decoction-order"
