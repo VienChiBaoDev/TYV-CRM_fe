@@ -9,6 +9,7 @@ import type { RevenuePaymentRow } from "../types/revenue"
 const METHOD_LABEL: Record<RevenuePaymentRow["paymentMethod"], string> = {
   CASH: "Tiền mặt",
   BANK_TRANSFER: "Chuyển khoản",
+  CARD: "Quẹt thẻ",
 }
 
 export const revenuePaymentColumns: ColumnDef<RevenuePaymentRow>[] = [

@@ -28,7 +28,7 @@ export const REVENUE_MAX_AMOUNT = 9_999_999_999
 
 export type RevenueTabKey = "revenue" | "kpi"
 
-export type PaymentMethodCode = "CASH" | "BANK_TRANSFER"
+export type PaymentMethodCode = "CASH" | "BANK_TRANSFER" | "CARD"
 
 export interface RevenueDayPoint {
   date: string
