@@ -35,6 +35,7 @@ const PRIMARY_BTN = "bg-emerald-600 text-white hover:bg-primary font-semibold"
 const PAYMENT_METHOD_OPTIONS = [
   { value: PAYMENT_METHOD.CASH, label: "Tiền mặt" },
   { value: PAYMENT_METHOD.BANK_TRANSFER, label: "Chuyển khoản" },
+  { value: PAYMENT_METHOD.CARD, label: "Quẹt thẻ" },
 ]
 
 interface AddPatientPaymentDialogProps {
@@ -480,7 +481,7 @@ export function AddPatientPaymentDialog({
                     name="bankCode"
                     label="Mã giao dịch"
                     placeholder="eg. mã giao dịch"
-                    disabled={!isBankTransfer}
+                    disabled={paymentMethod === PAYMENT_METHOD.CASH}
                   />
 
                   <FormDatetime

@@ -126,7 +126,7 @@ Mở từ danh sách khách hàng. Trang gồm thông tin tổng quan và các t
 
 - Xem tổng hợp: Tổng tiền, Đã thanh toán, Còn lại, Tiền cọc, Sản phẩm, Dịch vụ, Hoàn trả
 - Thêm **thanh toán** hoặc **hoàn tiền**
-- Hình thức: **Tiền mặt** / **Chuyển khoản**
+- Hình thức: **Tiền mặt** / **Chuyển khoản** / **Quẹt thẻ**
 
 #### Tab Điều trị
 

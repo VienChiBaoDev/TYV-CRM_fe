@@ -3,13 +3,14 @@ import { z } from "zod"
 export const PAYMENT_METHOD = {
   CASH: "cash",
   BANK_TRANSFER: "bank_transfer",
+  CARD: "card",
 } as const
 
 export type PaymentMethod = (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD]
 
 export const patientPaymentFormSchema = z
   .object({
-    paymentMethod: z.enum([PAYMENT_METHOD.CASH, PAYMENT_METHOD.BANK_TRANSFER]),
+    paymentMethod: z.enum(PAYMENT_METHOD),
     /** Id tài khoản ngân hàng khai báo ở màn Cài đặt. */
     bankAccountId: z.string(),
     bankCode: z.string(),

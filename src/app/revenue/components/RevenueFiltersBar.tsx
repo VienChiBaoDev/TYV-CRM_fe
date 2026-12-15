@@ -26,6 +26,7 @@ const TYPE_OPTIONS = [
 const METHOD_OPTIONS = [
   { value: "CASH", label: "Tiền mặt" },
   { value: "BANK_TRANSFER", label: "Chuyển khoản" },
+  { value: "CARD", label: "Quẹt thẻ" },
 ]
 
 interface RevenueFiltersBarProps {
