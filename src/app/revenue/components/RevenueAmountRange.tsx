@@ -1,4 +1,5 @@
 import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
+import { REVENUE_MAX_AMOUNT } from "../types/revenue"
 
 interface RevenueAmountRangeProps {
   min?: string
@@ -8,7 +9,7 @@ interface RevenueAmountRangeProps {
 
 /** Ô bên trong khung: bỏ viền và vòng focus riêng, khung ngoài lo phần đó. */
 const INNER_INPUT =
-  "h-full w-[104px] rounded-none border-0 bg-transparent px-1 text-right font-sans text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
+  "h-full w-[116px] rounded-none border-0 bg-transparent px-1 text-right font-sans text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
 
 /** Khoảng số tiền "Số tiền [Từ] – [Đến] đ" trong một khung, giống một ô nhập. */
 export function RevenueAmountRange({ min, max, onChange }: RevenueAmountRangeProps) {
@@ -19,6 +20,7 @@ export function RevenueAmountRange({ min, max, onChange }: RevenueAmountRangePro
       <span className="pr-1 pl-3 whitespace-nowrap text-muted-foreground">Số tiền</span>
       <MoneyInput
         aria-label="Số tiền từ"
+        max={REVENUE_MAX_AMOUNT}
         value={Number(min) || 0}
         onChange={(value) => onChange({ minAmount: toParam(value), maxAmount: max })}
         placeholder="Từ"
@@ -27,6 +29,7 @@ export function RevenueAmountRange({ min, max, onChange }: RevenueAmountRangePro
       <span className="px-1 text-muted-foreground">–</span>
       <MoneyInput
         aria-label="Số tiền đến"
+        max={REVENUE_MAX_AMOUNT}
         value={Number(max) || 0}
         onChange={(value) => onChange({ minAmount: min, maxAmount: toParam(value) })}
         placeholder="Đến"
