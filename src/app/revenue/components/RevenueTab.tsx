@@ -6,9 +6,10 @@ import {
   revenueSummaryQueryOptions,
 } from "../queries/revenue-query"
 import { RevenueErrorState } from "./RevenueErrorState"
+import { RevenueFiltersBar } from "./RevenueFiltersBar"
 
 export function RevenueTab() {
-  const { params, page, ready, reset } = useRevenueQueryParams()
+  const { params, page, ready, apply, reset } = useRevenueQueryParams()
   const pageNumber = Number(page) || 1
   const summaryQuery = useQuery(revenueSummaryQueryOptions(params, ready))
   const paymentsQuery = useQuery(
@@ -16,25 +17,32 @@ export function RevenueTab() {
   )
   const error = summaryQuery.error ?? paymentsQuery.error
 
-  if (error) {
-    return (
-      <RevenueErrorState
-        error={error}
-        onReset={reset}
-        onRetry={() => {
-          void summaryQuery.refetch()
-          void paymentsQuery.refetch()
-        }}
-      />
-    )
-  }
-
   const summary = summaryQuery.data
   return (
-    <div className="text-sm">
-      {summary
-        ? `${summary.from} – ${summary.to}: thực thu ${summary.netRevenue}, ${paymentsQuery.data?.meta.total ?? 0} phiếu`
-        : "Đang tải..."}
+    <div className="flex flex-col gap-4">
+      <RevenueFiltersBar
+        key={JSON.stringify(params)}
+        params={params}
+        appliedRange={summary ? { from: summary.from, to: summary.to } : undefined}
+        onApply={apply}
+        onReset={reset}
+      />
+      {error ? (
+        <RevenueErrorState
+          error={error}
+          onReset={reset}
+          onRetry={() => {
+            void summaryQuery.refetch()
+            void paymentsQuery.refetch()
+          }}
+        />
+      ) : (
+        <div className="text-sm">
+          {summary
+            ? `${summary.from} – ${summary.to}: thực thu ${summary.netRevenue}, ${paymentsQuery.data?.meta.total ?? 0} phiếu`
+            : "Đang tải..."}
+        </div>
+      )}
     </div>
   )
 }
