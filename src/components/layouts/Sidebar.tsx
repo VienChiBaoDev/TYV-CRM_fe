@@ -117,6 +117,7 @@ const KPI_NAV_ITEMS: NavItem[] = [
     to: urlPaths.revenueKpi,
     label: "Doanh thu & KPI",
     icon: <TrendingUp className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.REVENUE_READ],
   },
   {
     to: urlPaths.commissionPayroll,

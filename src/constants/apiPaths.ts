@@ -148,6 +148,11 @@ const API_PATHS = {
     updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
     updateAddress: (id: string) => `/pharmacy-orders/${id}/address`,
   },
+  revenue: {
+    summary: "/revenue/summary",
+    payments: "/revenue/payments",
+    export: "/revenue/payments/export",
+  },
   dashboard: {
     me: "/dashboard/me",
     advisorPatients: "/dashboard/me/advisor-patients",
