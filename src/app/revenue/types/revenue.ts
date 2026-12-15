@@ -1,0 +1,62 @@
+/** Tham số bộ lọc doanh thu trên URL. Mọi xử lý bộ lọc nằm ở BE: FE giữ chuỗi thô và gửi nguyên. */
+export const REVENUE_PARAM_KEYS = [
+  "preset",
+  "from",
+  "to",
+  "clinicId",
+  "type",
+  "paymentMethod",
+  "bankAccountId",
+  "processedById",
+  "minAmount",
+  "maxAmount",
+  "search",
+] as const
+
+export type RevenueParamKey = (typeof REVENUE_PARAM_KEYS)[number]
+
+/** Chuỗi thô, đúng như trên URL. `clinicId = "all"` nghĩa là mọi cơ sở được phép. */
+export type RevenueParams = Partial<Record<RevenueParamKey, string>>
+
+export type RevenueTabKey = "revenue" | "kpi"
+
+export type PaymentMethodCode = "CASH" | "BANK_TRANSFER"
+
+export interface RevenueDayPoint {
+  date: string
+  collected: number
+  refunded: number
+}
+
+export interface RevenueSummary {
+  /** `yyyy-MM-dd` BE đã áp dụng. */
+  from: string
+  to: string
+  totalCollected: number
+  totalRefunded: number
+  netRevenue: number
+  paymentCount: number
+  refundCount: number
+  byDay: RevenueDayPoint[]
+  byMethod: { method: PaymentMethodCode; collected: number; refunded: number }[]
+}
+
+export interface RevenuePaymentRow {
+  id: string
+  voucherCode: string
+  createdAt: string
+  type: "collect" | "refund"
+  patient: { id: string; patientCode: string; fullName: string; phone: string }
+  clinic: { id: string; name: string }
+  paymentMethod: PaymentMethodCode
+  bankAccount: {
+    bankName: string
+    accountNumber: string
+    accountHolder: string
+  } | null
+  processedBy: { id: string; fullName: string }
+  services: string[]
+  content: string | null
+  /** Âm với phiếu hoàn. */
+  totalAmount: number
+}
