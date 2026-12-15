@@ -20,7 +20,7 @@ export function DataTablePagination({
         disabled={pageIndex === 0}
         onClick={() => onPageChange(pageIndex - 1)}
       >
-        Previous
+        Trang trước
       </Button>
 
       <span className="flex items-center">
@@ -32,7 +32,7 @@ export function DataTablePagination({
         disabled={pageIndex + 1 >= pageCount}
         onClick={() => onPageChange(pageIndex + 1)}
       >
-        Next
+        Trang sau
       </Button>
     </div>
   )
