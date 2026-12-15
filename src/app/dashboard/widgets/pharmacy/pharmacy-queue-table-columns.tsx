@@ -108,7 +108,6 @@ export function createPharmacyQueueColumns({
           {canFulfill ? (
             <PharmacyOrderAction
               id={row.original.id}
-              status={row.original.status}
               patientName={row.original.patientName}
             />
           ) : null}

@@ -1,4 +1,4 @@
-import { BellRing, Package, PackageCheck, Pill, Truck } from "lucide-react"
+import { BellRing, Package, Pill, Truck } from "lucide-react"
 
 import type { KpiTileProps } from "../../components/ui/KpiTile"
 import type { ClinicPharmacyData } from "../../types/dashboard"
@@ -25,29 +25,24 @@ function compactTiles(
 function fullTiles(data: ClinicPharmacyData | undefined): KpiTileProps[] {
   return [
     {
-      label: "Đã báo, chờ đóng gói",
+      label: "Đã báo, chưa làm",
       icon: BellRing,
       value: showCount(data?.byStatus.REPORTED),
     },
     {
-      label: "Đang đóng gói",
+      label: "Đang xử lý",
       icon: Package,
       value: showCount(data?.byStatus.PACKING),
     },
     {
-      label: "Đã đóng gói, chờ gửi",
-      icon: PackageCheck,
-      value: showCount(data?.byStatus.PACKED),
-    },
-    {
-      label: "Đã gửi hôm nay",
+      label: "Đã giao hôm nay",
       icon: Truck,
       value: showCount(data?.shippedToday),
     },
   ]
 }
 
-/** `clinic-pharmacy`: dạng gọn (1 ô số + thân hẹp) hoặc đầy đủ (4 ô số + thân cả hàng), dữ liệu từ `/dashboard/me`. */
+/** `clinic-pharmacy`: dạng gọn (1 ô số + thân hẹp) hoặc đầy đủ (3 ô số + thân cả hàng), dữ liệu từ `/dashboard/me`. */
 export const clinicPharmacyView: WidgetView = {
   size: (input): WidgetSize => (isCompact(input) ? "narrow" : "full"),
   headline: (input) => {

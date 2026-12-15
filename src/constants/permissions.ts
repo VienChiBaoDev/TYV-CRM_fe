@@ -108,7 +108,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     items: [
       { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn cho dược sĩ" },
       { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói" },
-      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Đóng gói / gửi thuốc" },
+      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Thực hiện các bước xử lý đơn" },
     ],
   },
   {

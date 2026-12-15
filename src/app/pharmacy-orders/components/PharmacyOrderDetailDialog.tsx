@@ -1,23 +1,22 @@
-import { HerbPrescriptionTable } from "@/app/medical-records/components/HerbPrescriptionTable"
+import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-usage-method"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Pencil } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Check, Pencil, TriangleAlert } from "lucide-react"
 import { useState } from "react"
 import { PERMISSIONS } from "@/constants/permissions"
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
 import {
-  PHARMACY_ORDER_ADVANCE_LABEL,
-  PHARMACY_ORDER_NEXT_STATUS,
-} from "../constants/pharmacy-order-status"
-import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
-import {
+  useAcknowledgePharmacyOrderChangeMutation,
+  useCancelPharmacyOrderMutation,
   useUpdatePharmacyOrderAddressMutation,
-  useUpdatePharmacyOrderStatusMutation,
 } from "../hooks/use-pharmacy-order-mutations"
 import type { PharmacyOrderDetail } from "../services/pharmacy-order-api"
-import { mapSnapshotHerbs, snapshotUsageMethod } from "../utils/map-snapshot-herbs"
+import { CancelPharmacyOrderDialog } from "./CancelPharmacyOrderDialog"
+import { PharmacyItemPanel } from "./PharmacyStepPanel"
 import { PharmacyOrderStatusBadge } from "./PharmacyOrderStatusBadge"
 
 function ShippingAddressField({
@@ -108,20 +107,14 @@ export function PharmacyOrderDetailDialog({
   onUpdated,
 }: PharmacyOrderDetailDialogProps) {
   const canFulfill = useCan(PERMISSIONS.PHARMACY_FULFILL)
-  const updateMutation = useUpdatePharmacyOrderStatusMutation()
+  const usageMethods = useUsageMethods()
+  const cancelMutation = useCancelPharmacyOrderMutation()
+  const ackMutation = useAcknowledgePharmacyOrderChangeMutation()
+  const [cancelReason, setCancelReason] = useState<string | null>(null)
 
   if (!order) return null
 
-  const nextStatus = PHARMACY_ORDER_NEXT_STATUS[order.status]
-  const canCancel =
-    order.status !== "SHIPPED" && order.status !== "CANCELLED"
-
-  const advance = (status: PharmacyOrderStatus) => {
-    updateMutation.mutate(
-      { id: order.id, status },
-      { onSuccess: (data) => onUpdated?.(data) }
-    )
-  }
+  const isOpen = order.status !== "SHIPPED" && order.status !== "CANCELLED"
 
   return (
     <FormDialog
@@ -129,27 +122,19 @@ export function PharmacyOrderDetailDialog({
       onOpenChange={onOpenChange}
       title={`Phiếu đóng gói · ${order.patientName}`}
       description={`Lần khám ${order.visitNumber} · ${order.visitTitle}`}
-      contentClassName="sm:max-w-[720px]"
+      contentClassName="sm:max-w-5xl"
       footer={
         <div className="flex w-full flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Đóng
           </Button>
-          {canFulfill && canCancel ? (
+          {canFulfill && isOpen ? (
             <Button
               variant="outline"
-              disabled={updateMutation.isPending}
-              onClick={() => advance("CANCELLED")}
+              className="border-red-200 text-red-700 hover:bg-red-50"
+              onClick={() => setCancelReason("")}
             >
               Hủy phiếu
-            </Button>
-          ) : null}
-          {canFulfill && nextStatus ? (
-            <Button
-              disabled={updateMutation.isPending}
-              onClick={() => advance(nextStatus)}
-            >
-              {PHARMACY_ORDER_ADVANCE_LABEL[nextStatus]}
             </Button>
           ) : null}
         </div>
@@ -164,7 +149,57 @@ export function PharmacyOrderDetailDialog({
           </span>
         </div>
 
-        <dl className="grid gap-2 text-xs sm:grid-cols-2">
+        {order.status === "CANCELLED" ? (
+          <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+            Đã hủy
+            {order.cancelledAt ? ` lúc ${formatDatetimeVi(order.cancelledAt)}` : ""}
+            {order.cancelledByName ? ` · ${order.cancelledByName}` : ""}
+            {order.cancelReason ? (
+              <span className="mt-0.5 block">Lý do: {order.cancelReason}</span>
+            ) : null}
+          </p>
+        ) : null}
+
+        {order.visitChangedAt && isOpen ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2"
+          >
+            <TriangleAlert className="h-4 w-4 shrink-0 text-red-600" />
+            <p className="min-w-0 flex-1 text-xs text-red-800">
+              <span className="font-semibold">Bác sĩ đã sửa đơn</span> lúc{" "}
+              {formatDatetimeVi(order.visitChangedAt)}. Phiếu này vẫn theo đơn
+              lúc báo.
+            </p>
+            {canFulfill ? (
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={ackMutation.isPending}
+                  onClick={() =>
+                    ackMutation.mutate(order.id, {
+                      onSuccess: (data) => onUpdated?.(data),
+                    })
+                  }
+                >
+                  Tiếp tục theo phiếu cũ
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() =>
+                    setCancelReason("Bác sĩ đã sửa đơn, cần báo lại phiếu mới")
+                  }
+                >
+                  Hủy để bác sĩ báo lại
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <dl className="grid gap-2 text-xs sm:grid-cols-4">
           <div>
             <dt className="font-semibold text-slate-500">SĐT</dt>
             <dd className="text-slate-800">{order.snapshot.patient.phone}</dd>
@@ -172,7 +207,7 @@ export function PharmacyOrderDetailDialog({
           <ShippingAddressField
             key={order.id}
             order={order}
-            editable={canFulfill && canCancel}
+            editable={canFulfill && isOpen}
             onUpdated={onUpdated}
           />
           <div>
@@ -193,31 +228,61 @@ export function PharmacyOrderDetailDialog({
           </p>
         ) : null}
 
-        <div className="space-y-4">
-          {order.snapshot.prescriptions.map((rx, index) => (
-            <div
-              key={index}
-              className="space-y-2 rounded-lg border border-amber-100 bg-amber-50/40 p-3"
-            >
-              <p className="text-sm font-bold text-amber-900">
-                {rx.formula?.trim() || `Bài ${index + 1}`}
-                {rx.dosage ? (
-                  <span className="ml-2 font-mono text-[10px] font-semibold text-emerald-800">
-                    {rx.dosage}
-                  </span>
-                ) : null}
+        {order.items.length > 0 ? (
+          <Tabs defaultValue={order.items[0].itemId} key={order.id}>
+            {order.items.length > 1 ? (
+              <TabsList>
+                {order.items.map((item) => (
+                  <TabsTrigger key={item.itemId} value={item.itemId}>
+                    {item.formula} ·{" "}
+                    {getHerbUsageMethodLabel(item.usageMethod, usageMethods.names)}
+                    {item.currentStep === null ? (
+                      <Check className="ml-1 h-3.5 w-3.5 text-emerald-600" aria-label="đã xong" />
+                    ) : null}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            ) : (
+              <p className="text-xs font-semibold text-slate-600">
+                {order.items[0].formula} ·{" "}
+                {getHerbUsageMethodLabel(order.items[0].usageMethod, usageMethods.names)}
               </p>
-              <HerbPrescriptionTable
-                herbs={mapSnapshotHerbs(rx.herbs)}
-                doseCount={rx.doseCount}
-                usageMethod={snapshotUsageMethod(rx)}
-                preparationFee={rx.preparationFee}
-                compact
-              />
-            </div>
-          ))}
-        </div>
+            )}
+            {order.items.map((item) => (
+              <TabsContent key={item.itemId} value={item.itemId} className="mt-3">
+                <PharmacyItemPanel
+                  key={`${item.itemId}-${item.currentStep}`}
+                  order={order}
+                  item={item}
+                  canAct={isOpen}
+                  onUpdated={onUpdated}
+                />
+              </TabsContent>
+            ))}
+          </Tabs>
+        ) : null}
       </div>
+
+      {cancelReason !== null ? (
+        <CancelPharmacyOrderDialog
+          open
+          onOpenChange={(next) => !next && setCancelReason(null)}
+          defaultReason={cancelReason}
+          description="Phiếu hủy sẽ hủy luôn dòng tiền thuốc bên Thanh toán."
+          loading={cancelMutation.isPending}
+          onConfirm={(reason) =>
+            cancelMutation.mutate(
+              { id: order.id, reason },
+              {
+                onSuccess: (data) => {
+                  setCancelReason(null)
+                  onUpdated?.(data)
+                },
+              }
+            )
+          }
+        />
+      ) : null}
     </FormDialog>
   )
 }

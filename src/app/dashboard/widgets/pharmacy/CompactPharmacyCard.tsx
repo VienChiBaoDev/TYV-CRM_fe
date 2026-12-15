@@ -7,7 +7,7 @@ import { SectionCard } from "../../components/ui/SectionCard"
 import type { ClinicPharmacyData } from "../../types/dashboard"
 
 /**
- * Dạng gọn của `clinic-pharmacy`: 3 trạng thái đang xử lý và số phiếu đã gửi hôm nay, các mục cách đều nhau theo chiều cao
+ * Dạng gọn của `clinic-pharmacy`: 2 trạng thái đang xử lý và số phiếu đã giao hôm nay, các mục cách đều nhau theo chiều cao
  * thẻ (cao bằng "Khách sắp đến" bên cạnh). Đáy có link "Xem tất cả →" sang trang Phiếu đóng gói thuốc.
  */
 export function CompactPharmacyCard({ data }: { data: ClinicPharmacyData }) {
@@ -16,7 +16,7 @@ export function CompactPharmacyCard({ data }: { data: ClinicPharmacyData }) {
   return (
     <SectionCard title="Phiếu đóng gói thuốc" className="h-full">
       <FixedList
-        rows={4}
+        rows={3}
         rowHeight={44}
         footer={
           <ListFooter
@@ -41,11 +41,7 @@ export function CompactPharmacyCard({ data }: { data: ClinicPharmacyData }) {
               label: PHARMACY_ORDER_STATUS_LABEL.PACKING,
               value: data.byStatus.PACKING,
             },
-            {
-              label: PHARMACY_ORDER_STATUS_LABEL.PACKED,
-              value: data.byStatus.PACKED,
-            },
-            { label: "Đã gửi hôm nay", value: data.shippedToday },
+            { label: "Đã giao hôm nay", value: data.shippedToday },
           ]}
         />
       </FixedList>

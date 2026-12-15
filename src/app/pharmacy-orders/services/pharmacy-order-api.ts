@@ -2,6 +2,38 @@ import API_PATHS from "@/constants/apiPaths"
 import httpService from "@/services/httpService"
 import type { PaginatedResponse } from "@/types/pagination"
 import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
+import type {
+  PharmacyStepCode,
+  PharmacyStepState,
+} from "../constants/pharmacy-steps"
+
+export interface PharmacyItemProgress {
+  itemId: string
+  prescriptionIndex: number
+  formula: string
+  usageMethod: string
+  /** null = bài đã xong */
+  currentStep: PharmacyStepCode | null
+}
+
+/** Kết quả một bước đã xong (người thực hiện + ảnh minh chứng) */
+export interface PharmacyStepResult {
+  id: string
+  note: string | null
+  submittedAt: string
+  submittedByName: string
+  performers: { id: string; fullName: string }[]
+  images: { id: string; imageUrl: string }[]
+}
+
+export interface PharmacyItemDetail extends PharmacyItemProgress {
+  completedAt: string | null
+  steps: {
+    code: PharmacyStepCode
+    state: PharmacyStepState
+    result: PharmacyStepResult | null
+  }[]
+}
 
 export interface PharmacyOrderListItem {
   id: string
@@ -17,10 +49,16 @@ export interface PharmacyOrderListItem {
   visitDate: string
   doctorName: string
   prescriptionSummary: string
+  visitChangedAt: string | null
+  cancelReason: string | null
+  cancelledByName: string | null
+  progress: PharmacyItemProgress[]
 }
 
-export interface PharmacyOrderDetail extends PharmacyOrderListItem {
+export interface PharmacyOrderDetail
+  extends Omit<PharmacyOrderListItem, "progress"> {
   note: string | null
+  items: PharmacyItemDetail[]
   snapshot: {
     patient: {
       fullName: string
@@ -113,13 +151,51 @@ export async function updatePharmacyOrderAddress(
   return data
 }
 
-export async function updatePharmacyOrderStatus(
+/** Phòng dược hủy phiếu; các trạng thái khác BE tự cập nhật theo bước */
+export async function cancelPharmacyOrder(
   id: string,
-  status: PharmacyOrderStatus
+  reason: string
 ): Promise<PharmacyOrderDetail> {
   const { data } = await httpService.patch(
     API_PATHS.pharmacyOrders.updateStatus(id),
-    { status }
+    { status: "CANCELLED", reason }
+  )
+  return data
+}
+
+export async function submitPharmacyStep(
+  id: string,
+  itemId: string,
+  body: { performerIds: string[]; note?: string; files: File[] }
+): Promise<PharmacyOrderDetail> {
+  const form = new FormData()
+  body.performerIds.forEach((staffId) => form.append("performerIds", staffId))
+  if (body.note) form.append("note", body.note)
+  body.files.forEach((file) => form.append("files", file))
+  const { data } = await httpService.post(
+    API_PATHS.pharmacyOrders.submitStep(id, itemId),
+    form
+  )
+  return data
+}
+
+export async function acknowledgePharmacyOrderChange(
+  id: string
+): Promise<PharmacyOrderDetail> {
+  const { data } = await httpService.post(
+    API_PATHS.pharmacyOrders.acknowledgeChange(id)
+  )
+  return data
+}
+
+export async function cancelPharmacyOrderForVisit(
+  patientId: string,
+  visitId: string,
+  reason: string
+): Promise<PharmacyOrderDetail> {
+  const { data } = await httpService.post(
+    API_PATHS.patientVisits.pharmacyOrderCancel(patientId, visitId),
+    { reason }
   )
   return data
 }

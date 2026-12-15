@@ -147,6 +147,12 @@ const API_PATHS = {
     detail: (id: string) => `/pharmacy-orders/${id}`,
     updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
     updateAddress: (id: string) => `/pharmacy-orders/${id}/address`,
+    submitStep: (id: string, itemId: string) =>
+      `/pharmacy-orders/${id}/items/${itemId}/attempts`,
+    reviewStep: (id: string, attemptId: string) =>
+      `/pharmacy-orders/${id}/attempts/${attemptId}/review`,
+    acknowledgeChange: (id: string) =>
+      `/pharmacy-orders/${id}/acknowledge-change`,
   },
   dashboard: {
     me: "/dashboard/me",
@@ -161,6 +167,8 @@ const API_PATHS = {
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders/active`,
     pharmacyOrderReport: (patientId: string, visitId: string) =>
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders`,
+    pharmacyOrderCancel: (patientId: string, visitId: string) =>
+      `/patients/${patientId}/visits/${visitId}/pharmacy-orders/active/cancel`,
   },
   processingFees: "/processing-fees",
 
