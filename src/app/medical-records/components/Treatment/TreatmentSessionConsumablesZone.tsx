@@ -56,7 +56,7 @@ export function TreatmentSessionConsumablesZone({
       </div>
 
       {fields.length === 0 ? (
-        <p className="text-xs text-slate-400">Chưa chọn vật tư (tuỳ chọn)</p>
+        <p className="text-xs text-slate-400">Chưa chọn vật tư (bắt buộc ít nhất 1)</p>
       ) : null}
 
       {fields.map((field, index) => {

@@ -24,13 +24,18 @@ import {
   PRE_PROCEDURE_CHECKLIST,
 } from "./treatment-action.constants"
 import { buildSessionSteps } from "./treatment-session-steps"
+import { NeedleSessionTools } from "./NeedleSessionTools"
+import { TreatmentPostSessionSection } from "./TreatmentPostSessionSection"
 import type {
   TreatmentSessionConsumableApi,
   TreatmentSessionImageApi,
   TreatmentSessionListApi,
 } from "../../interfaces/patient-treatment-api"
 import { TreatmentSessionConsumablesZone } from "./TreatmentSessionConsumablesZone"
-import { TreatmentSessionImageZone } from "./TreatmentSessionImageZone"
+import {
+  type PendingSessionImage,
+  TreatmentSessionImageZone,
+} from "./TreatmentSessionImageZone"
 
 interface TreatmentActionFormPanelProps {
   form: UseFormReturn<TreatmentFormInput, unknown, TreatmentFormValues>
@@ -44,11 +49,12 @@ interface TreatmentActionFormPanelProps {
   onClose: () => void
   onClearDetail: () => void
   onPickSession: (step: number) => void
-  onSave: () => void
-  onSaveAndContinue: () => void
+  onFinish: () => void
   sessionImages: TreatmentSessionImageApi[]
   isImageUploading: boolean
   isImageDeleting: boolean
+  pendingImages: PendingSessionImage[]
+  onRemovePendingImage: (url: string) => void
   onImageUpload: (file: File) => void
   onImageDelete: (imageId: string) => void
   consumableOptions: ConsumableOptionApi[]
@@ -69,11 +75,12 @@ export default function TreatmentActionFormPanel({
   onClose,
   onClearDetail,
   onPickSession,
-  onSave,
-  onSaveAndContinue,
+  onFinish,
   sessionImages,
   isImageUploading,
   isImageDeleting,
+  pendingImages,
+  onRemovePendingImage,
   onImageUpload,
   onImageDelete,
   consumableOptions,
@@ -88,7 +95,7 @@ export default function TreatmentActionFormPanel({
 
   return (
     <Form {...form}>
-      <form onSubmit={onSave} className="flex flex-col p-5">
+      <form onSubmit={onFinish} className="flex flex-col p-5">
         {infoTab === INFO_TABS.INFO ? (
           <div className="flex flex-1 flex-col gap-4">
             {indication && (
@@ -199,6 +206,14 @@ export default function TreatmentActionFormPanel({
             />
 
             {detailTreatment && (
+              // key: đổi dịch vụ/buổi thì đếm lại từ đầu
+              <NeedleSessionTools
+                key={`${detailTreatment.id}-${currentSession}`}
+                defaultMinutes={indication?.minutes ?? 25}
+              />
+            )}
+
+            {detailTreatment && (
               <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <h3 className="text-sm font-bold tracking-wide text-slate-800 uppercase">
@@ -292,6 +307,8 @@ export default function TreatmentActionFormPanel({
 
                 <TreatmentSessionImageZone
                   images={sessionImages}
+                  pendingImages={pendingImages}
+                  onRemovePending={onRemovePendingImage}
                   canUpload={currentSession <= maxAllowedSession}
                   isUploading={isImageUploading}
                   isDeleting={isImageDeleting}
@@ -319,6 +336,14 @@ export default function TreatmentActionFormPanel({
                 </div>
               </div>
             )}
+
+            {detailTreatment && (
+              <TreatmentPostSessionSection
+                form={form}
+                isSubmitting={isSubmitting}
+                onFinish={onFinish}
+              />
+            )}
           </div>
         ) : (
           <div className="flex flex-1 items-center justify-center text-sm text-slate-400">
@@ -334,21 +359,6 @@ export default function TreatmentActionFormPanel({
             className="bg-slate-500 text-white hover:bg-slate-600"
           >
             Đóng
-          </Button>
-          <Button
-            type="button"
-            disabled={!detailTreatment || isSubmitting}
-            onClick={onSaveAndContinue}
-            className="bg-emerald-800 text-white hover:bg-primary"
-          >
-            {isSubmitting ? "Đang lưu..." : "Lưu và tiếp tục"}
-          </Button>
-          <Button
-            type="submit"
-            disabled={!detailTreatment || isSubmitting}
-            className="bg-emerald-800 text-white hover:bg-primary"
-          >
-            {isSubmitting ? "Đang lưu..." : "Lưu"}
           </Button>
         </div>
       </form>

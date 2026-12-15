@@ -6,8 +6,15 @@ import "yet-another-react-lightbox/styles.css"
 import type { TreatmentSessionImageApi } from "@/app/medical-records/interfaces/patient-treatment-api"
 import { cn } from "@/lib/utils"
 
+export interface PendingSessionImage {
+  file: File
+  url: string
+}
+
 interface TreatmentSessionImageZoneProps {
   images: TreatmentSessionImageApi[]
+  pendingImages: PendingSessionImage[]
+  onRemovePending: (url: string) => void
   canUpload: boolean
   isUploading: boolean
   isDeleting: boolean
@@ -17,6 +24,8 @@ interface TreatmentSessionImageZoneProps {
 
 export function TreatmentSessionImageZone({
   images,
+  pendingImages,
+  onRemovePending,
   canUpload,
   isUploading,
   isDeleting,
@@ -38,7 +47,7 @@ export function TreatmentSessionImageZone({
     <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
       <p className="text-xs font-bold text-slate-700">Ảnh điều trị</p>
 
-      {images.length > 0 && (
+      {images.length + pendingImages.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {images.map((image) => (
             <div
@@ -67,6 +76,29 @@ export function TreatmentSessionImageZone({
                 disabled={isBusy}
                 className="absolute top-1 right-1 cursor-pointer rounded-full bg-red-600 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-700 disabled:cursor-not-allowed"
                 aria-label="Xóa ảnh"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+          {pendingImages.map((image) => (
+            <div
+              key={image.url}
+              className="group relative aspect-square overflow-hidden rounded-lg border border-dashed border-amber-300 bg-white"
+            >
+              <img
+                src={image.url}
+                alt="Ảnh chưa lưu"
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute bottom-1 left-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                Chưa lưu
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemovePending(image.url)}
+                className="absolute top-1 right-1 cursor-pointer rounded-full bg-red-600 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-700"
+                aria-label="Bỏ ảnh"
               >
                 <Trash2 className="h-3 w-3" />
               </button>

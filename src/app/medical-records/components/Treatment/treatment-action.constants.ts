@@ -24,6 +24,38 @@ export const PRE_PROCEDURE_CHECKLIST = [
   { key: "safe_position", label: "Tư thế an toàn, giữ ấm, che chắn kín đáo" },
 ] as const
 
+/** Phản ứng sau thủ thuật; "none" loại trừ các mục khác */
+export const POST_SESSION_REACTIONS = [
+  { key: "none", label: "Không" },
+  { key: "fainting", label: "Vựng châm" },
+  { key: "minor_bleeding", label: "Chảy máu nhẹ" },
+  { key: "bruising", label: "Bầm tím" },
+  { key: "pain_increase", label: "Đau tăng" },
+  { key: "tired_dizzy", label: "Mệt / chóng mặt" },
+] as const
+
+/** KSNK sau buổi, lưu chung mảng checklist (key có tiền tố ksnk_) */
+export const POST_SESSION_KSNK = [
+  {
+    key: "ksnk_sharps",
+    label:
+      "Kim, vật sắc nhọn bỏ ngay vào hộp kháng thủng màu vàng – không đậy lại nắp kim",
+  },
+  {
+    key: "ksnk_infectious_waste",
+    label: "Bông, gạc dính máu cho vào túi chất thải lây nhiễm màu vàng",
+  },
+  {
+    key: "ksnk_reusable_tools",
+    label: "Dụng cụ tái sử dụng (cốc giác hơi…) đưa đi làm sạch, khử khuẩn",
+  },
+  {
+    key: "ksnk_linen",
+    label: "Thay ga, gối, khăn; lau khử khuẩn giường và máy",
+  },
+  { key: "ksnk_hand_hygiene", label: "Vệ sinh tay sau khi tháo găng" },
+] as const
+
 export const STATUS_FILTER = {
   IN_PROGRESS: "in-progress",
   COMPLETED: "completed",

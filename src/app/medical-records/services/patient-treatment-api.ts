@@ -22,6 +22,9 @@ export interface UpsertTreatmentSessionPayload {
   nextContent?: string
   nextTreatmentDate?: string
   checklist?: string[]
+  reactions?: string[]
+  painScore?: number
+  rangeOfMotion?: string
   consumables?: TreatmentSessionConsumablePayload[]
 }
 
