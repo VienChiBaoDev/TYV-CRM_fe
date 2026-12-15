@@ -16,6 +16,8 @@ export interface StaffOption {
   fullName: string
   role: StaffRole
   clinicIds: string[]
+  /** Màu bác sĩ trên lịch hẹn (#rrggbb); null nếu chưa chọn hoặc không phải bác sĩ. */
+  color: string | null
 }
 
 export async function fetchStaffOptions(): Promise<StaffOption[]> {

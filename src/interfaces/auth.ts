@@ -55,6 +55,8 @@ export interface Staff {
   /** Quyền riêng cấp thêm ngoài quyền của vai trò. */
   extraPermissionCodes: string[]
   isActive: boolean
+  /** Màu trên lịch hẹn (#rrggbb). Chỉ bác sĩ có; bác sĩ cũ có thể chưa chọn. */
+  color: string | null
   createdAt: string
   updatedAt: string
 }
@@ -67,6 +69,8 @@ export interface CreateStaffPayload {
   clinicIds?: string[]
   isActive?: boolean
   permissionCodes?: string[]
+  /** Bắt buộc khi vai trò là bác sĩ. */
+  color?: string
 }
 
 export interface UpdateStaffPayload {
@@ -77,4 +81,6 @@ export interface UpdateStaffPayload {
   clinicIds?: string[]
   isActive?: boolean
   permissionCodes?: string[]
+  /** Bắt buộc khi vai trò là bác sĩ. */
+  color?: string
 }
