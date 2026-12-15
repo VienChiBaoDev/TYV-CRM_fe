@@ -23,6 +23,9 @@ export const REVENUE_URL_PARAM_KEYS = REVENUE_PARAM_KEYS.filter(
 /** Chuỗi thô gửi nguyên cho BE: bộ lọc trên URL cộng `clinicId` của cơ sở đang chọn. */
 export type RevenueParams = Partial<Record<RevenueParamKey, string>>
 
+/** Số tiền lọc tối đa, khớp BE: một phiếu lớn nhất 9.999.999.999đ (cột Decimal(12, 2)). */
+export const REVENUE_MAX_AMOUNT = 9_999_999_999
+
 export type RevenueTabKey = "revenue" | "kpi"
 
 export type PaymentMethodCode = "CASH" | "BANK_TRANSFER"
