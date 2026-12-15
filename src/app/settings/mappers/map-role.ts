@@ -12,5 +12,6 @@ export function mapRoleFormValuesToPayload(
     ...(values.type === "ADMIN"
       ? {}
       : { permissionCodes: values.permissionCodes }),
+    dashboardWidgets: values.dashboardWidgets,
   }
 }

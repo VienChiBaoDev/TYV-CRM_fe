@@ -5,17 +5,20 @@ import {
 } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { dashboardKeys } from "@/app/dashboard/queries/dashboard-query"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 
 import { roleKeys } from "../queries/role-query"
 import { createRole, deleteRole, updateRole } from "../services/role-api"
 import type { RolePayload } from "../types/role"
 
-// Tên vai trò hiện ở bảng nhân sự và ở Sidebar (auth/me).
+// Tên vai trò hiện ở bảng nhân sự và ở Sidebar (auth/me). Ô dashboard của vai
+// trò đọc từ DB nên dashboard cần tải lại ngay.
 function invalidateRoleQueries(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: roleKeys.all })
   queryClient.invalidateQueries({ queryKey: ["staff"] })
   queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
+  queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
 }
 
 export function useCreateRoleMutation() {

@@ -140,6 +140,11 @@ const API_PATHS = {
     updateStatus: (id: string) => `/pharmacy-orders/${id}/status`,
     updateAddress: (id: string) => `/pharmacy-orders/${id}/address`,
   },
+  dashboard: {
+    me: "/dashboard/me",
+    advisorPatients: "/dashboard/me/advisor-patients",
+    assistantCheckIns: "/dashboard/me/assistant-check-ins",
+  },
 
   patientVisits: {
     aiSuggest: (patientId: string) =>

@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { urlPaths } from "@/constants/urlPaths"
+import { getHomePath } from "@/lib/home-path"
 import { syncClinicFromUser } from "@/lib/sync-clinic-from-user"
 import { queryClient } from "@/lib/query-client"
 import { authKeys } from "@/queries/auth-query"
@@ -31,7 +31,7 @@ export default function LoginPage() {
       setAuth(user)
       queryClient.setQueryData(authKeys.me(), user)
       syncClinicFromUser(user)
-      navigate(urlPaths.medicalRecordList, { replace: true })
+      navigate(getHomePath(user), { replace: true })
     } catch (err) {
       const message = isAxiosError(err)
         ? (err.response?.data?.message ??

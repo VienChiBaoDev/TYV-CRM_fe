@@ -1,0 +1,53 @@
+import { Tabs } from "@/components/ui/tabs"
+import { PERIOD_LABEL, PERIODS } from "../../constants/period"
+import type { DashboardPeriod } from "../../types/dashboard"
+import { CardTabsList, CardTabsTrigger } from "./CardTabs"
+
+/**
+ * Đầu trang dashboard: dòng nhỏ màu vàng, câu chào `h1`, dòng ngày và cơ sở.
+ * Chọn kỳ ở bên phải, chỉ hiện khi có `onPeriodChange`; màn hình hẹp thì xuống dưới tiêu đề.
+ */
+export function DashboardHeader({
+  eyebrow,
+  title,
+  subtitle,
+  period,
+  onPeriodChange,
+}: {
+  eyebrow: string
+  title: string
+  subtitle: string
+  period?: DashboardPeriod
+  onPeriodChange?: (period: DashboardPeriod) => void
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <p className="text-xs font-medium tracking-[0.06em] text-chart-5 uppercase">
+          {eyebrow}
+        </p>
+        <h1 className="mt-1 text-[28px] leading-tight font-bold text-primary">
+          {title}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+      </div>
+      {onPeriodChange ? (
+        <Tabs
+          value={period}
+          onValueChange={(value) => {
+            const next = PERIODS.find((p) => p === value)
+            if (next) onPeriodChange(next)
+          }}
+        >
+          <CardTabsList>
+            {PERIODS.map((value) => (
+              <CardTabsTrigger key={value} value={value}>
+                {PERIOD_LABEL[value]}
+              </CardTabsTrigger>
+            ))}
+          </CardTabsList>
+        </Tabs>
+      ) : null}
+    </header>
+  )
+}

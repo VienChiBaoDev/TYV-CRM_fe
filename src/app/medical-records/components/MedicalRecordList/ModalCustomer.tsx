@@ -41,6 +41,7 @@ interface EditForm {
   source: string
   assignedDoctorIds: string[]
   assignedAssistantIds: string[]
+  assignedAdvisorIds: string[]
 }
 
 /** Cắt phần ISO datetime về yyyy-mm-dd cho ô input ngày. */
@@ -55,7 +56,8 @@ export default function ModalCustomer({
   onOpenChange,
   onSaved,
 }: ModalCustomerProps) {
-  const { doctorOptions, assistantOptions } = useStaffPickerOptions(open)
+  const { doctorOptions, assistantOptions, advisorOptions } =
+    useStaffPickerOptions(open)
   const [form, setForm] = useState<EditForm | null>(null)
   const updatePatientMutation = useUpdatePatientMutation(patientId ?? "")
 
@@ -78,6 +80,7 @@ export default function ModalCustomer({
       source: patient.source ?? "",
       assignedDoctorIds: (patient.assignedDoctors ?? []).map((s) => s.id),
       assignedAssistantIds: (patient.assignedAssistants ?? []).map((s) => s.id),
+      assignedAdvisorIds: (patient.assignedAdvisors ?? []).map((s) => s.id),
     })
   }
 
@@ -117,6 +120,7 @@ export default function ModalCustomer({
         source: form.source.trim() || undefined,
         assignedDoctorIds: form.assignedDoctorIds,
         assignedAssistantIds: form.assignedAssistantIds,
+        assignedAdvisorIds: form.assignedAdvisorIds,
       })
       onOpenChange(false)
       onSaved?.()
@@ -214,6 +218,17 @@ export default function ModalCustomer({
               placeholder="Chọn trợ lý"
               searchPlaceholder="Tìm trợ lý..."
               emptyMessage="Không có trợ lý"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Cố vấn phụ trách</Label>
+            <MultiSelect
+              options={advisorOptions}
+              value={form.assignedAdvisorIds}
+              onChange={(ids) => setField("assignedAdvisorIds", ids)}
+              placeholder="Chọn cố vấn"
+              searchPlaceholder="Tìm cố vấn..."
+              emptyMessage="Không có cố vấn"
             />
           </div>
         </div>
