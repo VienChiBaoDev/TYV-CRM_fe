@@ -9,6 +9,7 @@ import { DataTable } from "@/components/data-table/data-table"
 import { revenuePaymentColumns } from "./revenue-payment-table-columns"
 import { RevenueByDayChart } from "./RevenueByDayChart"
 import { RevenueErrorState } from "./RevenueErrorState"
+import { RevenueExportButton } from "./RevenueExportButton"
 import { RevenueFiltersBar } from "./RevenueFiltersBar"
 import { RevenueSummaryCards } from "./RevenueSummaryCards"
 
@@ -30,6 +31,7 @@ export function RevenueTab() {
         appliedRange={summary ? { from: summary.from, to: summary.to } : undefined}
         onApply={apply}
         onReset={reset}
+        actions={<RevenueExportButton params={params} summary={summary} />}
       />
       {error ? (
         <RevenueErrorState
