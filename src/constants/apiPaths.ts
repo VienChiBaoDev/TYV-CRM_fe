@@ -154,6 +154,11 @@ const API_PATHS = {
     acknowledgeChange: (id: string) =>
       `/pharmacy-orders/${id}/acknowledge-change`,
   },
+  revenue: {
+    summary: "/revenue/summary",
+    payments: "/revenue/payments",
+    export: "/revenue/payments/export",
+  },
   dashboard: {
     me: "/dashboard/me",
     advisorPatients: "/dashboard/me/advisor-patients",
