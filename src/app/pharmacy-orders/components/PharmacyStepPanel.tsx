@@ -350,7 +350,7 @@ export function PharmacyItemPanel({
     <div className="space-y-4">
       <PharmacyStepper item={item} selected={selected} onSelect={setSelected} />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_minmax(0,320px)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <section className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
           <h4 className="text-sm font-bold text-slate-800">
             Bước: {step ? PHARMACY_STEP_LABEL[step.code] : "—"}

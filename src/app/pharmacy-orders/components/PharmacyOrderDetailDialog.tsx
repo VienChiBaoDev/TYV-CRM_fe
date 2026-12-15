@@ -122,7 +122,7 @@ export function PharmacyOrderDetailDialog({
       onOpenChange={onOpenChange}
       title={`Phiếu đóng gói · ${order.patientName}`}
       description={`Lần khám ${order.visitNumber} · ${order.visitTitle}`}
-      contentClassName="sm:max-w-5xl"
+      contentClassName="sm:max-w-6xl"
       footer={
         <div className="flex w-full flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>

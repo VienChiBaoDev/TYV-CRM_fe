@@ -70,7 +70,7 @@ export function ServiceCatalogCombobox({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <Popover modal open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
@@ -80,7 +80,7 @@ export function ServiceCatalogCombobox({
             aria-expanded={open}
             disabled={disabled}
             className={cn(
-              "h-9 flex-1 justify-between font-normal",
+              "h-9 min-w-0 flex-1 justify-between font-normal",
               !value && "text-muted-foreground"
             )}
           >

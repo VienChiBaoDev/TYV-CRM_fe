@@ -81,12 +81,12 @@ export function PharmacyOrdersPage() {
             setPage(1)
           }}
         />
-        <div className="mt-4 min-h-0 flex-1 overflow-auto">
+        <div className="mt-2 min-h-0 flex-1 overflow-auto">
           <DataTable
             columns={columns}
             data={rows}
             loading={isLoading || !activeClinicId}
-            classNameTable="border-0 p-0 shadow-none"
+            classNameTable="!space-y-0 border-0 !p-0 shadow-none"
             pageIndex={page - 1}
             pageCount={Math.max(meta?.totalPages ?? 0, 1)}
             onPageChange={(next) => setPage(next + 1)}
