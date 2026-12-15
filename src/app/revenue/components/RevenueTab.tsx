@@ -5,11 +5,15 @@ import {
   revenuePaymentsQueryOptions,
   revenueSummaryQueryOptions,
 } from "../queries/revenue-query"
+import { DataTable } from "@/components/data-table/data-table"
+import { revenuePaymentColumns } from "./revenue-payment-table-columns"
+import { RevenueByDayChart } from "./RevenueByDayChart"
 import { RevenueErrorState } from "./RevenueErrorState"
 import { RevenueFiltersBar } from "./RevenueFiltersBar"
+import { RevenueSummaryCards } from "./RevenueSummaryCards"
 
 export function RevenueTab() {
-  const { params, page, ready, apply, reset } = useRevenueQueryParams()
+  const { params, page, ready, apply, reset, setPage } = useRevenueQueryParams()
   const pageNumber = Number(page) || 1
   const summaryQuery = useQuery(revenueSummaryQueryOptions(params, ready))
   const paymentsQuery = useQuery(
@@ -37,11 +41,18 @@ export function RevenueTab() {
           }}
         />
       ) : (
-        <div className="text-sm">
-          {summary
-            ? `${summary.from} – ${summary.to}: thực thu ${summary.netRevenue}, ${paymentsQuery.data?.meta.total ?? 0} phiếu`
-            : "Đang tải..."}
-        </div>
+        <>
+          <RevenueSummaryCards summary={summary} loading={summaryQuery.isPending} />
+          <RevenueByDayChart data={summary?.byDay} loading={summaryQuery.isPending} />
+          <DataTable
+            columns={revenuePaymentColumns}
+            data={paymentsQuery.data?.data ?? []}
+            loading={paymentsQuery.isPending}
+            pageIndex={pageNumber - 1}
+            pageCount={Math.max(paymentsQuery.data?.meta.totalPages ?? 0, 1)}
+            onPageChange={(index) => setPage(index + 1)}
+          />
+        </>
       )}
     </div>
   )
