@@ -70,7 +70,8 @@ export function FormSelect<T extends FieldValues>({
               field.onChange(value)
               onValueChange?.(value)
             }}
-            value={field.value || undefined}
+            // "" chứ không phải undefined: undefined làm Radix tự giữ giá trị cũ khi form reset
+            value={field.value ?? ""}
             disabled={disabled}
           >
             <FormControl>

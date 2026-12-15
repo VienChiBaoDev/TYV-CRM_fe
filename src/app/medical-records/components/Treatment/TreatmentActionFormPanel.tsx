@@ -24,13 +24,18 @@ import {
   PRE_PROCEDURE_CHECKLIST,
 } from "./treatment-action.constants"
 import { buildSessionSteps } from "./treatment-session-steps"
+import { NeedleSessionTools } from "./NeedleSessionTools"
+import { TreatmentPostSessionSection } from "./TreatmentPostSessionSection"
 import type {
   TreatmentSessionConsumableApi,
   TreatmentSessionImageApi,
   TreatmentSessionListApi,
 } from "../../interfaces/patient-treatment-api"
 import { TreatmentSessionConsumablesZone } from "./TreatmentSessionConsumablesZone"
-import { TreatmentSessionImageZone } from "./TreatmentSessionImageZone"
+import {
+  type PendingSessionImage,
+  TreatmentSessionImageZone,
+} from "./TreatmentSessionImageZone"
 
 interface TreatmentActionFormPanelProps {
   form: UseFormReturn<TreatmentFormInput, unknown, TreatmentFormValues>
@@ -44,11 +49,12 @@ interface TreatmentActionFormPanelProps {
   onClose: () => void
   onClearDetail: () => void
   onPickSession: (step: number) => void
-  onSave: () => void
-  onSaveAndContinue: () => void
+  onFinish: () => void
   sessionImages: TreatmentSessionImageApi[]
   isImageUploading: boolean
   isImageDeleting: boolean
+  pendingImages: PendingSessionImage[]
+  onRemovePendingImage: (url: string) => void
   onImageUpload: (file: File) => void
   onImageDelete: (imageId: string) => void
   consumableOptions: ConsumableOptionApi[]
@@ -69,11 +75,12 @@ export default function TreatmentActionFormPanel({
   onClose,
   onClearDetail,
   onPickSession,
-  onSave,
-  onSaveAndContinue,
+  onFinish,
   sessionImages,
   isImageUploading,
   isImageDeleting,
+  pendingImages,
+  onRemovePendingImage,
   onImageUpload,
   onImageDelete,
   consumableOptions,
@@ -88,10 +95,16 @@ export default function TreatmentActionFormPanel({
 
   return (
     <Form {...form}>
-      <form onSubmit={onSave} className="flex flex-col p-5">
+      <form onSubmit={onFinish} className="flex flex-col p-5">
         {infoTab === INFO_TABS.INFO ? (
           <div className="flex flex-1 flex-col gap-4">
-            {indication && (
+            {!detailTreatment && (
+              <p className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
+                Chọn một dịch vụ bên trái để bắt đầu buổi điều trị
+              </p>
+            )}
+            {/* Chỉ hiện khi đã chọn một dịch vụ, cùng các phần còn lại của buổi */}
+            {detailTreatment && indication && (
               <p className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
                 <strong>Chỉ định của {indication.doctorName}:</strong>{" "}
                 {[
@@ -103,100 +116,113 @@ export default function TreatmentActionFormPanel({
                   .join(" · ") || "—"}
               </p>
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <FormSelect
-                control={form.control}
-                name="doctorId"
-                label="Bác sĩ"
-                placeholder="eg .bác sĩ"
-                options={doctorOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormSelect
-                control={form.control}
-                name="ptKtvId"
-                label="PT/KTV"
-                placeholder="eg .pt/ktv"
-                options={staffSelectOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormSelect
-                control={form.control}
-                name="professionalSupport"
-                label="Hỗ trợ chuyên môn"
-                placeholder="eg .hỗ trợ chuyên môn"
-                options={staffSelectOptions}
-                labelClassName={labelClassName}
-                triggerClassName={fieldClassName}
-              />
-              <FormDate
-                control={form.control}
-                name="nextTreatmentDate"
-                label="Ngày điều trị kế tiếp"
-                placeholder="Chọn ngày"
-                labelClassName={labelClassName}
-                className={fieldClassName}
-              />
-            </div>
+            {detailTreatment && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <FormSelect
+                  control={form.control}
+                  name="doctorId"
+                  label="Bác sĩ"
+                  placeholder="eg .bác sĩ"
+                  options={doctorOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormSelect
+                  control={form.control}
+                  name="ptKtvId"
+                  label="PT/KTV"
+                  placeholder="eg .pt/ktv"
+                  options={staffSelectOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormSelect
+                  control={form.control}
+                  name="professionalSupport"
+                  label="Hỗ trợ chuyên môn"
+                  placeholder="eg .hỗ trợ chuyên môn"
+                  options={staffSelectOptions}
+                  labelClassName={labelClassName}
+                  triggerClassName={fieldClassName}
+                />
+                <FormDate
+                  control={form.control}
+                  name="nextTreatmentDate"
+                  label="Ngày điều trị kế tiếp"
+                  placeholder="Chọn ngày"
+                  labelClassName={labelClassName}
+                  className={fieldClassName}
+                />
+              </div>
+            )}
 
             {/* Thay cho "Nội dung kế tiếp" + "Ghi chú": 2 trường đó vẫn giữ trong form để không xoá dữ liệu cũ khi lưu */}
-            <FormField
-              control={form.control}
-              name="checklist"
-              render={({ field }) => {
-                const checkedKeys = field.value ?? []
-                const checkedCount = PRE_PROCEDURE_CHECKLIST.filter((item) =>
-                  checkedKeys.includes(item.key)
-                ).length
-                const toggle = (key: string, checked: boolean) =>
-                  field.onChange(
-                    checked
-                      ? [...checkedKeys, key]
-                      : checkedKeys.filter((value) => value !== key)
-                  )
+            {detailTreatment && (
+              <FormField
+                control={form.control}
+                name="checklist"
+                render={({ field }) => {
+                  const checkedKeys = field.value ?? []
+                  const checkedCount = PRE_PROCEDURE_CHECKLIST.filter((item) =>
+                    checkedKeys.includes(item.key)
+                  ).length
+                  const toggle = (key: string, checked: boolean) =>
+                    field.onChange(
+                      checked
+                        ? [...checkedKeys, key]
+                        : checkedKeys.filter((value) => value !== key)
+                    )
 
-                return (
-                  <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
-                    <legend className="sr-only">
-                      Checklist trước thủ thuật
-                    </legend>
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-emerald-900">
+                  return (
+                    <fieldset className="rounded-xl border border-slate-200 bg-white p-4">
+                      <legend className="sr-only">
                         Checklist trước thủ thuật
-                      </h3>
-                      <span
-                        className={cn(
-                          "text-xs font-semibold",
-                          checkedCount === PRE_PROCEDURE_CHECKLIST.length
-                            ? "text-emerald-700"
-                            : "text-slate-500"
-                        )}
-                      >
-                        Đã kiểm {checkedCount}/{PRE_PROCEDURE_CHECKLIST.length}
-                      </span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {PRE_PROCEDURE_CHECKLIST.map((item) => (
-                        <label
-                          key={item.key}
-                          className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                      </legend>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-emerald-900">
+                          Checklist trước thủ thuật
+                        </h3>
+                        <span
+                          className={cn(
+                            "text-xs font-semibold",
+                            checkedCount === PRE_PROCEDURE_CHECKLIST.length
+                              ? "text-emerald-700"
+                              : "text-slate-500"
+                          )}
                         >
-                          <Checkbox
-                            checked={checkedKeys.includes(item.key)}
-                            onChange={(event) =>
-                              toggle(item.key, event.target.checked)
-                            }
-                          />
-                          {item.label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )
-              }}
-            />
+                          Đã kiểm {checkedCount}/
+                          {PRE_PROCEDURE_CHECKLIST.length}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {PRE_PROCEDURE_CHECKLIST.map((item) => (
+                          <label
+                            key={item.key}
+                            className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                          >
+                            <Checkbox
+                              checked={checkedKeys.includes(item.key)}
+                              onChange={(event) =>
+                                toggle(item.key, event.target.checked)
+                              }
+                            />
+                            {item.label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )
+                }}
+              />
+            )}
+
+            {detailTreatment && (
+              // key: đổi dịch vụ/buổi thì đếm lại từ đầu
+              <NeedleSessionTools
+                key={`${detailTreatment.id}-${currentSession}`}
+                defaultMinutes={indication?.minutes ?? 25}
+              />
+            )}
 
             {detailTreatment && (
               <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -292,6 +318,8 @@ export default function TreatmentActionFormPanel({
 
                 <TreatmentSessionImageZone
                   images={sessionImages}
+                  pendingImages={pendingImages}
+                  onRemovePending={onRemovePendingImage}
                   canUpload={currentSession <= maxAllowedSession}
                   isUploading={isImageUploading}
                   isDeleting={isImageDeleting}
@@ -319,6 +347,14 @@ export default function TreatmentActionFormPanel({
                 </div>
               </div>
             )}
+
+            {detailTreatment && (
+              <TreatmentPostSessionSection
+                form={form}
+                isSubmitting={isSubmitting}
+                onFinish={onFinish}
+              />
+            )}
           </div>
         ) : (
           <div className="flex flex-1 items-center justify-center text-sm text-slate-400">
@@ -334,21 +370,6 @@ export default function TreatmentActionFormPanel({
             className="bg-slate-500 text-white hover:bg-slate-600"
           >
             Đóng
-          </Button>
-          <Button
-            type="button"
-            disabled={!detailTreatment || isSubmitting}
-            onClick={onSaveAndContinue}
-            className="bg-emerald-800 text-white hover:bg-primary"
-          >
-            {isSubmitting ? "Đang lưu..." : "Lưu và tiếp tục"}
-          </Button>
-          <Button
-            type="submit"
-            disabled={!detailTreatment || isSubmitting}
-            className="bg-emerald-800 text-white hover:bg-primary"
-          >
-            {isSubmitting ? "Đang lưu..." : "Lưu"}
           </Button>
         </div>
       </form>

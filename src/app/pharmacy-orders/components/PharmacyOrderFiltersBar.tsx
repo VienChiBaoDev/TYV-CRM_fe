@@ -26,7 +26,6 @@ interface PharmacyOrderFiltersBarProps {
 const STATUS_OPTIONS: PharmacyOrderStatus[] = [
   "REPORTED",
   "PACKING",
-  "PACKED",
   "SHIPPED",
   "CANCELLED",
 ]

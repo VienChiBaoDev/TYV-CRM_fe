@@ -3,6 +3,7 @@ import { Eye } from "lucide-react"
 
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { Button } from "@/components/ui/button"
+import { PHARMACY_STEP_LABEL } from "../constants/pharmacy-steps"
 import { PharmacyOrderStatusBadge } from "./PharmacyOrderStatusBadge"
 import type { PharmacyOrderListItem } from "../services/pharmacy-order-api"
 
@@ -63,19 +64,56 @@ export function createPharmacyOrderTableColumns({
       ),
     },
     {
-      accessorKey: "prescriptionSummary",
-      header: "Đơn thuốc",
-      cell: ({ row }) => (
-        <span className="line-clamp-2 max-w-[220px] text-xs text-slate-600">
-          {row.original.prescriptionSummary}
-        </span>
-      ),
+      id: "progress",
+      header: "Tiến độ",
+      cell: ({ row }) =>
+        row.original.status === "CANCELLED" ? (
+          <span className="text-xs text-slate-500">
+            {row.original.prescriptionSummary}
+          </span>
+        ) : (
+          <ul className="space-y-1 text-xs">
+            {row.original.progress.map((item) => (
+              <li key={item.itemId} className="flex flex-wrap items-center gap-1.5">
+                <span className="max-w-[160px] truncate font-medium text-slate-700">
+                  {item.formula}
+                </span>
+                <span className="text-slate-400">·</span>
+                <span className="text-slate-600">
+                  {item.currentStep
+                    ? PHARMACY_STEP_LABEL[item.currentStep]
+                    : "Xong"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ),
     },
     {
       id: "status",
       header: "Trạng thái",
       cell: ({ row }) => (
-        <PharmacyOrderStatusBadge status={row.original.status} />
+        <div className="flex flex-col items-start gap-1">
+          <PharmacyOrderStatusBadge status={row.original.status} />
+          {row.original.visitChangedAt &&
+          row.original.status !== "CANCELLED" &&
+          row.original.status !== "SHIPPED" ? (
+            <span className="rounded-full border border-red-200 bg-red-50 px-2 text-[10px] font-semibold text-red-700">
+              BS đã sửa đơn
+            </span>
+          ) : null}
+          {row.original.status === "CANCELLED" && row.original.cancelReason ? (
+            <span
+              className="line-clamp-2 max-w-[180px] text-[11px] text-slate-500"
+              title={row.original.cancelReason}
+            >
+              {row.original.cancelledByName
+                ? `${row.original.cancelledByName}: `
+                : ""}
+              {row.original.cancelReason}
+            </span>
+          ) : null}
+        </div>
       ),
     },
     {

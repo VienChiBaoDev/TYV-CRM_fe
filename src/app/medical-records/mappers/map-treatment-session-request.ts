@@ -23,6 +23,9 @@ export function mapTreatmentFormToUpsertPayload(
     nextContent: values.nextContent || undefined,
     nextTreatmentDate: isoDate ? isoDateToApiDatetime(isoDate) : undefined,
     checklist: values.checklist,
+    reactions: values.reactions,
+    painScore: values.painScore ?? undefined,
+    rangeOfMotion: values.rangeOfMotion?.trim() || undefined,
     ...(consumables.length > 0 ? { consumables } : {}),
   }
 }
