@@ -16,7 +16,7 @@ import {
  */
 export function useRevenueQueryParams() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { activeClinicId } = useActiveClinic()
+  const { activeClinicId, clinicOptions } = useActiveClinic()
   const { isSuccess: clinicsLoaded } = useQuery(clinicOptionsQueryOptions())
   const hasClinicParam = searchParams.has("clinicId")
 
@@ -44,9 +44,10 @@ export function useRevenueQueryParams() {
 
   const page = searchParams.get("page") ?? "1"
   const tab: RevenueTabKey = searchParams.get("tab") === "kpi" ? "kpi" : "revenue"
-  // Chờ biết cơ sở mặc định rồi mới gọi API, để không gọi hai lần. Người không có cơ sở nào thì
-  // gọi không kèm cơ sở, BE tự giới hạn.
-  const ready = hasClinicParam || (clinicsLoaded && !activeClinicId)
+  // Chờ cơ sở mặc định lên URL rồi mới gọi API, để không gọi hai lần. Khi danh sách cơ sở có phần
+  // tử, useActiveClinic luôn chọn một cơ sở (store chưa có giá trị ở lần render đầu sau F5), nên chỉ
+  // gọi không kèm cơ sở khi người dùng thật sự không có cơ sở nào (BE tự giới hạn).
+  const ready = hasClinicParam || (clinicsLoaded && clinicOptions.length === 0)
 
   const apply = useCallback(
     (next: RevenueParams) => {
