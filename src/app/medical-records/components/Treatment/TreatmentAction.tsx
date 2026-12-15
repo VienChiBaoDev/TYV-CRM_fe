@@ -247,6 +247,7 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
           infoTab={infoTab}
           detailTreatment={detailTreatment}
           maxAllowedSession={maxAllowedSession}
+          indication={sessionData?.service.indication}
           doctorOptions={doctorOptions}
           staffSelectOptions={staffSelectOptions}
           isSubmitting={upsertMutation.isPending}

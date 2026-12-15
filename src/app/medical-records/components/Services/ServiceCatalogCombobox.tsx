@@ -23,6 +23,8 @@ interface ServiceCatalogComboboxProps {
   value: string
   disabled?: boolean
   placeholder?: string
+  /** Ẩn nút xoá khi dòng đã có nút bỏ riêng */
+  clearable?: boolean
   onChange: (serviceId: string) => void
   onSelectService?: (service: TreatmentService) => void
 }
@@ -32,6 +34,7 @@ export function ServiceCatalogCombobox({
   value,
   disabled,
   placeholder = "eg. nhập dữ liệu để tìm kiếm",
+  clearable = true,
   onChange,
   onSelectService,
 }: ServiceCatalogComboboxProps) {
@@ -128,17 +131,19 @@ export function ServiceCatalogCombobox({
         </PopoverContent>
       </Popover>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-sm"
-        disabled={disabled || !value}
-        onClick={handleClear}
-        aria-label="Xóa dịch vụ đã chọn"
-        className="shrink-0 rounded-full"
-      >
-        <Minus className="size-4" />
-      </Button>
+      {clearable && (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          disabled={disabled || !value}
+          onClick={handleClear}
+          aria-label="Xóa dịch vụ đã chọn"
+          className="shrink-0 rounded-full"
+        >
+          <Minus className="size-4" />
+        </Button>
+      )}
     </div>
   )
 }

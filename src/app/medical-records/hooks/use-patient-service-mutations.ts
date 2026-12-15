@@ -16,17 +16,33 @@ import { patientServiceKeys } from "@/app/medical-records/queries/patient-servic
 import type { PatientServiceFormValues } from "@/app/medical-records/schemas/patient-service-form"
 import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
 import { patientPaymentKeys } from "../queries/patient-payment-query"
+import { medicalRecordKeys } from "../queries/patient-medical-record-query"
+import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
+import type { QueryClient } from "@tanstack/react-query"
 
-export function useCreatePatientServiceMutation(patientId: string) {
+/** Chốt chỉ định: làm mới hàng chờ và trạng thái chỉ định trong lần khám */
+function invalidateIndications(queryClient: QueryClient, patientId: string) {
+  void queryClient.invalidateQueries({ queryKey: visitIndicationKeys.all })
+  void queryClient.invalidateQueries({
+    queryKey: medicalRecordKeys.detail(patientId),
+  })
+}
+
+export function useCreatePatientServiceMutation(
+  patientId: string,
+  indicationIds?: string[]
+) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (items: PatientServiceFormValues[]) =>
       createPatientServices(
         patientId,
-        items.map(mapPatientServiceFormToCreatePayload)
+        items.map(mapPatientServiceFormToCreatePayload),
+        indicationIds
       ),
     onSuccess: (created) => {
+      if (indicationIds?.length) invalidateIndications(queryClient, patientId)
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
         refetchType: "all",
@@ -47,7 +63,10 @@ export function useCreatePatientServiceMutation(patientId: string) {
   })
 }
 
-export function useApplyComboMutation(patientId: string) {
+export function useApplyComboMutation(
+  patientId: string,
+  indicationIds?: string[]
+) {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -58,8 +77,10 @@ export function useApplyComboMutation(patientId: string) {
         telesaleId: values.telesaleId || undefined,
         note: values.note.trim() || undefined,
         items: values.comboItems,
+        indicationIds,
       }),
     onSuccess: () => {
+      if (indicationIds?.length) invalidateIndications(queryClient, patientId)
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
         refetchType: "all",

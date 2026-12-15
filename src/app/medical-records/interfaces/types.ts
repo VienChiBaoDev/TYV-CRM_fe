@@ -45,6 +45,23 @@ export interface VisitPrescription {
   herbs: Herb[]
 }
 
+export type VisitIndicationStatus = "PENDING" | "ACCEPTED" | "DECLINED"
+
+/** Chỉ định trị liệu bác sĩ ghi trong lần khám, cố vấn chốt / không chốt */
+export interface VisitIndication {
+  /** Có id = đã lưu; dòng mới thêm trên form chưa có */
+  id?: string
+  catalogServiceId: string
+  serviceName?: string
+  acupoints: string
+  minutes?: number
+  sessionCount: number
+  note: string
+  /** Không có = dòng mới (coi như chờ chốt) */
+  status?: VisitIndicationStatus
+  declineReason?: string | null
+}
+
 export interface Visit {
   id: string
   visitNumber: number
@@ -63,6 +80,7 @@ export interface Visit {
   }
   prescriptions: VisitPrescription[]
   clinicalImages?: ClinicalImage[]
+  indications?: VisitIndication[]
   labResults?: string
   status: "Khám đầu" | "Tái khám" | "Online" | "Cần TD" | "Kế hoạch"
   followUpPlan?: VisitFollowUpPlan

@@ -51,6 +51,13 @@ export interface TreatmentSessionListApi {
     sessionTotal: number
     completedSessions: number
     maxAllowedSession: number
+    /** Chỉ định của bác sĩ đã chốt thành dịch vụ này */
+    indication: {
+      acupoints: string | null
+      minutes: number | null
+      note: string | null
+      doctorName: string
+    } | null
   }
   sessions: TreatmentSessionApi[]
 }

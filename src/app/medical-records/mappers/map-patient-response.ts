@@ -9,6 +9,7 @@ import type {
   TreatmentStatus,
   Visit,
   VisitFollowUpPlan,
+  VisitIndicationStatus,
 } from "@/app/medical-records/interfaces/types"
 import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 
@@ -50,6 +51,20 @@ export interface PatientDetailApiResponse {
   readonly assignedDoctors: ReadonlyArray<{ id: string; fullName: string }>
   readonly assignedAssistants: ReadonlyArray<{ id: string; fullName: string }>
   readonly visits: MedicalVisitApiResponse[]
+}
+
+export interface VisitIndicationApiResponse {
+  readonly id: string
+  readonly catalogServiceId: string
+  readonly serviceCode: string
+  readonly serviceName: string
+  readonly acupoints: string | null
+  readonly minutes: number | null
+  readonly sessionCount: number
+  readonly note: string | null
+  readonly status: VisitIndicationStatus
+  readonly declineReason: string | null
+  readonly decidedAt: string | null
 }
 
 export interface MedicalVisitApiResponse {
@@ -104,6 +119,7 @@ export interface MedicalVisitApiResponse {
     readonly category: "DIAGNOSIS" | "LAB_RESULT" | "OTHER"
     readonly sortOrder: number
   }>
+  readonly indications?: ReadonlyArray<VisitIndicationApiResponse>
   readonly followUpPlan: {
     readonly id: string
     readonly followUpDate: string
@@ -223,6 +239,17 @@ function mapVisit(
       imageUrl: image.imageUrl,
       category: image.category,
       sortOrder: image.sortOrder,
+    })),
+    indications: (visit.indications ?? []).map((item) => ({
+      id: item.id,
+      catalogServiceId: item.catalogServiceId,
+      serviceName: item.serviceName,
+      acupoints: item.acupoints ?? "",
+      minutes: item.minutes ?? undefined,
+      sessionCount: item.sessionCount,
+      note: item.note ?? "",
+      status: item.status,
+      declineReason: item.declineReason,
     })),
     labResults: visit.labResults ?? "",
     status: VISIT_STATUS_LABEL[visit.status],

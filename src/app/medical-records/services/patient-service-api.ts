@@ -18,11 +18,13 @@ export async function fetchPatientServices(
 /** Thêm một hoặc nhiều dịch vụ lẻ; BE ghi cùng một transaction. */
 export async function createPatientServices(
   patientId: string,
-  items: CreatePatientServicePayload[]
+  items: CreatePatientServicePayload[],
+  /** Chốt chỉ định của lần khám trong cùng transaction */
+  indicationIds?: string[]
 ): Promise<PatientServiceApi[]> {
   const { data } = await httpService.post<PatientServiceApi[]>(
     API_PATHS.patientServices.createMany(patientId),
-    { items }
+    { items, indicationIds }
   )
   return data
 }
@@ -66,6 +68,7 @@ export async function applyComboToPatient(
     telesaleId?: string
     note?: string
     items?: { catalogServiceId: string; quantity: number }[]
+    indicationIds?: string[]
   }
 ): Promise<PatientServiceApi[]> {
   const { data } = await httpService.post<PatientServiceApi[]>(

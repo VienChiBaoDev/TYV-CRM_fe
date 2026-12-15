@@ -27,6 +27,7 @@ import { buildSessionSteps } from "./treatment-session-steps"
 import type {
   TreatmentSessionConsumableApi,
   TreatmentSessionImageApi,
+  TreatmentSessionListApi,
 } from "../../interfaces/patient-treatment-api"
 import { TreatmentSessionConsumablesZone } from "./TreatmentSessionConsumablesZone"
 import { TreatmentSessionImageZone } from "./TreatmentSessionImageZone"
@@ -36,6 +37,7 @@ interface TreatmentActionFormPanelProps {
   infoTab: string
   detailTreatment: TreatmentServiceItem | undefined
   maxAllowedSession: number
+  indication?: TreatmentSessionListApi["service"]["indication"]
   doctorOptions: FormSelectOption[]
   staffSelectOptions: FormSelectOption[]
   isSubmitting: boolean
@@ -60,6 +62,7 @@ export default function TreatmentActionFormPanel({
   infoTab,
   detailTreatment,
   maxAllowedSession,
+  indication,
   doctorOptions,
   staffSelectOptions,
   isSubmitting,
@@ -88,6 +91,18 @@ export default function TreatmentActionFormPanel({
       <form onSubmit={onSave} className="flex flex-col p-5">
         {infoTab === INFO_TABS.INFO ? (
           <div className="flex flex-1 flex-col gap-4">
+            {indication && (
+              <p className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                <strong>Chỉ định của {indication.doctorName}:</strong>{" "}
+                {[
+                  indication.acupoints && `Huyệt/vùng: ${indication.acupoints}`,
+                  indication.minutes && `${indication.minutes} phút/buổi`,
+                  indication.note,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "—"}
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <FormSelect
                 control={form.control}

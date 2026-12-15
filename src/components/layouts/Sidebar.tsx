@@ -8,6 +8,7 @@ import {
   DollarSign,
   DoorOpen,
   FlaskConical,
+  Handshake,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -84,6 +85,12 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
     to: urlPaths.standardMedicalRecords,
     label: "Trợ lý khám bệnh",
     icon: <Briefcase className="h-4.5 w-4.5" />,
+  },
+  {
+    to: urlPaths.consultantQueue,
+    label: "Cố vấn / CSKH",
+    icon: <Handshake className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.SERVICES_READ],
   },
   {
     to: urlPaths.treatmentServices,
