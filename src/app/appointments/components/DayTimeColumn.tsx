@@ -21,6 +21,8 @@ interface DayTimeColumnProps {
   isToday: boolean
   now: Date
   showDoctor?: boolean
+  /** Màu đã chọn của từng bác sĩ (theo id). */
+  doctorColorById?: ReadonlyMap<string, string>
   detailed?: boolean
   className?: string
   onSlotClick: (hour: number, minute: number) => void
@@ -34,6 +36,7 @@ export function DayTimeColumn({
   isToday,
   now,
   showDoctor = false,
+  doctorColorById,
   detailed = false,
   className,
   onSlotClick,
@@ -81,6 +84,11 @@ export function DayTimeColumn({
               appointment={layout.appointment}
               variant="overlay"
               showDoctor={showDoctor}
+              doctorColor={
+                layout.appointment.doctorId
+                  ? doctorColorById?.get(layout.appointment.doctorId)
+                  : undefined
+              }
               detailed={detailed}
               onClick={() => onAppointmentClick(layout.appointment)}
             />
