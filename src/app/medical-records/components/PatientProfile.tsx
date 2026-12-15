@@ -1,4 +1,10 @@
-import { AlertCircle, ChevronDown, Plus, Printer } from "lucide-react"
+import {
+  AlertCircle,
+  ChevronDown,
+  ClipboardList,
+  Plus,
+  Printer,
+} from "lucide-react"
 import { useState } from "react"
 
 import { MEDICAL_RECORD_TABS } from "@/app/medical-records/constants/tab-values"
@@ -6,6 +12,7 @@ import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { ExamSlipPrintSheet } from "./ExamSlip/ExamSlipPrintSheet"
 
 function Stat({
   label,
@@ -54,6 +61,17 @@ export default function PatientProfile() {
   const handleExportBA = () => {
     setActiveTab(MEDICAL_RECORD_TABS.MEDICAL_CASE)
     setPrintRequested(true)
+  }
+
+  /** In phiếu khám bệnh của lần khám đang chọn */
+  const handlePrintExamSlip = () => {
+    document.body.dataset.printing = "exam-slip"
+    window.addEventListener(
+      "afterprint",
+      () => delete document.body.dataset.printing,
+      { once: true }
+    )
+    window.print()
   }
 
   const followUpDisplayDate = activeVisit?.followUpPlan?.followUpDate
@@ -126,6 +144,16 @@ export default function PatientProfile() {
           >
             <Printer className="h-4 w-4" />
             Xuất bệnh án
+          </Button>
+
+          <Button
+            id="export-exam-slip-btn"
+            variant="outline"
+            onClick={handlePrintExamSlip}
+            className="h-9 gap-1.5 text-xs font-bold"
+          >
+            <ClipboardList className="h-4 w-4" />
+            Phiếu khám bệnh
           </Button>
 
           <Button
@@ -211,6 +239,8 @@ export default function PatientProfile() {
           )}
         </div>
       )}
+
+      <ExamSlipPrintSheet patient={activePatient} visit={activeVisit} />
     </section>
   )
 }

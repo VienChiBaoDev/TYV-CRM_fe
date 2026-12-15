@@ -1,0 +1,238 @@
+/* Phiếu khám bệnh: không hiện trên màn hình */
+#exam-slip-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 17mm;
+
+    @bottom-right {
+      content: "Trang " counter(page) "/" counter(pages);
+      font:
+        9px Arial,
+        sans-serif;
+      color: #808080;
+    }
+  }
+
+  /* Khi in phiếu, ẩn tờ bệnh án nếu đang mở để hai bản không in chồng nhau */
+  body[data-printing="exam-slip"] #medical-case-print {
+    display: none !important;
+  }
+
+  body[data-printing="exam-slip"] * {
+    visibility: hidden !important;
+  }
+
+  body[data-printing="exam-slip"] #exam-slip-print,
+  body[data-printing="exam-slip"] #exam-slip-print * {
+    visibility: visible !important;
+  }
+
+  body[data-printing="exam-slip"] #exam-slip-print {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: #000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+
+  #exam-slip-print p {
+    margin: 3px 0;
+  }
+
+  /* Đầu phiếu */
+  #exam-slip-print .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1b5e32;
+  }
+
+  #exam-slip-print .logo {
+    width: 41px;
+    height: 57px;
+    object-fit: contain;
+  }
+
+  #exam-slip-print .clinic {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    font-size: 9pt;
+    color: #555;
+  }
+
+  #exam-slip-print .clinic b {
+    color: #1b5e32;
+    font-size: 10pt;
+  }
+
+  #exam-slip-print .clinic strong {
+    color: #1b5e32;
+    font-size: 17pt;
+    line-height: 1.1;
+  }
+
+  #exam-slip-print .ids {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 9.5pt;
+    text-align: right;
+  }
+
+  #exam-slip-print .title {
+    margin: 10px 0 6px;
+    text-align: center;
+  }
+
+  #exam-slip-print .title h1 {
+    margin: 0;
+    color: #1b5e32;
+    font-size: 20pt;
+    letter-spacing: 1px;
+  }
+
+  #exam-slip-print .title p {
+    margin: 0;
+    color: #666;
+    font-size: 9pt;
+    letter-spacing: 2px;
+  }
+
+  #exam-slip-print .meta {
+    text-align: center;
+  }
+
+  /* Tiêu đề từng phần */
+  #exam-slip-print section {
+    margin-top: 8px;
+  }
+
+  #exam-slip-print h2 {
+    margin: 0 0 4px;
+    padding: 3px 8px;
+    background: #1b5e32 !important;
+    color: #fff !important;
+    font-size: 10.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #exam-slip-print .sub {
+    padding-left: 14px;
+  }
+
+  #exam-slip-print .dots {
+    color: #808080;
+  }
+
+  #exam-slip-print .fill {
+    font-weight: 600;
+  }
+
+  /* Dòng kẻ để viết tay, hoặc chứa nội dung đã điền */
+  #exam-slip-print .line {
+    min-height: 19px;
+    border-bottom: 1px dotted #808080;
+    font-weight: 600;
+  }
+
+  /* Ô tick */
+  #exam-slip-print .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-right: 6px;
+  }
+
+  #exam-slip-print .check i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: 1px solid #000;
+  }
+
+  #exam-slip-print .check i.on {
+    background: #1b5e32 !important;
+    border-color: #1b5e32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Dấu hiệu sinh tồn */
+  #exam-slip-print .vitals {
+    width: 100%;
+    margin-bottom: 4px;
+    border-collapse: collapse;
+    text-align: center;
+  }
+
+  #exam-slip-print .vitals th,
+  #exam-slip-print .vitals td {
+    width: 20%;
+    border: 1px solid #808080;
+    padding: 2px 4px;
+  }
+
+  #exam-slip-print .vitals th {
+    background: #e8f1ea !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #exam-slip-print .vitals td {
+    height: 20px;
+    font-weight: 600;
+  }
+
+  #exam-slip-print .vitals .unit td {
+    height: auto;
+    color: #666;
+    font-size: 8.5pt;
+    font-weight: 400;
+  }
+
+  /* Vị thuốc */
+  #exam-slip-print .herbs {
+    columns: 3;
+    margin: 4px 0;
+    padding-left: 18px;
+    font-weight: 600;
+  }
+
+  /* Chữ ký */
+  #exam-slip-print .sign {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    break-inside: avoid;
+    text-align: center;
+  }
+
+  #exam-slip-print .sign > div {
+    display: flex;
+    min-width: 200px;
+    min-height: 95px;
+    flex-direction: column;
+  }
+
+  #exam-slip-print .sign i {
+    color: #666;
+    font-size: 9pt;
+  }
+
+  #exam-slip-print .foot {
+    margin-top: 10px;
+    color: #808080;
+    font-size: 8.5pt;
+  }
+}
