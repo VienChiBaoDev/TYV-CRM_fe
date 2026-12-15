@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 
 import { DatePickerFieldIso } from "@/components/FieldCustom/DatePickerField"
-import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
 import { SelectField } from "@/components/FieldCustom/SelectField"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { bankAccountOptionsQueryOptions } from "@/queries/bank-account-query"
-import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import type { RevenueParams } from "../types/revenue"
+import { RevenueAmountRange } from "./RevenueAmountRange"
 
 const PRESETS = [
   { id: "today", label: "Hôm nay" },
@@ -48,7 +47,6 @@ export function RevenueFiltersBar({
   actions,
 }: RevenueFiltersBarProps) {
   const [draft, setDraft] = useState<RevenueParams>(params)
-  const { data: clinics = [] } = useQuery(clinicOptionsQueryOptions())
   const { data: bankAccounts = [] } = useQuery(bankAccountOptionsQueryOptions())
   const { staffOptions } = useStaffPickerOptions()
 
@@ -94,18 +92,6 @@ export function RevenueFiltersBar({
           placeholder="Đến ngày"
           className="h-9 w-[150px] text-sm"
         />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <SelectField
-          value={draft.clinicId ?? "all"}
-          onChange={(value) => patch({ clinicId: value || "all" })}
-          options={[
-            { value: "all", label: "Tất cả cơ sở" },
-            ...clinics.map((clinic) => ({ value: clinic.id, label: clinic.name })),
-          ]}
-          className="h-9 w-[160px] text-sm"
-        />
         <SelectField
           value={draft.type ?? ""}
           onChange={(value) => patch({ type: value || undefined })}
@@ -148,17 +134,13 @@ export function RevenueFiltersBar({
           emptyLabel="Tất cả người thu"
           className="h-9 w-[180px] text-sm"
         />
-        <MoneyInput
-          value={Number(draft.minAmount) || 0}
-          onChange={(value) => patch({ minAmount: value ? String(value) : undefined })}
-          placeholder="Số tiền từ"
-          className="h-9 w-[130px] text-sm"
-        />
-        <MoneyInput
-          value={Number(draft.maxAmount) || 0}
-          onChange={(value) => patch({ maxAmount: value ? String(value) : undefined })}
-          placeholder="Số tiền đến"
-          className="h-9 w-[130px] text-sm"
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <RevenueAmountRange
+          min={draft.minAmount}
+          max={draft.maxAmount}
+          onChange={patch}
         />
         <div className="relative min-w-[200px] flex-1">
           <Search className="absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
