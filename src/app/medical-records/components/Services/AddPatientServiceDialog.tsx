@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { Plus, Trash2 } from "lucide-react"
+import { Pencil, Plus, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -69,6 +69,8 @@ interface AddPatientServiceDialogProps {
   onSave: (items: PatientServiceFormValues[]) => void
   isSubmitting?: boolean
   editingService?: PatientService | null
+  /** Điền sẵn danh sách dịch vụ lẻ (chốt từ chỉ định của bác sĩ) */
+  initialItems?: { catalogServiceId: string; quantity: number; note?: string }[]
 }
 
 export function AddPatientServiceDialog({
@@ -77,6 +79,7 @@ export function AddPatientServiceDialog({
   onSave,
   isSubmitting = false,
   editingService = null,
+  initialItems,
 }: AddPatientServiceDialogProps) {
   const isEditMode = editingService != null
   const form = useForm<
@@ -107,9 +110,48 @@ export function AddPatientServiceDialog({
   >([])
   // Mở lại dialog thì bắt đầu danh sách mới
   const [wasOpen, setWasOpen] = useState(open)
+  const [prefilledFrom, setPrefilledFrom] = useState<typeof initialItems>()
   if (open !== wasOpen) {
     setWasOpen(open)
+    setPrefilledFrom(undefined)
     if (open) setPendingItems([])
+  }
+
+  const { data: prefillServicesApi } = useQuery({
+    ...catalogServicesQueryOptions({
+      status: CATALOG_SERVICE_STATUS.ACTIVE,
+      itemType: SERVICE_ITEM_TYPE.SERVICE,
+    }),
+    enabled: open && !!initialItems?.length,
+  })
+  // Dịch vụ ngừng hoạt động thì bỏ qua, cố vấn chọn dịch vụ khác
+  if (open && initialItems?.length && prefillServicesApi && prefilledFrom !== initialItems) {
+    setPrefilledFrom(initialItems)
+    setPendingItems(
+      initialItems.flatMap((item) => {
+        const api = prefillServicesApi.find((s) => s.id === item.catalogServiceId)
+        if (!api) return []
+        const service = mapCatalogServiceFromApi(api)
+        const pricing = applyCatalogPricing(service)
+        const values: PatientServiceFormValues = {
+          ...patientServiceFormDefaultValues,
+          comboItems: [],
+          serviceMode: PATIENT_SERVICE_MODE.SERVICE,
+          groupId: service.groupId,
+          serviceId: service.id,
+          unitPrice: pricing.unitPrice,
+          vatPercent: pricing.vatPercent,
+          vatAmount: pricing.vatAmount,
+          unitPriceAfterVat: pricing.unitPriceAfterVat,
+          quantity: item.quantity,
+          discount: 0,
+          treatmentCount: item.quantity,
+          expiryDate: formatExpiryDateFromDays(pricing.expiryDays),
+          note: item.note || pricing.note,
+        }
+        return [{ values, name: service.name }]
+      })
+    )
   }
   // Khác null: đang mở form lưu các dịch vụ đã chọn thành combo
   const [comboDraft, setComboDraft] = useState<{
@@ -373,6 +415,18 @@ export function AddPatientServiceDialog({
       discount: Number(values.discount),
     })
 
+  // Đưa dòng đã thêm về ô nhập để sửa (chiết khấu, số buổi...)
+  const editPendingItem = (index: number) => {
+    const item = pendingItems[index]
+    skipNextGroupChangeRef.current = true
+    form.reset({
+      ...item.values,
+      consultantId: form.getValues("consultantId"),
+      telesaleId: form.getValues("telesaleId"),
+    })
+    setPendingItems((prev) => prev.filter((_, i) => i !== index))
+  }
+
   const openSaveAsCombo = () => {
     // Combo không cho trùng dịch vụ: gộp số buổi của các dòng trùng
     const quantities = new Map<string, number>()
@@ -598,6 +652,22 @@ export function AddPatientServiceDialog({
                         <span className="text-slate-500">
                           {formatPrice(itemTotal(item.values))} đ
                         </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                          disabled={!!serviceId}
+                          title={
+                            serviceId
+                              ? "Thêm dịch vụ đang nhập vào danh sách trước"
+                              : undefined
+                          }
+                          aria-label={`Sửa ${item.name}`}
+                          onClick={() => editPendingItem(index)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
                         <Button
                           type="button"
                           variant="ghost"

@@ -21,6 +21,7 @@ export interface UpsertTreatmentSessionPayload {
   note?: string
   nextContent?: string
   nextTreatmentDate?: string
+  checklist?: string[]
   consumables?: TreatmentSessionConsumablePayload[]
 }
 

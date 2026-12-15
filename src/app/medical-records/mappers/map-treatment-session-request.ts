@@ -22,6 +22,7 @@ export function mapTreatmentFormToUpsertPayload(
     note: values.note || undefined,
     nextContent: values.nextContent || undefined,
     nextTreatmentDate: isoDate ? isoDateToApiDatetime(isoDate) : undefined,
+    checklist: values.checklist,
     ...(consumables.length > 0 ? { consumables } : {}),
   }
 }

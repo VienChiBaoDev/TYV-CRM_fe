@@ -34,6 +34,7 @@ import {
   uploadClinicalImage,
 } from "@/app/medical-records/services/medical-record-service"
 import { followUpKeys } from "@/app/standard-medical-record/queries/follow-up-query"
+import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
 import { useClinicStore } from "@/stores/clinic-store"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -192,6 +193,8 @@ export function useMedicalRecords() {
       await queryClient.invalidateQueries({
         queryKey: followUpKeys.all,
       })
+      // Trang Cố vấn thấy ngay chỉ định mới
+      void queryClient.invalidateQueries({ queryKey: visitIndicationKeys.all })
 
       setSelectVisitAfterRefetch(
         variables.mode === "add"

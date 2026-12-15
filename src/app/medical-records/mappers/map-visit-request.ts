@@ -6,6 +6,7 @@ import type {
   VisitFollowUpPlan,
   VisitPrescription,
   Herb,
+  VisitIndication,
 } from "@/app/medical-records/interfaces/types"
 import { normalizePreparationFee } from "@/app/medical-records/utils/herb-pricing"
 import type { MedicalVisitApiResponse } from "@/app/medical-records/mappers/map-patient-response"
@@ -37,6 +38,16 @@ interface VisitBodyApiPayload {
   }
   labResults?: string
   prescriptions?: VisitPrescriptionApiPayload[]
+  /** Chỉ các dòng chờ chốt; BE thay toàn bộ dòng chờ, giữ dòng đã chốt/không chốt */
+  indications?: VisitIndicationApiPayload[]
+}
+
+interface VisitIndicationApiPayload {
+  catalogServiceId: string
+  acupoints?: string
+  minutes?: number
+  sessionCount: number
+  note?: string
 }
 
 interface VisitPrescriptionApiPayload {
@@ -164,6 +175,28 @@ function mapPrescriptionToApi(
   }
 }
 
+function mapIndicationsToApi(
+  indications: VisitIndication[] = []
+): VisitIndicationApiPayload[] {
+  return indications
+    .filter(
+      (item) =>
+        item.catalogServiceId && (!item.status || item.status === "PENDING")
+    )
+    .map((item) => {
+      if (!(item.sessionCount >= 1)) {
+        throw new Error("Số buổi chỉ định phải từ 1 trở lên.")
+      }
+      return {
+        catalogServiceId: item.catalogServiceId,
+        acupoints: item.acupoints.trim() || undefined,
+        minutes: item.minutes && item.minutes > 0 ? item.minutes : undefined,
+        sessionCount: Math.floor(item.sessionCount),
+        note: item.note.trim() || undefined,
+      }
+    })
+}
+
 function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
   const mode = visit.mode ?? "Trực tiếp"
   const status = visit.status ?? "Tái khám"
@@ -207,6 +240,7 @@ function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
     prescriptions: visit.prescriptions
       ?.map(mapPrescriptionToApi)
       .filter((rx): rx is VisitPrescriptionApiPayload => rx != null),
+    indications: mapIndicationsToApi(visit.indications),
   }
 }
 

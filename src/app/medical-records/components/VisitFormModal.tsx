@@ -30,6 +30,7 @@ import { VisitExamSection } from "./VisitForm/VisitExamSection"
 import { VisitPrescriptionsSection } from "./VisitForm/VisitPrescriptionsSection"
 import { VisitDiagnosisSection } from "./VisitForm/VisitDiagnosisSection"
 import { VisitFollowUpSection } from "./VisitForm/VisitFollowUpSection"
+import { VisitIndicationsSection } from "./VisitForm/VisitIndicationsSection"
 import { VisitFormFooter } from "./VisitForm/VisitFormFooter"
 
 export function VisitFormModal() {
@@ -220,6 +221,10 @@ export function VisitFormModal() {
             isPregnant={isPregnant}
           />
           <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
+          <VisitIndicationsSection
+            indications={visit.indications ?? []}
+            onChange={(next) => updateVisit({ indications: next })}
+          />
           <VisitFollowUpSection
             followUpPlan={followUpPlan}
             assessmentDateIso={assessmentDateIso}
