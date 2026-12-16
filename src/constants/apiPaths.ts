@@ -140,7 +140,8 @@ const API_PATHS = {
 
   visitIndications: {
     pending: "/visit-indications/pending",
-    decline: (visitId: string) => `/visit-indications/visits/${visitId}/decline`,
+    decline: (visitId: string) =>
+      `/visit-indications/visits/${visitId}/decline`,
   },
   treatmentSchedule: {
     upcoming: "/treatment-sessions/upcoming",
@@ -172,6 +173,8 @@ const API_PATHS = {
   patientVisits: {
     aiSuggest: (patientId: string) =>
       `/patients/${patientId}/visits/ai-suggest`,
+    examSlip: (patientId: string, visitId: string) =>
+      `/patients/${patientId}/visits/${visitId}/exam-slip`,
     pharmacyOrderActive: (patientId: string, visitId: string) =>
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders/active`,
     pharmacyOrderReport: (patientId: string, visitId: string) =>
