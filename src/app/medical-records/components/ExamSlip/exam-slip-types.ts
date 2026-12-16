@@ -81,7 +81,8 @@ export function buildExamSlipDefaults(
 
   const herbs = (visit?.prescriptions ?? [])
     .flatMap((item) => item.herbs)
-    .map((herb) => `${herb.name} ${herb.weight}${herb.unit ?? ""}`.trim())
+    // herb.weight đã kèm đơn vị, ví dụ "1 kg"
+    .map((herb) => `${herb.name} ${herb.weight}`.trim())
 
   const prescriptionNote = [
     prescription?.usageMethod &&
