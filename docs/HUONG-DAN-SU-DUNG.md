@@ -126,6 +126,11 @@ Mở từ danh sách khách hàng. Trang gồm thông tin tổng quan và các t
 
 - Xem tổng hợp: Tổng tiền, Đã thanh toán, Còn lại, Tiền cọc, Sản phẩm, Dịch vụ, Hoàn trả
 - Thêm **thanh toán** hoặc **hoàn tiền**
+- **Tiền cọc**: bấm **+** để nhận cọc, **−** để trả lại cọc chưa dùng. Mỗi khách có một số dư cọc chung
+- Dùng cọc khi thu: chọn dịch vụ, bấm **Dùng cọc** (hoặc nhập ô **Trừ cọc** từng dịch vụ); phần còn lại là tiền thu của khách
+- Hoàn tiền dịch vụ có thể tick **Chuyển vào tiền cọc** để dùng cho dịch vụ khác, không trả tiền ra
+- **Lịch sử cọc**: chỉ hiện các phiếu nhận, trừ, hoàn vào và trả cọc
+- Trang Doanh thu tính tiền cọc vào **ngày nhận cọc**; khi trừ cọc không tính thêm lần nữa
 - Hình thức: **Tiền mặt** / **Chuyển khoản** / **Quẹt thẻ**
 
 #### Tab Điều trị

@@ -15,9 +15,11 @@ export function mapPatientPaymentFromApi(
     paymentMethod: api.paymentMethod,
     bankAccount: api.bankAccount ?? null,
     totalAmount: api.totalAmount,
+    depositDelta: api.depositDelta,
     details: api.details.map((detail) => ({
       amount: detail.amount,
       discount: detail.discount,
+      depositAmount: detail.depositAmount,
       serviceCode: detail.serviceCode,
       serviceName: detail.serviceName,
     })),

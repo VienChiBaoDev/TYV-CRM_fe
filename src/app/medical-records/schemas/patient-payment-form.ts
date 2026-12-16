@@ -8,6 +8,12 @@ export const PAYMENT_METHOD = {
 
 export type PaymentMethod = (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD]
 
+export const PAYMENT_METHOD_OPTIONS = [
+  { value: PAYMENT_METHOD.CASH, label: "Tiền mặt" },
+  { value: PAYMENT_METHOD.BANK_TRANSFER, label: "Chuyển khoản" },
+  { value: PAYMENT_METHOD.CARD, label: "Quẹt thẻ" },
+]
+
 export const patientPaymentFormSchema = z
   .object({
     paymentMethod: z.enum(PAYMENT_METHOD),

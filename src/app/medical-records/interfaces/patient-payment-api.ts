@@ -3,6 +3,7 @@ import type { PaginatedMeta } from "@/types/pagination"
 export interface PatientPaymentDetailApi {
   readonly amount: number
   readonly discount: number
+  readonly depositAmount: number
   readonly serviceCode: string
   readonly serviceName: string
 }
@@ -23,6 +24,7 @@ export interface PatientPaymentApi {
   readonly paymentMethod: string
   readonly bankAccount: PatientPaymentBankAccountApi | null
   readonly totalAmount: number
+  readonly depositDelta: number
   readonly details: PatientPaymentDetailApi[]
 }
 

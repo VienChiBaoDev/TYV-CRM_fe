@@ -5,6 +5,7 @@ import type { PatientPayment } from "@/app/medical-records/interfaces/patient-pa
 import {
   formatSignedPrice,
   getPatientPaymentKind,
+  getPaymentKindLabel,
   isRefundPayment,
 } from "@/app/medical-records/utils/patient-payment-kind"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
@@ -42,7 +43,7 @@ export function createPaymentTableColumns(
       cell: ({ row }) => {
         const payment = row.original
         const kind = getPatientPaymentKind(payment)
-        const isRefund = kind === "refund"
+        const isRefund = isRefundPayment(payment)
 
         return (
           <div className="flex items-center gap-2">
@@ -62,7 +63,7 @@ export function createPaymentTableColumns(
                       : "bg-emerald-50 text-emerald-700"
                   )}
                 >
-                  {isRefund ? "HT" : "TT"}
+                  {getPaymentKindLabel(kind)}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
@@ -111,14 +112,21 @@ export function createPaymentTableColumns(
       cell: ({ row }) => {
         const isRefund = isRefundPayment(row.original)
         return (
-          <span
-            className={cn(
-              "text-sm font-semibold",
-              isRefund ? "text-red-600" : "text-slate-800"
-            )}
-          >
-            {formatSignedPrice(row.original.totalAmount)}
-          </span>
+          <div>
+            <span
+              className={cn(
+                "text-sm font-semibold",
+                isRefund ? "text-red-600" : "text-slate-800"
+              )}
+            >
+              {formatSignedPrice(row.original.totalAmount)}
+            </span>
+            {row.original.depositDelta !== 0 ? (
+              <p className="text-xs font-medium text-purple-600">
+                Cọc {formatSignedPrice(row.original.depositDelta)}
+              </p>
+            ) : null}
+          </div>
         )
       },
     },
@@ -146,6 +154,12 @@ export function createPaymentTableColumns(
                   {detail.discount > 0 ? (
                     <p className="text-xs text-slate-500">
                       Giảm giá {formatPrice(detail.discount)}
+                    </p>
+                  ) : null}
+                  {detail.depositAmount !== 0 ? (
+                    <p className="text-xs font-medium text-purple-600">
+                      {detail.depositAmount > 0 ? "Trừ cọc" : "Hoàn vào cọc"}{" "}
+                      {formatPrice(Math.abs(detail.depositAmount))}
                     </p>
                   ) : null}
                   <p

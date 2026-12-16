@@ -8,7 +8,10 @@ import {
   getRefundableAmount,
   type RefundablePaymentItem,
 } from "@/app/medical-records/interfaces/refundable-payment-item"
-import { PAYMENT_METHOD } from "@/app/medical-records/schemas/patient-payment-form"
+import {
+  PAYMENT_METHOD,
+  PAYMENT_METHOD_OPTIONS,
+} from "@/app/medical-records/schemas/patient-payment-form"
 import {
   REFUND_REASON,
   patientRefundFormDefaultValues,
@@ -36,12 +39,6 @@ import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { formatBankAccountLabel } from "@/services/bankAccountService"
 
 const PRIMARY_BTN = "bg-emerald-600 text-white hover:bg-primary font-semibold"
-
-const PAYMENT_METHOD_OPTIONS = [
-  { value: PAYMENT_METHOD.CASH, label: "Tiền mặt" },
-  { value: PAYMENT_METHOD.BANK_TRANSFER, label: "Chuyển khoản" },
-  { value: PAYMENT_METHOD.CARD, label: "Quẹt thẻ" },
-]
 
 const REFUND_REASON_OPTIONS = [
   {
@@ -205,9 +202,7 @@ export function RefundPatientPaymentDialog({
   isLoadingRefundableItems = false,
 }: RefundPatientPaymentDialogProps) {
   const { activeClinic } = useActiveClinic()
-  const { data: clinicOptions = [] } = useQuery(
-    clinicOptionsQueryOptions(open)
-  )
+  const { data: clinicOptions = [] } = useQuery(clinicOptionsQueryOptions(open))
   const branchOptions = useMemo(
     () =>
       clinicOptions.map((clinic) => ({
@@ -230,6 +225,7 @@ export function RefundPatientPaymentDialog({
   })
 
   const paymentMethod = form.watch("paymentMethod")
+  const toDeposit = form.watch("toDeposit")
   const isBankTransfer = paymentMethod === PAYMENT_METHOD.BANK_TRANSFER
 
   const { data: bankAccounts = [] } = useQuery(
@@ -330,6 +326,15 @@ export function RefundPatientPaymentDialog({
   }
 
   const handleUndo = () => setSelections({})
+
+  const handleToDepositChange = (checked: boolean) => {
+    form.setValue("toDeposit", checked)
+    if (!checked) return
+    // Không có tiền ra: bỏ hình thức đã chọn để ô tài khoản đang ẩn không chặn lưu
+    form.setValue("paymentMethod", PAYMENT_METHOD.CASH)
+    form.setValue("bankAccountId", "")
+    form.setValue("bankCode", "")
+  }
 
   const handleSave = form.handleSubmit((values) => {
     onSave?.(values, selectedItems)
@@ -502,34 +507,48 @@ export function RefundPatientPaymentDialog({
                     options={branchOptions}
                   />
 
-                  <FormSelect
-                    control={form.control}
-                    name="paymentMethod"
-                    label="Hình thức"
-                    options={PAYMENT_METHOD_OPTIONS}
-                  />
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                    <Checkbox
+                      checked={toDeposit}
+                      onChange={(event) =>
+                        handleToDepositChange(event.target.checked)
+                      }
+                    />
+                    Chuyển vào tiền cọc, không trả tiền ra
+                  </label>
 
-                  <FormSelect
-                    control={form.control}
-                    name="bankAccountId"
-                    label="Tài khoản nhận tiền"
-                    placeholder={
-                      bankAccountOptions.length === 0
-                        ? "Chưa khai báo tài khoản ở mục Cài đặt"
-                        : "eg. chọn tài khoản"
-                    }
-                    options={bankAccountOptions}
-                    disabled={!isBankTransfer}
-                    required={isBankTransfer}
-                  />
+                  {toDeposit ? null : (
+                    <>
+                      <FormSelect
+                        control={form.control}
+                        name="paymentMethod"
+                        label="Hình thức"
+                        options={PAYMENT_METHOD_OPTIONS}
+                      />
 
-                  <FormInput
-                    control={form.control}
-                    name="bankCode"
-                    label="Mã giao dịch"
-                    placeholder="eg. mã giao dịch"
-                    disabled={paymentMethod === PAYMENT_METHOD.CASH}
-                  />
+                      <FormSelect
+                        control={form.control}
+                        name="bankAccountId"
+                        label="Tài khoản nhận tiền"
+                        placeholder={
+                          bankAccountOptions.length === 0
+                            ? "Chưa khai báo tài khoản ở mục Cài đặt"
+                            : "eg. chọn tài khoản"
+                        }
+                        options={bankAccountOptions}
+                        disabled={!isBankTransfer}
+                        required={isBankTransfer}
+                      />
+
+                      <FormInput
+                        control={form.control}
+                        name="bankCode"
+                        label="Mã giao dịch"
+                        placeholder="eg. mã giao dịch"
+                        disabled={paymentMethod === PAYMENT_METHOD.CASH}
+                      />
+                    </>
+                  )}
 
                   <FormDatetime
                     control={form.control}
@@ -558,8 +577,13 @@ export function RefundPatientPaymentDialog({
                       Tiền trả khách hàng
                     </p>
                     <p className="text-xl font-bold text-emerald-800">
-                      {formatPrice(totalAmount)}
+                      {formatPrice(toDeposit ? 0 : totalAmount)}
                     </p>
+                    {toDeposit ? (
+                      <p className="text-xs font-medium text-purple-600">
+                        Chuyển vào cọc {formatPrice(totalAmount)}
+                      </p>
+                    ) : null}
                   </div>
 
                   <Separator />

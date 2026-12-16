@@ -67,6 +67,10 @@ const API_PATHS = {
     create: (patientId: string) => `/patients/${patientId}/payments`,
     createRefund: (patientId: string) =>
       `/patients/${patientId}/payments/refunds`,
+    createDeposit: (patientId: string) =>
+      `/patients/${patientId}/payments/deposits`,
+    createDepositRefund: (patientId: string) =>
+      `/patients/${patientId}/payments/deposits/refunds`,
   },
   patientTreatment: {
     listByPatient: (patientId: string) =>
