@@ -50,7 +50,7 @@ Menu chia theo nhóm:
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | **Vận hành**      | Dashboard, Lịch hẹn, Lịch làm việc, Khách hàng, Bệnh án chuẩn, Dịch vụ điều trị, Vật tư tiêu hao |
 | **Nhân sự & KPI** | Doanh thu & KPI, Hoa hồng & Lương                                                                |
-| **Bán hàng**      | Dược liệu & Sản phẩm, Công thức đơn                                                              |
+| **Bán hàng**      | Danh mục trong kho, Bài thuốc mẫu, Đơn thuốc                                                     |
 | **Quản trị**      | Cài đặt _(chỉ Quản trị viên)_                                                                    |
 
 ### Chọn cơ sở (chi nhánh)
@@ -243,7 +243,7 @@ Bạn có thể:
 
 ## 9. Dược liệu & sản phẩm
 
-**Menu:** Bán hàng → **Dược liệu & Sản phẩm**
+**Menu:** Bán hàng → **Danh mục trong kho**
 
 Trang **Quản lý kho thuốc**:
 
@@ -254,7 +254,7 @@ Trang **Quản lý kho thuốc**:
 
 ## 10. Công thức đơn
 
-**Menu:** Bán hàng → **Công thức đơn**
+**Menu:** Bán hàng → **Bài thuốc mẫu**
 
 - Tìm kiếm công thức
 - Thêm / xem / sửa / xóa công thức (thành phần dược liệu)

@@ -1,18 +1,7 @@
-import { useState } from "react"
-import { useQueries, useQueryClient } from "@tanstack/react-query"
-import { Info, TriangleAlert, X } from "lucide-react"
-import { toast } from "sonner"
-import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
-import type { Medicine } from "@/app/medicines/types/medicine"
-import {
-  medicineDetailQueryOptions,
-  medicineKeys,
-} from "@/app/medicines/queries/medicine-query"
-import { getHerbWarnings } from "@/app/medical-records/utils/herb-warnings"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
-  HERB_DECOCTION_ORDER_OPTIONS,
   DEFAULT_HERB_DECOCTION_ORDER,
+  HERB_DECOCTION_ORDER_OPTIONS,
   type HerbDecoctionOrder,
 } from "@/app/medical-records/constants/herb-decoction"
 import {
@@ -20,24 +9,34 @@ import {
   getHerbUsageMethodLabel,
   type HerbUsageMethod,
 } from "@/app/medical-records/constants/herb-usage-method"
+import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
 import {
+  buildHerbFromMedicine,
+  getDefaultPrescribeUnit,
   getHerbLineTotal,
   getHerbTotalQuantityLabel,
+  getPrescribableUnits,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
-  buildHerbFromMedicine,
-  getDefaultPrescribeUnit,
-  getPrescribableUnits,
   normalizeDoseCount,
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
+import {
+  getHerbWarnings,
+  getMedicineNote,
+} from "@/app/medical-records/utils/herb-warnings"
+import {
+  medicineDetailQueryOptions,
+  medicineKeys,
+} from "@/app/medicines/queries/medicine-query"
+import type { Medicine } from "@/app/medicines/types/medicine"
+import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
+import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
+import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { MoneyInput } from "@/components/FieldCustom/MoneyInput"
-import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
-import { FormulaPickerCombobox } from "@/app/prescription-formulas/components/FormulaPickerCombobox"
-import { applyFormulaToVisit } from "@/app/prescription-formulas/utils/apply-formula-to-visit"
-import type { PrescriptionFormula } from "@/app/prescription-formulas/types/prescription-formula"
 import {
   Select,
   SelectContent,
@@ -45,23 +44,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useQueries, useQueryClient } from "@tanstack/react-query"
+import { Info, TriangleAlert, X } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
 
 const fieldLabelClassName =
   "block text-[11px] font-bold text-slate-500 uppercase"
 const selectTriggerClassName = "mt-1 h-8 w-full text-xs shadow-xs"
 const inputClassName =
   "border-slate-250 mt-1 w-full rounded-lg border px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
-
-// Ghi chú chữ tự do trong danh mục: máy không tự đối chiếu được nên hiện cho bác sĩ tự đánh giá
-function getMedicineNote(medicine: Medicine | undefined): string {
-  if (!medicine) return ""
-  return [
-    medicine.cautions && `Thận trọng: ${medicine.cautions}`,
-    medicine.interactions && `Tương tác: ${medicine.interactions}`,
-  ]
-    .filter(Boolean)
-    .join(" · ")
-}
 
 interface VisitPrescriptionBlockProps {
   index: number
@@ -577,7 +569,7 @@ export function VisitPrescriptionBlock({
                       colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
-                      Cách sử dụng
+                      Sản phẩm
                     </td>
                     <td
                       colSpan={3}

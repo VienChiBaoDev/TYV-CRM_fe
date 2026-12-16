@@ -129,19 +129,19 @@ const KPI_NAV_ITEMS: NavItem[] = [
 const SALES_NAV_ITEMS: NavItem[] = [
   {
     to: urlPaths.herbsProducts,
-    label: "Dược liệu & Sản phẩm",
+    label: "Danh mục trong kho",
     icon: <Leaf className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.MEDICINES_READ],
   },
   {
     to: urlPaths.prescriptionFormulas,
-    label: "Công thức đơn",
+    label: "Bài thuốc mẫu",
     icon: <FlaskConical className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.FORMULAS_READ],
   },
   {
     to: urlPaths.pharmacyOrders,
-    label: "Phiếu đóng gói thuốc",
+    label: "Đơn thuốc",
     icon: <Pill className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.PHARMACY_READ],
   },
