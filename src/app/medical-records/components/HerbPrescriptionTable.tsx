@@ -1,6 +1,6 @@
-import type { Herb } from "@/app/medical-records/interfaces/types"
-import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-usage-method"
 import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
+import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-usage-method"
+import type { Herb } from "@/app/medical-records/interfaces/types"
 import {
   getHerbLineTotal,
   getHerbTotalQuantityLabel,
@@ -10,9 +10,32 @@ import {
   normalizeDoseCount,
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
+import { getMedicineNote } from "@/app/medical-records/utils/herb-warnings"
+import { medicineDetailQueryOptions } from "@/app/medicines/queries/medicine-query"
 import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
+import { useQuery } from "@tanstack/react-query"
+import { Info } from "lucide-react"
+
+function HerbNote({ medicineId }: { medicineId: string }) {
+  const canReadMedicines = useCan(PERMISSIONS.MEDICINES_READ)
+  const { data: medicine } = useQuery({
+    ...medicineDetailQueryOptions(medicineId),
+    enabled: canReadMedicines,
+  })
+  const note = getMedicineNote(medicine)
+  if (!note) return null
+
+  return (
+    <span className="mt-0.5 flex items-start gap-1 text-[10px] font-normal text-amber-700">
+      <Info className="mt-px size-3 shrink-0" />
+      {note}
+    </span>
+  )
+}
 
 interface HerbPrescriptionTableProps {
   herbs: Herb[]
@@ -108,6 +131,7 @@ export function HerbPrescriptionTable({
               >
                 <td className="px-2.5 py-2 font-medium text-slate-800">
                   {herb.name}
+                  {herb.medicineId && <HerbNote medicineId={herb.medicineId} />}
                 </td>
                 <td className="px-2.5 py-2 text-right font-mono text-slate-700">
                   {herb.quantity != null && herb.unit
@@ -165,7 +189,7 @@ export function HerbPrescriptionTable({
               colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
-              Cách sử dụng
+              Sản phẩm
             </td>
             <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
               {getHerbUsageMethodLabel(usageMethod, usageMethodNames)}

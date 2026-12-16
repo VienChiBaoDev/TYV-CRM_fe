@@ -28,6 +28,17 @@ function toGrams(quantity?: number, unit?: string): number | null {
   return null
 }
 
+// Ghi chú chữ tự do trong danh mục: máy không tự đối chiếu được nên hiện cho bác sĩ tự đánh giá
+export function getMedicineNote(medicine: Medicine | undefined): string {
+  if (!medicine) return ""
+  return [
+    medicine.cautions && `Thận trọng: ${medicine.cautions}`,
+    medicine.interactions && `Tương tác: ${medicine.interactions}`,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
 /** Cảnh báo của từng vị trong một bài thuốc (cùng thứ tự với herbs). */
 export function getHerbWarnings(
   herbs: Herb[],
