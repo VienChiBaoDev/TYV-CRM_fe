@@ -1,4 +1,10 @@
-import { AlertCircle, ChevronDown, Plus, Printer } from "lucide-react"
+import {
+  AlertCircle,
+  ChevronDown,
+  ClipboardList,
+  Plus,
+  Printer,
+} from "lucide-react"
 import { useState } from "react"
 
 import { MEDICAL_RECORD_TABS } from "@/app/medical-records/constants/tab-values"
@@ -6,6 +12,8 @@ import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { ExamSlipPrintSheet } from "./ExamSlip/ExamSlipPrintSheet"
+import { printExamSlip } from "./ExamSlip/print-exam-slip"
 
 function Stat({
   label,
@@ -129,6 +137,16 @@ export default function PatientProfile() {
           </Button>
 
           <Button
+            id="export-exam-slip-btn"
+            variant="outline"
+            onClick={printExamSlip}
+            className="h-9 gap-1.5 text-xs font-bold"
+          >
+            <ClipboardList className="h-4 w-4" />
+            Phiếu khám bệnh
+          </Button>
+
+          <Button
             id="add-visit-btn"
             onClick={openAddVisitModal}
             className="h-9 gap-1.5 text-xs font-bold"
@@ -211,6 +229,8 @@ export default function PatientProfile() {
           )}
         </div>
       )}
+
+      <ExamSlipPrintSheet patient={activePatient} visit={activeVisit} />
     </section>
   )
 }
