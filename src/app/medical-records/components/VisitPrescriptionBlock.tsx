@@ -22,7 +22,7 @@ import {
 } from "@/app/medical-records/constants/herb-usage-method"
 import {
   getHerbLineTotal,
-  getHerbsQuantityLabel,
+  getHerbTotalQuantityLabel,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
@@ -429,6 +429,7 @@ export function VisitPrescriptionBlock({
                 <tr>
                   <th className="px-2.5 py-2">Thuốc</th>
                   <th className="px-2.5 py-2 text-right">SL</th>
+                  <th className="px-2.5 py-2 text-right">Tổng SL</th>
                   <th className="hidden px-2.5 py-2 sm:table-cell">
                     Thứ tự sắc
                   </th>
@@ -483,6 +484,9 @@ export function VisitPrescriptionBlock({
                           ? `${herb.quantity} ${herb.unit}`
                           : herb.weight}
                       </td>
+                      <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                        {getHerbTotalQuantityLabel(herb, doseCount)}
+                      </td>
                       <td className="hidden px-2.5 py-2 text-slate-600 sm:table-cell">
                         {herb.decoctionOrder ?? "—"}
                       </td>
@@ -516,17 +520,17 @@ export function VisitPrescriptionBlock({
               {showPrescriptionTotal && (
                 <tfoot>
                   <tr className="border-t border-slate-200 bg-slate-50/80">
-                    <td className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase">
-                      <span className="md:hidden">1 thang</span>
-                    </td>
-                    <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
-                      {getHerbsQuantityLabel(herbs)}
-                    </td>
                     <td
-                      colSpan={3}
+                      colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Tổng thành tiền (1 thang)
+                    </td>
+                    <td
+                      colSpan={3}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      1 thang
                     </td>
                     <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
                       {formatPrice(herbsSubtotal)} đ
@@ -534,17 +538,17 @@ export function VisitPrescriptionBlock({
                     <td />
                   </tr>
                   <tr className="border-t border-slate-100 bg-slate-50/50">
-                    <td className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase">
-                      <span className="md:hidden">Số thang</span>
-                    </td>
-                    <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
-                      {getHerbsQuantityLabel(herbs, doseCount)}
-                    </td>
                     <td
-                      colSpan={3}
+                      colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Tổng thang
+                    </td>
+                    <td
+                      colSpan={3}
+                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
+                    >
+                      Số thang
                     </td>
                     <td className="px-2.5 py-2 text-right">
                       <input
@@ -570,13 +574,13 @@ export function VisitPrescriptionBlock({
                   </tr>
                   <tr className="border-t border-slate-100 bg-slate-50/50">
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Cách sử dụng
                     </td>
                     <td
-                      colSpan={2}
+                      colSpan={3}
                       className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
                     >
                       Cách dùng
@@ -616,13 +620,13 @@ export function VisitPrescriptionBlock({
                   </tr>
                   <tr className="border-t border-slate-100 bg-slate-50/50">
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Phí
                     </td>
                     <td
-                      colSpan={2}
+                      colSpan={3}
                       className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
                     >
                       Phí
@@ -642,13 +646,13 @@ export function VisitPrescriptionBlock({
                   </tr>
                   <tr className="border-t border-slate-200 bg-emerald-50/60">
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Tổng thanh toán
                     </td>
                     <td
-                      colSpan={2}
+                      colSpan={3}
                       className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
                     >
                       Tổng TT
