@@ -22,6 +22,7 @@ import {
 } from "@/app/medical-records/constants/herb-usage-method"
 import {
   getHerbLineTotal,
+  getHerbsQuantityLabel,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
@@ -515,17 +516,17 @@ export function VisitPrescriptionBlock({
               {showPrescriptionTotal && (
                 <tfoot>
                   <tr className="border-t border-slate-200 bg-slate-50/80">
+                    <td className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase">
+                      <span className="md:hidden">1 thang</span>
+                    </td>
+                    <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                      {getHerbsQuantityLabel(herbs)}
+                    </td>
                     <td
-                      colSpan={5}
+                      colSpan={3}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Tổng thành tiền (1 thang)
-                    </td>
-                    <td
-                      colSpan={2}
-                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
-                    >
-                      1 thang
                     </td>
                     <td className="px-2.5 py-2 text-right text-xs font-semibold text-slate-700">
                       {formatPrice(herbsSubtotal)} đ
@@ -533,17 +534,17 @@ export function VisitPrescriptionBlock({
                     <td />
                   </tr>
                   <tr className="border-t border-slate-100 bg-slate-50/50">
+                    <td className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase">
+                      <span className="md:hidden">Số thang</span>
+                    </td>
+                    <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                      {getHerbsQuantityLabel(herbs, doseCount)}
+                    </td>
                     <td
-                      colSpan={5}
+                      colSpan={3}
                       className="hidden px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase md:table-cell"
                     >
                       Tổng thang
-                    </td>
-                    <td
-                      colSpan={2}
-                      className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase sm:hidden md:hidden"
-                    >
-                      Số thang
                     </td>
                     <td className="px-2.5 py-2 text-right">
                       <input
