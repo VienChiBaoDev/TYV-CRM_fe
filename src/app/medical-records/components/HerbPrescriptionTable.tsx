@@ -3,7 +3,7 @@ import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-us
 import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 import {
   getHerbLineTotal,
-  getHerbsQuantityLabel,
+  getHerbTotalQuantityLabel,
   getPrescriptionGrandTotal,
   getPrescriptionHerbsTotal,
   hasPricedHerbs,
@@ -88,6 +88,7 @@ export function HerbPrescriptionTable({
           <tr>
             <th className="px-2.5 py-2">Thuốc</th>
             <th className="px-2.5 py-2 text-right">SL</th>
+            <th className="px-2.5 py-2 text-right">Tổng SL</th>
             <th className="px-2.5 py-2 sm:table-cell">Thứ tự sắc</th>
             <th className="px-2.5 py-2 sm:table-cell">Ghi chú</th>
             {!compact && (
@@ -113,6 +114,9 @@ export function HerbPrescriptionTable({
                     ? `${herb.quantity} ${herb.unit}`
                     : herb.weight}
                 </td>
+                <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                  {getHerbTotalQuantityLabel(herb, doseCount)}
+                </td>
                 <td className="px-2.5 py-2 text-slate-600 sm:table-cell">
                   {herb.decoctionOrder ?? "—"}
                 </td>
@@ -135,12 +139,8 @@ export function HerbPrescriptionTable({
         </tbody>
         <tfoot>
           <tr className="border-t border-slate-200 bg-slate-50/80 whitespace-nowrap">
-            <td />
-            <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
-              {getHerbsQuantityLabel(herbs)}
-            </td>
             <td
-              colSpan={compact ? 2 : 3}
+              colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thành tiền (1 thang)
@@ -150,12 +150,8 @@ export function HerbPrescriptionTable({
             </td>
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
-            <td />
-            <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
-              {getHerbsQuantityLabel(herbs, doseCount)}
-            </td>
             <td
-              colSpan={compact ? 2 : 3}
+              colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thang
@@ -166,7 +162,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
             <td
-              colSpan={compact ? 4 : 5}
+              colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Cách sử dụng
@@ -177,7 +173,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
             <td
-              colSpan={compact ? 4 : 5}
+              colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Phí
@@ -188,7 +184,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-200 bg-emerald-50/60 whitespace-nowrap">
             <td
-              colSpan={compact ? 4 : 5}
+              colSpan={compact ? 5 : 6}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thanh toán
