@@ -79,6 +79,27 @@ export function getPrescriptionHerbsTotal(herbs: Herb[]): number {
   return herbs.reduce((sum, herb) => sum + (getHerbLineTotal(herb) ?? 0), 0)
 }
 
+/** Tổng số lượng các vị × số thang: g/kg gộp về gram, đơn vị khác cộng riêng (vd "250 g + 2 túi"). */
+export function getHerbsQuantityLabel(herbs: Herb[], doseCount = 1): string {
+  const totals = new Map<string, number>()
+  for (const { quantity, unit } of herbs) {
+    if (quantity == null || !unit) continue
+    const grams = GRAMS_PER_UNIT[unit]
+    const totalUnit = grams ? "g" : unit
+    totals.set(
+      totalUnit,
+      (totals.get(totalUnit) ?? 0) + quantity * (grams ?? 1) * doseCount
+    )
+  }
+  return (
+    [...totals]
+      .map(([unit, total]) =>
+        formatHerbWeight(Math.round(total * 1000) / 1000, unit)
+      )
+      .join(" + ") || "—"
+  )
+}
+
 export function normalizeDoseCount(doseCount: number | undefined): number {
   if (doseCount == null || !Number.isFinite(doseCount) || doseCount < 1)
     return 1
