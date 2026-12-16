@@ -11,6 +11,7 @@ import ReferrersPage from "@/app/medical-records/components/Referrers/ReferrersP
 import { MedicinesPage } from "@/app/medicines/components/MedicinesPage"
 import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
 import { ConsultantQueuePage } from "@/app/consultant-queue/components/ConsultantQueuePage"
+import { RevenueKpiPage } from "@/app/revenue/components/RevenueKpiPage"
 import { PrescriptionFormulasPage } from "@/app/prescription-formulas/components/PrescriptionFormulasPage"
 import { RoomBoardPage } from "@/app/rooms/components/RoomBoardPage"
 import { RoomManagementPage } from "@/app/rooms/components/RoomManagementPage"
@@ -91,7 +92,7 @@ export const router = createBrowserRouter([
       },
       {
         path: urlPaths.revenueKpi,
-        element: <ComingSoonPage title="Doanh Thu & KPI" />,
+        element: <RevenueKpiPage />,
       },
       {
         path: urlPaths.commissionPayroll,

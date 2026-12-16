@@ -5,13 +5,16 @@ import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-requ
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
 import { patientPaymentKeys } from "@/app/medical-records/queries/patient-payment-query"
 import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
-import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
 import { pharmacyOrderKeys } from "../queries/pharmacy-order-query"
 import {
+  acknowledgePharmacyOrderChange,
+  cancelPharmacyOrder,
+  cancelPharmacyOrderForVisit,
   reportPharmacyOrder,
+  submitPharmacyStep,
   updatePharmacyOrderAddress,
-  updatePharmacyOrderStatus,
 } from "../services/pharmacy-order-api"
+import type { PharmacyOrderDetail } from "../services/pharmacy-order-api"
 
 // Báo/huỷ phiếu dược tạo/huỷ dòng tiền thuốc bên Thanh toán
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
@@ -72,23 +75,73 @@ export function useUpdatePharmacyOrderAddressMutation() {
   })
 }
 
-export function useUpdatePharmacyOrderStatusMutation() {
+export function useCancelPharmacyOrderMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: PharmacyOrderStatus }) =>
-      updatePharmacyOrderStatus(id, status),
-    onSuccess: (data) => {
-      void queryClient.invalidateQueries({
-        queryKey: pharmacyOrderKeys.detail(data.id),
-      })
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      cancelPharmacyOrder(id, reason),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
       invalidateBilling(queryClient)
-      toast.success("Đã cập nhật trạng thái phiếu.")
+      toast.success("Đã hủy phiếu.")
     },
     onError: (error) =>
-      toast.error(
-        getApiErrorMessage(error) || "Không thể cập nhật trạng thái."
-      ),
+      toast.error(getApiErrorMessage(error) || "Không thể hủy phiếu."),
+  })
+}
+
+/** Mutation trả về chi tiết phiếu mới: làm mới list/detail + báo toast */
+function usePharmacyOrderDetailMutation<TVars>(
+  mutationFn: (vars: TVars) => Promise<PharmacyOrderDetail>,
+  successMessage: string,
+  errorMessage: string
+) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      toast.success(successMessage)
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error) || errorMessage),
+  })
+}
+
+export function useSubmitPharmacyStepMutation() {
+  return usePharmacyOrderDetailMutation(
+    (vars: {
+      id: string
+      itemId: string
+      performerIds: string[]
+      note?: string
+      files: File[]
+    }) => submitPharmacyStep(vars.id, vars.itemId, vars),
+    "Đã hoàn thành bước.",
+    "Không thể hoàn thành bước."
+  )
+}
+
+export function useAcknowledgePharmacyOrderChangeMutation() {
+  return usePharmacyOrderDetailMutation(
+    (id: string) => acknowledgePharmacyOrderChange(id),
+    "Đã ghi nhận, tiếp tục theo phiếu cũ.",
+    "Không thể cập nhật phiếu."
+  )
+}
+
+export function useCancelPharmacyOrderForVisitMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (vars: { patientId: string; visitId: string; reason: string }) =>
+      cancelPharmacyOrderForVisit(vars.patientId, vars.visitId, vars.reason),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      invalidateBilling(queryClient)
+      toast.success("Đã hủy phiếu dược.")
+    },
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error) || "Không thể hủy phiếu dược."),
   })
 }

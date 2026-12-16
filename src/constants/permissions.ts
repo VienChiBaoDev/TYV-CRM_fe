@@ -33,6 +33,7 @@ export const PERMISSIONS = {
   PHARMACY_FULFILL: "pharmacy:fulfill",
   SETTINGS_ROOMS: "settings:rooms",
   SETTINGS_PROCESSING_FEES: "settings:processing-fees",
+  REVENUE_READ: "revenue:read",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -108,7 +109,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     items: [
       { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn cho dược sĩ" },
       { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói" },
-      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Đóng gói / gửi thuốc" },
+      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Thực hiện các bước xử lý đơn" },
     ],
   },
   {
@@ -128,6 +129,11 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         label: "Chi phí xử lý thuốc",
       },
     ],
+  },
+  {
+    id: "reports",
+    label: "Báo cáo",
+    items: [{ code: PERMISSIONS.REVENUE_READ, label: "Xem doanh thu" }],
   },
 ]
 

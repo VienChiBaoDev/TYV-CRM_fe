@@ -11,7 +11,7 @@ export interface PatientPayment {
   voucherDate: string
   processedBy: { initials: string }
   paymentMethod: string
-  /** Tài khoản đã nhận tiền — null khi thu bằng tiền mặt. */
+  /** Tài khoản đã nhận tiền — null khi thu bằng tiền mặt hoặc quẹt thẻ. */
   bankAccount: {
     id: string | null
     bankName: string

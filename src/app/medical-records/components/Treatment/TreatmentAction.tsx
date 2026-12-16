@@ -27,8 +27,14 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { useParams } from "react-router-dom"
 import { toast } from "sonner"
 import TreatmentActionFormPanel from "./TreatmentActionFormPanel"
+import type { PendingSessionImage } from "./TreatmentSessionImageZone"
 import TreatmentActionSidebar from "./TreatmentActionSidebar"
-import { INFO_TABS, STATUS_FILTER } from "./treatment-action.constants"
+import {
+  INFO_TABS,
+  POST_SESSION_KSNK,
+  PRE_PROCEDURE_CHECKLIST,
+  STATUS_FILTER,
+} from "./treatment-action.constants"
 
 interface TreatmentActionProps {
   onClose: () => void
@@ -108,6 +114,33 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
     patientId,
     selectedServiceId
   )
+
+  // Buổi chưa lưu: giữ ảnh ở trình duyệt, chỉ tải lên sau khi "Hoàn tất trị liệu"
+  // (tải ngay thì BE phải tạo buổi rỗng, làm buổi hiện như đã điều trị)
+  const [pending, setPending] = useState<{
+    key: string
+    images: PendingSessionImage[]
+  }>({ key: "", images: [] })
+  const sessionKey = `${selectedServiceId}-${currentSession}`
+  const pendingImages = pending.key === sessionKey ? pending.images : []
+
+  const addPendingImage = (file: File) => {
+    if (pending.key !== sessionKey) {
+      pending.images.forEach((image) => URL.revokeObjectURL(image.url))
+    }
+    setPending({
+      key: sessionKey,
+      images: [...pendingImages, { file, url: URL.createObjectURL(file) }],
+    })
+  }
+
+  const removePendingImage = (url: string) => {
+    URL.revokeObjectURL(url)
+    setPending((prev) => ({
+      ...prev,
+      images: prev.images.filter((image) => image.url !== url),
+    }))
+  }
   const filteredTreatmentItems = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase()
 
@@ -158,6 +191,9 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
       form.setValue("note", existing.note ?? "")
       form.setValue("nextContent", existing.nextContent ?? "")
       form.setValue("checklist", existing.checklist ?? [])
+      form.setValue("reactions", existing.reactions ?? [])
+      form.setValue("painScore", existing.painScore ?? null)
+      form.setValue("rangeOfMotion", existing.rangeOfMotion ?? "")
       form.setValue(
         "nextTreatmentDate",
         parseDisplayDatetimeToIsoDate(existing.nextTreatmentDate ?? "")
@@ -168,6 +204,9 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
       form.setValue("note", "")
       form.setValue("nextContent", "")
       form.setValue("checklist", [])
+      form.setValue("reactions", [])
+      form.setValue("painScore", null)
+      form.setValue("rangeOfMotion", "")
       form.setValue("nextTreatmentDate", "")
       consumableFieldArray.replace([])
     }
@@ -179,7 +218,10 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
     const draftLines = values.consumables.filter(
       (line) => line.consumableId || line.quantity > 0
     )
-    if (draftLines.length === 0) return true
+    if (draftLines.length === 0) {
+      toast.error("Vui lòng nhập vật tư tiêu hao đã dùng")
+      return false
+    }
 
     for (const line of draftLines) {
       if (!line.consumableId) {
@@ -190,7 +232,9 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
         toast.error("Số lượng vật tư phải lớn hơn 0")
         return false
       }
-      const option = consumableOptions.find((opt) => opt.id === line.consumableId)
+      const option = consumableOptions.find(
+        (opt) => opt.id === line.consumableId
+      )
       if (option && line.quantity > option.stockQuantity) {
         toast.error(
           `"${option.name}" không đủ tồn (còn ${option.stockQuantity} ${option.unit})`
@@ -208,19 +252,50 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
     return true
   }
 
-  const onSubmit = async (values: TreatmentFormValues) => {
-    if (!selectedServiceId) return
-    if (!validateConsumables(values)) return
-    await upsertMutation.mutateAsync(mapTreatmentFormToUpsertPayload(values))
-  }
-
-  const handleSave = form.handleSubmit(onSubmit)
-  const handleSaveAndContinue = form.handleSubmit(async (values) => {
-    await onSubmit(values)
-    form.reset(treatmentFormDefaultValues)
-    setDetailTreatmentId(null)
-    setSelectedId("")
-  })
+  const handleFinish = form.handleSubmit(
+    async (values) => {
+      if (!selectedServiceId) return
+      const isLastSession =
+        !!detailTreatment &&
+        values.currentSession >= detailTreatment.totalSessions
+      if (!isLastSession && !values.nextTreatmentDate) {
+        form.setError("nextTreatmentDate", {
+          message: "Vui lòng chọn ngày điều trị kế tiếp",
+        })
+        toast.error("Điền đủ các trường bắt buộc trước khi hoàn tất")
+        return
+      }
+      const missingCheck = (items: readonly { key: string }[]) =>
+        !items.every((item) => values.checklist.includes(item.key))
+      if (missingCheck(PRE_PROCEDURE_CHECKLIST)) {
+        toast.error("Cần tick đủ checklist trước thủ thuật")
+        return
+      }
+      if (missingCheck(POST_SESSION_KSNK)) {
+        toast.error("Cần tick đủ KSNK sau buổi trước khi hoàn tất")
+        return
+      }
+      if (!validateConsumables(values)) return
+      await upsertMutation.mutateAsync(mapTreatmentFormToUpsertPayload(values))
+      try {
+        for (const image of pendingImages) {
+          await uploadImageMutation.mutateAsync({
+            sessionNumber: values.currentSession,
+            file: image.file,
+          })
+          // bỏ từng ảnh đã lên để bấm lại không tải trùng
+          removePendingImage(image.url)
+        }
+      } catch {
+        toast.error("Đã lưu buổi điều trị nhưng còn ảnh chưa tải lên, thử lại")
+        return
+      }
+      form.reset(treatmentFormDefaultValues)
+      setDetailTreatmentId(null)
+      setSelectedId("")
+    },
+    () => toast.error("Điền đủ các trường bắt buộc trước khi hoàn tất")
+  )
 
   const handleClearDetail = () => {
     setDetailTreatmentId(null)
@@ -254,13 +329,19 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
           onClose={onClose}
           onClearDetail={handleClearDetail}
           onPickSession={handlePickSession}
-          onSave={handleSave}
-          onSaveAndContinue={handleSaveAndContinue}
+          onFinish={handleFinish}
           sessionImages={currentSessionData?.images ?? []}
           isImageUploading={uploadImageMutation.isPending}
           isImageDeleting={deleteImageMutation.isPending}
+          pendingImages={pendingImages}
+          onRemovePendingImage={removePendingImage}
           onImageUpload={(file) =>
-            uploadImageMutation.mutate({ sessionNumber: currentSession, file })
+            currentSessionData
+              ? uploadImageMutation.mutate({
+                  sessionNumber: currentSession,
+                  file,
+                })
+              : addPendingImage(file)
           }
           onImageDelete={(imageId) =>
             deleteImageMutation.mutate({

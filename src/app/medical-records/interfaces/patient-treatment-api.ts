@@ -34,6 +34,9 @@ export interface TreatmentSessionApi {
   nextContent: string | null
   nextTreatmentDate: string | null
   checklist: string[]
+  reactions: string[]
+  painScore: number | null
+  rangeOfMotion: string | null
   performedAt: string
   performedByName: string | null
   images: TreatmentSessionImageApi[]

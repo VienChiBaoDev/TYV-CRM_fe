@@ -9,8 +9,12 @@ import type {
   VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
-import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
-import { useReportPharmacyOrderMutation } from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
+import { CancelPharmacyOrderDialog } from "@/app/pharmacy-orders/components/CancelPharmacyOrderDialog"
+import { PHARMACY_STEP_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-steps"
+import {
+  useCancelPharmacyOrderForVisitMutation,
+  useReportPharmacyOrderMutation,
+} from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
 import { activePharmacyOrderByVisitQueryOptions } from "@/app/pharmacy-orders/queries/pharmacy-order-query"
 import { SaveFormulaDialog } from "@/app/prescription-formulas/components/SaveFormulaDialog"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
@@ -62,6 +66,8 @@ export default function VisitDetails() {
   const [savingRx, setSavingRx] = useState<VisitPrescription | null>(null)
   const [confirmReportOpen, setConfirmReportOpen] = useState(false)
   const [shippingAddress, setShippingAddress] = useState("")
+  const [cancelOrderOpen, setCancelOrderOpen] = useState(false)
+  const cancelOrderMutation = useCancelPharmacyOrderForVisitMutation()
   const {
     activePatient,
     activeVisit,
@@ -305,20 +311,41 @@ export default function VisitDetails() {
                               status={activePharmacyOrder.status}
                             />
                           </div>
+                          <ul className="space-y-0.5 text-xs text-slate-700">
+                            {activePharmacyOrder.items.map((item) => (
+                              <li key={item.itemId}>
+                                <span className="font-semibold">
+                                  {item.formula}
+                                </span>
+                                {": "}
+                                {item.currentStep
+                                  ? `đang ${PHARMACY_STEP_LABEL[item.currentStep].toLowerCase()}`
+                                  : "đã giao khách"}
+                              </li>
+                            ))}
+                          </ul>
                           <p className="text-xs leading-relaxed text-slate-600">
-                            Phiếu đóng gói đang ở trạng thái{" "}
-                            <span className="font-semibold text-slate-800">
-                              {
-                                PHARMACY_ORDER_STATUS_LABEL[
-                                  activePharmacyOrder.status
-                                ]
-                              }
-                            </span>
-                            . Dược sĩ xử lý theo đơn đã chốt lúc{" "}
+                            Dược sĩ xử lý theo đơn đã chốt lúc{" "}
                             {formatDatetimeVi(activePharmacyOrder.reportedAt)}.
-                            Bạn có thể sửa lần khám sau, nhưng nội dung phiếu
-                            giữ nguyên tại thời điểm báo.
+                            Nếu sửa đơn trong lần khám, phòng dược sẽ thấy cảnh
+                            báo "BS đã sửa đơn" trên phiếu.
                           </p>
+                          {activePharmacyOrder.visitChangedAt ? (
+                            <p className="text-xs font-medium text-red-700">
+                              Đơn đã sửa sau khi báo — chờ phòng dược xem lại.
+                            </p>
+                          ) : null}
+                          {activePharmacyOrder.status !== "SHIPPED" ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              className="border-red-200 text-red-700 hover:bg-red-50"
+                              onClick={() => setCancelOrderOpen(true)}
+                            >
+                              Hủy phiếu dược
+                            </Button>
+                          ) : null}
                         </>
                       ) : (
                         <>
@@ -459,6 +486,22 @@ export default function VisitDetails() {
         herbs={savingRx?.herbs ?? []}
       />
 
+      {cancelOrderOpen ? (
+        <CancelPharmacyOrderDialog
+          open
+          onOpenChange={setCancelOrderOpen}
+          description="Phòng dược sẽ thấy phiếu bị hủy kèm lý do. Dòng tiền thuốc bên Thanh toán cũng bị hủy."
+          loading={cancelOrderMutation.isPending}
+          onConfirm={(reason) => {
+            if (!patientId || !activeVisit?.id) return
+            cancelOrderMutation.mutate(
+              { patientId, visitId: activeVisit.id, reason },
+              { onSuccess: () => setCancelOrderOpen(false) }
+            )
+          }}
+        />
+      ) : null}
+
       <DialogCommon
         open={confirmReportOpen}
         onOpenChange={setConfirmReportOpen}
@@ -479,8 +522,8 @@ export default function VisitDetails() {
       >
         <div className="space-y-3 text-sm">
           <p>
-            Dược sĩ sẽ đóng gói theo đơn tại thời điểm báo. Sửa lần khám sau
-            không đổi nội dung phiếu đã báo.
+            Dược sĩ xử lý theo đơn tại thời điểm báo. Sửa đơn sau đó không đổi
+            nội dung phiếu, nhưng phòng dược sẽ được cảnh báo để xem lại.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="pharmacy-shipping-address">Địa chỉ gửi thuốc</Label>

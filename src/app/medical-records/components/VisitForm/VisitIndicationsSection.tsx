@@ -19,7 +19,7 @@ import { fieldLabelClassName } from "./visit-form-config"
 
 const DEFAULT_MINUTES = 30
 const GRID =
-  "grid grid-cols-[minmax(180px,2fr)_minmax(160px,3fr)_72px_72px_minmax(140px,3fr)_36px] items-center gap-2"
+  "grid grid-cols-[minmax(200px,3fr)_minmax(120px,2fr)_72px_72px_minmax(140px,3fr)_36px] items-center gap-2"
 
 function emptyVisitIndication(): VisitIndication {
   return {
