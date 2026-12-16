@@ -7,7 +7,7 @@ import type { Patient, Visit } from "@/app/medical-records/interfaces/types"
 import logoUrl from "./logo.png"
 import "./exam-slip-print.css"
 
-interface ExamSlipPrintSheetProps {
+interface ExamSlipProps {
   patient: Patient
   /** Lần khám đang chọn; null nếu khách chưa có lần khám nào */
   visit: Visit | null
@@ -63,11 +63,8 @@ function viDate(date: string): string {
     : date
 }
 
-/** Phiếu khám bệnh theo mẫu của phòng khám — ẩn trên màn hình, chỉ hiện khi in. */
-export function ExamSlipPrintSheet({
-  patient,
-  visit,
-}: ExamSlipPrintSheetProps) {
+/** Nội dung phiếu khám bệnh theo mẫu của phòng khám, dùng cho cả bản xem trước và bản in. */
+export function ExamSlipDocument({ patient, visit }: ExamSlipProps) {
   const firstVisit = patient.visits[0]
   const isFollowUp = Boolean(visit && visit.visitNumber > 1)
   const prescription = visit?.prescriptions[0]
@@ -96,8 +93,8 @@ export function ExamSlipPrintSheet({
     .filter(Boolean)
     .join(", ")
 
-  return createPortal(
-    <div id="exam-slip-print">
+  return (
+    <div className="exam-slip">
       <header className="head">
         <img src={logoUrl} alt="" className="logo" />
         <div className="clinic">
@@ -287,6 +284,15 @@ export function ExamSlipPrintSheet({
       <footer className="foot">
         Phòng khám chuyên khoa YHCT Hoà Y Viên – Phiếu khám bệnh
       </footer>
+    </div>
+  )
+}
+
+/** Bản in gắn vào cuối <body>: ẩn trên màn hình, chỉ hiện khi in. */
+export function ExamSlipPrintSheet(props: ExamSlipProps) {
+  return createPortal(
+    <div id="exam-slip-print">
+      <ExamSlipDocument {...props} />
     </div>,
     document.body
   )

@@ -13,6 +13,7 @@ import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { ExamSlipPrintSheet } from "./ExamSlip/ExamSlipPrintSheet"
+import { printExamSlip } from "./ExamSlip/print-exam-slip"
 
 function Stat({
   label,
@@ -61,17 +62,6 @@ export default function PatientProfile() {
   const handleExportBA = () => {
     setActiveTab(MEDICAL_RECORD_TABS.MEDICAL_CASE)
     setPrintRequested(true)
-  }
-
-  /** In phiếu khám bệnh của lần khám đang chọn */
-  const handlePrintExamSlip = () => {
-    document.body.dataset.printing = "exam-slip"
-    window.addEventListener(
-      "afterprint",
-      () => delete document.body.dataset.printing,
-      { once: true }
-    )
-    window.print()
   }
 
   const followUpDisplayDate = activeVisit?.followUpPlan?.followUpDate
@@ -149,7 +139,7 @@ export default function PatientProfile() {
           <Button
             id="export-exam-slip-btn"
             variant="outline"
-            onClick={handlePrintExamSlip}
+            onClick={printExamSlip}
             className="h-9 gap-1.5 text-xs font-bold"
           >
             <ClipboardList className="h-4 w-4" />
