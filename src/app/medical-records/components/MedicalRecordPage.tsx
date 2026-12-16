@@ -20,6 +20,7 @@ import PatientPayments from "./Payments/PatientPayments"
 import PatientServices from "./Services/PatientServices"
 import Treatment from "./Treatment/Treatment"
 import MedicalCaseForm from "./MedicalCase/MedicalCaseForm"
+import { ExamSlipTab } from "./ExamSlip/ExamSlipTab"
 
 const CARE_VIEW_OPTIONS: ReadonlyArray<{ value: CareView; label: string }> = [
   { value: CARE_VIEWS.SERVICES, label: "Dịch vụ đã chốt" },
@@ -106,6 +107,9 @@ export function MedicalRecordPage() {
             <TabsTrigger value={MEDICAL_RECORD_TABS.MEDICAL_CASE}>
               Bệnh án
             </TabsTrigger>
+            <TabsTrigger value={MEDICAL_RECORD_TABS.EXAM_SLIP}>
+              Phiếu khám bệnh
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value={MEDICAL_RECORD_TABS.CLINICAL}>
@@ -129,6 +133,10 @@ export function MedicalRecordPage() {
 
           <TabsContent value={MEDICAL_RECORD_TABS.MEDICAL_CASE}>
             <MedicalCaseForm />
+          </TabsContent>
+
+          <TabsContent value={MEDICAL_RECORD_TABS.EXAM_SLIP}>
+            <ExamSlipTab />
           </TabsContent>
         </Tabs>
       </div>

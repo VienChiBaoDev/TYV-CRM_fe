@@ -4,6 +4,7 @@ export const MEDICAL_RECORD_TABS = {
   CARE: "care",
   PAYMENTS: "payments",
   MEDICAL_CASE: "medical-case",
+  EXAM_SLIP: "exam-slip",
 } as const
 
 export type MedicalRecordTab =
