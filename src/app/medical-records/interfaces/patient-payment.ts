@@ -1,6 +1,8 @@
 export interface PatientPaymentDetail {
   amount: number
   discount: number
+  /** Phần của amount đi qua tiền cọc (âm khi hoàn vào cọc). */
+  depositAmount: number
   serviceCode: string
   serviceName: string
 }
@@ -19,7 +21,10 @@ export interface PatientPayment {
     accountNumber: string
     label: string
   } | null
+  /** Tiền thật ra/vào quỹ, không gồm phần trả bằng cọc. */
   totalAmount: number
+  /** Thay đổi số dư cọc của khách. */
+  depositDelta: number
   details: PatientPaymentDetail[]
 }
 

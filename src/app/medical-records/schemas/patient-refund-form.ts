@@ -21,6 +21,8 @@ export const patientRefundFormSchema = patientPaymentFormSchema.extend({
     REFUND_REASON.OVERPAID,
     REFUND_REASON.OTHER,
   ]),
+  /** Chuyển số hoàn vào tiền cọc thay vì trả tiền ra. */
+  toDeposit: z.boolean(),
 })
 
 export type PatientRefundFormInput = z.input<typeof patientRefundFormSchema>
@@ -34,4 +36,5 @@ export const patientRefundFormDefaultValues: PatientRefundFormInput = {
   branch: "",
   content: "",
   reason: REFUND_REASON.CANNOT_TREAT,
+  toDeposit: false,
 }

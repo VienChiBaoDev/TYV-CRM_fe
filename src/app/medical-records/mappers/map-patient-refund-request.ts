@@ -4,6 +4,7 @@ import type { PatientRefundFormValues } from "../schemas/patient-refund-form"
 export interface CreatePatientRefundPayload {
   paymentMethod: string
   reason: string
+  toDeposit?: boolean
   bankAccountId?: string
   bankCode?: string
   branch: string
@@ -37,5 +38,6 @@ export function mapPatientRefundFormToCreatePayload(
       lockService: entry.lockService,
     })),
     reason: values.reason,
+    toDeposit: values.toDeposit,
   }
 }

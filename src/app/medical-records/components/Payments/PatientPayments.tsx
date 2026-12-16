@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { mapPatientServicesToUnpaidItems } from "@/app/medical-records/mappers/map-patient-service-to-unpaid-item"
 import { patientServicesQueryOptions } from "@/app/medical-records/queries/patient-service-query"
+import type { PatientDepositFormValues } from "@/app/medical-records/schemas/patient-deposit-form"
 import type { PatientPaymentFormValues } from "@/app/medical-records/schemas/patient-payment-form"
 import type { PatientRefundFormValues } from "@/app/medical-records/schemas/patient-refund-form"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
@@ -15,10 +16,12 @@ import { cn } from "@/lib/utils"
 import { DEFAULT_LIMIT } from "@/types/pagination"
 
 import { AddPatientPaymentDialog } from "./AddPatientPaymentDialog"
+import { PatientDepositDialog } from "./PatientDepositDialog"
 import { RefundPatientPaymentDialog } from "./RefundPatientPaymentDialog"
 import { createPaymentTableColumns } from "./payment-table-columns"
 import { patientPaymentsQueryOptions } from "../../queries/patient-payment-query"
 import {
+  useCreatePatientDepositMutation,
   useCreatePatientPaymentMutation,
   useCreatePatientRefundMutation,
 } from "../../hooks/use-patient-payment-mutations"
@@ -49,12 +52,14 @@ interface SplitActionButtonProps {
   label: string
   onAdd?: () => void
   onSubtract?: () => void
+  subtractDisabled?: boolean
 }
 
 function SplitActionButton({
   label,
   onAdd,
   onSubtract,
+  subtractDisabled,
 }: SplitActionButtonProps) {
   return (
     <div className="flex overflow-hidden rounded-md">
@@ -73,6 +78,7 @@ function SplitActionButton({
         className={cn("rounded-none px-2")}
         aria-label={`Giảm ${label}`}
         onClick={onSubtract}
+        disabled={subtractDisabled}
       >
         <Minus className="h-3.5 w-3.5" />
       </Button>
@@ -89,9 +95,16 @@ export default function PatientPayments() {
   const [page, setPage] = useState(1)
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false)
   const [refundDialogOpen, setRefundDialogOpen] = useState(false)
+  const [depositDialogOpen, setDepositDialogOpen] = useState(false)
+  const [isDepositRefund, setIsDepositRefund] = useState(false)
+  const [depositOnly, setDepositOnly] = useState(false)
   const paymentParams = useMemo(
-    () => ({ page, limit: DEFAULT_LIMIT }),
-    [page]
+    () => ({
+      page,
+      limit: DEFAULT_LIMIT,
+      kind: depositOnly ? ("deposit" as const) : undefined,
+    }),
+    [page, depositOnly]
   )
   const { data: paymentsData, isLoading: isPaymentsLoading } = useQuery(
     patientPaymentsQueryOptions(patientId, paymentParams)
@@ -104,6 +117,7 @@ export default function PatientPayments() {
     useQuery(patientServicesQueryOptions(patientId, refundDialogOpen))
   const createPaymentMutation = useCreatePatientPaymentMutation(patientId)
   const createRefundMutation = useCreatePatientRefundMutation(patientId)
+  const depositMutation = useCreatePatientDepositMutation(patientId)
   const patientName = activePatient.name || ""
   const summary = paymentsData?.summary ?? {
     total: 0,
@@ -136,6 +150,7 @@ export default function PatientPayments() {
       item: UnpaidPaymentItem
       collectAmount: number
       discountAmount: number
+      depositAmount: number
     }[]
   ) => {
     createPaymentMutation.mutate(
@@ -143,6 +158,21 @@ export default function PatientPayments() {
       {
         onSuccess: () => {
           setPaymentDialogOpen(false)
+          setPage(1)
+        },
+      }
+    )
+  }
+  const openDepositDialog = (isRefund: boolean) => {
+    setIsDepositRefund(isRefund)
+    setDepositDialogOpen(true)
+  }
+  const handleSaveDeposit = (values: PatientDepositFormValues) => {
+    depositMutation.mutate(
+      { values, isRefund: isDepositRefund },
+      {
+        onSuccess: () => {
+          setDepositDialogOpen(false)
           setPage(1)
         },
       }
@@ -214,7 +244,12 @@ export default function PatientPayments() {
           </div>
 
           <div className="flex flex-col items-start gap-2">
-            <SplitActionButton label="Tiền cọc" />
+            <SplitActionButton
+              label="Tiền cọc"
+              onAdd={() => openDepositDialog(false)}
+              onSubtract={() => openDepositDialog(true)}
+              subtractDisabled={summary.deposit <= 0}
+            />
             <SplitActionButton
               label="Thanh toán"
               onAdd={() => setPaymentDialogOpen(true)}
@@ -225,6 +260,20 @@ export default function PatientPayments() {
       )}
 
       <div className="rounded-md bg-white">
+        <div className="flex justify-end px-4 pt-3">
+          <Button
+            type="button"
+            variant={depositOnly ? "default" : "outline"}
+            size="sm"
+            aria-pressed={depositOnly}
+            onClick={() => {
+              setDepositOnly((prev) => !prev)
+              setPage(1)
+            }}
+          >
+            Lịch sử cọc
+          </Button>
+        </div>
         <DataTable
           columns={columns}
           data={payments}
@@ -239,9 +288,18 @@ export default function PatientPayments() {
         open={paymentDialogOpen}
         onOpenChange={setPaymentDialogOpen}
         unpaidItems={unpaidItems}
+        depositBalance={summary.deposit}
         isLoadingUnpaidItems={isServicesLoading}
         onSave={handleSavePayment}
         isSubmitting={createPaymentMutation.isPending}
+      />
+      <PatientDepositDialog
+        open={depositDialogOpen}
+        onOpenChange={setDepositDialogOpen}
+        isRefund={isDepositRefund}
+        depositBalance={summary.deposit}
+        onSave={handleSaveDeposit}
+        isSubmitting={depositMutation.isPending}
       />
       <RefundPatientPaymentDialog
         open={refundDialogOpen}

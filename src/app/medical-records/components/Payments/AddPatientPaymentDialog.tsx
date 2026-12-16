@@ -6,6 +6,7 @@ import { ChevronDown, Printer, RotateCcw, Wallet } from "lucide-react"
 import type { UnpaidPaymentItem } from "@/app/medical-records/interfaces/patient-unpaid-item"
 import {
   PAYMENT_METHOD,
+  PAYMENT_METHOD_OPTIONS,
   patientPaymentFormDefaultValues,
   patientPaymentFormSchema,
   type PatientPaymentFormInput,
@@ -32,16 +33,12 @@ import { formatBankAccountLabel } from "@/services/bankAccountService"
 
 const PRIMARY_BTN = "bg-emerald-600 text-white hover:bg-primary font-semibold"
 
-const PAYMENT_METHOD_OPTIONS = [
-  { value: PAYMENT_METHOD.CASH, label: "Tiền mặt" },
-  { value: PAYMENT_METHOD.BANK_TRANSFER, label: "Chuyển khoản" },
-  { value: PAYMENT_METHOD.CARD, label: "Quẹt thẻ" },
-]
-
 interface AddPatientPaymentDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   unpaidItems: UnpaidPaymentItem[]
+  /** Số dư cọc của khách; 0 thì ẩn phần trừ cọc. */
+  depositBalance: number
   isLoadingUnpaidItems?: boolean
   onSave?: (
     values: PatientPaymentFormValues,
@@ -54,16 +51,22 @@ interface SelectedItem {
   item: UnpaidPaymentItem
   collectAmount: number
   discountAmount: number
+  /** Phần của collectAmount trừ vào tiền cọc. */
+  depositAmount: number
 }
 
 interface UnpaidItemRowProps {
   item: UnpaidPaymentItem
   collectAmount: number
   discountAmount: number
+  depositAmount: number
+  /** Cọc tối đa dòng này dùng được; null khi khách không có cọc. */
+  maxDeposit: number | null
   isSelected: boolean
   onToggle: (checked: boolean) => void
   onAmountChange: (amount: number) => void
   onDiscountChange: (amount: number) => void
+  onDepositChange: (amount: number) => void
   onCollect: () => void
 }
 
@@ -71,10 +74,13 @@ function UnpaidItemRow({
   item,
   collectAmount,
   discountAmount,
+  depositAmount,
+  maxDeposit,
   isSelected,
   onToggle,
   onAmountChange,
   onDiscountChange,
+  onDepositChange,
   onCollect,
 }: UnpaidItemRowProps) {
   return (
@@ -148,6 +154,21 @@ function UnpaidItemRow({
               />
             </label>
 
+            {maxDeposit === null ? null : (
+              <label className="flex items-center gap-2 text-xs text-purple-600">
+                Trừ cọc
+                <MoneyInput
+                  min={0}
+                  max={maxDeposit}
+                  disabled={maxDeposit === 0}
+                  value={depositAmount}
+                  placeholder="0"
+                  className="h-9 w-32"
+                  onChange={onDepositChange}
+                />
+              </label>
+            )}
+
             <div className="ml-auto text-right text-xs text-slate-500">
               <span>Đã thanh toán </span>
               <span className="font-semibold text-emerald-600">
@@ -166,14 +187,13 @@ export function AddPatientPaymentDialog({
   open,
   onOpenChange,
   unpaidItems,
+  depositBalance,
   isLoadingUnpaidItems = false,
   onSave,
   isSubmitting = false,
 }: AddPatientPaymentDialogProps) {
   const { activeClinic } = useActiveClinic()
-  const { data: clinicOptions = [] } = useQuery(
-    clinicOptionsQueryOptions(open)
-  )
+  const { data: clinicOptions = [] } = useQuery(clinicOptionsQueryOptions(open))
   const branchOptions = useMemo(
     () =>
       clinicOptions.map((clinic) => ({
@@ -184,6 +204,7 @@ export function AddPatientPaymentDialog({
   )
   const [selections, setSelections] = useState<Record<string, number>>({})
   const [discounts, setDiscounts] = useState<Record<string, number>>({})
+  const [deposits, setDeposits] = useState<Record<string, number>>({})
 
   const form = useForm<
     PatientPaymentFormInput,
@@ -217,9 +238,10 @@ export function AddPatientPaymentDialog({
         item,
         collectAmount: selections[item.id],
         discountAmount: discounts[item.id] ?? 0,
+        depositAmount: deposits[item.id] ?? 0,
       }))
       .filter((entry) => entry.collectAmount + entry.discountAmount > 0)
-  }, [selections, discounts, unpaidItems])
+  }, [selections, discounts, deposits, unpaidItems])
 
   const totalAmount = useMemo(
     () => selectedItems.reduce((sum, entry) => sum + entry.collectAmount, 0),
@@ -229,11 +251,16 @@ export function AddPatientPaymentDialog({
     () => selectedItems.reduce((sum, entry) => sum + entry.discountAmount, 0),
     [selectedItems]
   )
+  const totalDeposit = useMemo(
+    () => selectedItems.reduce((sum, entry) => sum + entry.depositAmount, 0),
+    [selectedItems]
+  )
 
   useEffect(() => {
     if (!open) {
       setSelections({})
       setDiscounts({})
+      setDeposits({})
       return
     }
 
@@ -260,19 +287,46 @@ export function AddPatientPaymentDialog({
     }
     setSelections(omitItem)
     setDiscounts(omitItem)
+    setDeposits(omitItem)
+  }
+
+  // Giữ phần trừ cọc không vượt số thu của dòng
+  const capDeposit = (itemId: string, collectAmount: number) => {
+    setDeposits((prev) => ({
+      ...prev,
+      [itemId]: Math.min(prev[itemId] ?? 0, collectAmount),
+    }))
   }
 
   const handleAmountChange = (itemId: string, amount: number) => {
     setSelections((prev) => ({ ...prev, [itemId]: amount }))
+    capDeposit(itemId, amount)
   }
 
   const handleDiscountChange = (item: UnpaidPaymentItem, discount: number) => {
     setDiscounts((prev) => ({ ...prev, [item.id]: discount }))
     // Giảm giá tăng thì hạ số thu để tổng không vượt số còn nợ
-    setSelections((prev) => ({
-      ...prev,
-      [item.id]: Math.min(prev[item.id] ?? 0, item.unpaidAmount - discount),
-    }))
+    const collectAmount = Math.min(
+      selections[item.id] ?? 0,
+      item.unpaidAmount - discount
+    )
+    setSelections((prev) => ({ ...prev, [item.id]: collectAmount }))
+    capDeposit(item.id, collectAmount)
+  }
+
+  const handleDepositChange = (itemId: string, amount: number) => {
+    setDeposits((prev) => ({ ...prev, [itemId]: amount }))
+  }
+
+  // Trừ cọc vào các mục đã chọn, từ trên xuống đến khi hết cọc
+  const handleUseDeposit = () => {
+    const next: Record<string, number> = {}
+    let left = depositBalance
+    for (const { item, collectAmount } of selectedItems) {
+      next[item.id] = Math.min(collectAmount, left)
+      left -= next[item.id]
+    }
+    setDeposits(next)
   }
 
   const handleCollectItem = (item: UnpaidPaymentItem) => {
@@ -290,6 +344,7 @@ export function AddPatientPaymentDialog({
   const handleUndo = () => {
     setSelections({})
     setDiscounts({})
+    setDeposits({})
   }
 
   const handleSave = form.handleSubmit((values) => {
@@ -377,6 +432,26 @@ export function AddPatientPaymentDialog({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {depositBalance > 0 ? (
+                <>
+                  <span className="text-sm text-slate-600">
+                    Cọc còn{" "}
+                    <span className="font-semibold text-purple-600">
+                      {formatPrice(depositBalance - totalDeposit)} đ
+                    </span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8"
+                    disabled={totalAmount === 0}
+                    onClick={handleUseDeposit}
+                  >
+                    Dùng cọc
+                  </Button>
+                </>
+              ) : null}
               <Button
                 type="button"
                 size="sm"
@@ -415,6 +490,17 @@ export function AddPatientPaymentDialog({
                     item={item}
                     collectAmount={selections[item.id] ?? 0}
                     discountAmount={discounts[item.id] ?? 0}
+                    depositAmount={deposits[item.id] ?? 0}
+                    maxDeposit={
+                      depositBalance > 0
+                        ? Math.min(
+                            selections[item.id] ?? 0,
+                            depositBalance -
+                              totalDeposit +
+                              (deposits[item.id] ?? 0)
+                          )
+                        : null
+                    }
                     isSelected={selectedItems.some(
                       (entry) => entry.item.id === item.id
                     )}
@@ -424,6 +510,9 @@ export function AddPatientPaymentDialog({
                     }
                     onDiscountChange={(amount) =>
                       handleDiscountChange(item, amount)
+                    }
+                    onDepositChange={(amount) =>
+                      handleDepositChange(item.id, amount)
                     }
                     onCollect={() => handleCollectItem(item)}
                   />
@@ -505,6 +594,14 @@ export function AddPatientPaymentDialog({
                         </span>
                       </p>
                     ) : null}
+                    {totalDeposit > 0 ? (
+                      <p className="text-xs text-slate-500">
+                        Trừ cọc{" "}
+                        <span className="font-semibold text-purple-600">
+                          -{formatPrice(totalDeposit)}
+                        </span>
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">
@@ -512,7 +609,7 @@ export function AddPatientPaymentDialog({
                       Tiền thu khách hàng
                     </p>
                     <p className="text-xl font-bold text-emerald-800">
-                      {formatPrice(totalAmount)}
+                      {formatPrice(totalAmount - totalDeposit)}
                     </p>
                   </div>
 
