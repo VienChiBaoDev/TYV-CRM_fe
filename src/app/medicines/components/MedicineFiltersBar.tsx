@@ -10,8 +10,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+import { MEDICINE_KIND_OPTIONS } from "../data/medicine-kinds"
 import { MEDICINE_UNITS } from "../data/medicine-units"
-import type { MedicineFilters } from "../types/medicine"
+import {
+  ALL_MEDICINE_KINDS_LABEL,
+  type MedicineFilters,
+} from "../types/medicine"
 
 interface MedicineFiltersBarProps {
   filters: MedicineFilters
@@ -56,6 +60,30 @@ export function MedicineFiltersBar({
           {MEDICINE_UNITS.map((unit) => (
             <SelectItem key={unit} value={unit}>
               {unit}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={filters.kind ?? ALL_MEDICINE_KINDS_LABEL}
+        onValueChange={(value) =>
+          onFiltersChange({
+            ...filters,
+            kind: value as MedicineFilters["kind"],
+          })
+        }
+      >
+        <SelectTrigger className="h-8 w-[160px] bg-white text-sm">
+          <SelectValue placeholder="Phân loại" />
+        </SelectTrigger>
+        <SelectContent {...SELECT_CONTENT_PROPS}>
+          <SelectItem value={ALL_MEDICINE_KINDS_LABEL}>
+            {ALL_MEDICINE_KINDS_LABEL}
+          </SelectItem>
+          {MEDICINE_KIND_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>

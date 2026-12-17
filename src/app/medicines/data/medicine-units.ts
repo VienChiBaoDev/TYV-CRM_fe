@@ -7,6 +7,9 @@ export const MEDICINE_UNITS = [
   "viên",
   "chai",
   "gói",
+  "cái",
+  "hộp",
+  "cuộn",
 ] as const
 
 export const MEDICINE_UNIT_FORM_OPTIONS = MEDICINE_UNITS.filter(

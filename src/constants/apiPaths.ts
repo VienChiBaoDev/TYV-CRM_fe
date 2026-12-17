@@ -158,6 +158,13 @@ const API_PATHS = {
     acknowledgeChange: (id: string) =>
       `/pharmacy-orders/${id}/acknowledge-change`,
   },
+  inventory: {
+    lots: "/inventory/lots",
+    lot: (id: string) => `/inventory/lots/${id}`,
+    stock: "/inventory/stock",
+    alerts: "/inventory/alerts",
+    climateLogs: "/inventory/climate-logs",
+  },
   revenue: {
     summary: "/revenue/summary",
     payments: "/revenue/payments",

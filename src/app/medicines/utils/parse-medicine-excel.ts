@@ -196,6 +196,8 @@ export function parseMedicineExcel(
             unit,
             unitPrice,
             category: category || undefined,
+            kind: "HERB",
+            minStock: 0,
             ...details,
             minDose,
             maxDose,

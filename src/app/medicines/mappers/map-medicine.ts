@@ -19,6 +19,8 @@ export function mapMedicineFromApi(medicine: MedicineApi): Medicine {
     cautions: medicine.cautions ?? undefined,
     pregnancyCaution: medicine.pregnancyCaution ?? false,
     preparation: medicine.preparation ?? undefined,
+    kind: medicine.kind,
+    minStock: medicine.minStock,
   }
 }
 
@@ -39,5 +41,7 @@ export function mapFormValuesToApiPayload(values: MedicineFormValues) {
     cautions: values.cautions?.trim() ?? "",
     pregnancyCaution: values.pregnancyCaution ?? false,
     preparation: values.preparation?.trim() ?? "",
+    kind: values.kind,
+    minStock: values.minStock,
   }
 }

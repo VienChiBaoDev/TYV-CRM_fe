@@ -36,6 +36,10 @@ export const medicineFormSchema = z
     cautions: optionalText(2000),
     pregnancyCaution: z.boolean().optional(),
     preparation: optionalText(2000),
+    kind: z.enum(["HERB", "MATERIAL", "PRODUCT", "SUPPLY"]),
+    minStock: z.coerce
+      .number({ error: "Tồn tối thiểu phải là số" })
+      .min(0, "Tồn tối thiểu không được âm"),
   })
   .refine(
     (values) =>
@@ -63,4 +67,6 @@ export const medicineFormDefaultValues: MedicineFormInput = {
   cautions: "",
   pregnancyCaution: false,
   preparation: "",
+  kind: "HERB",
+  minStock: 0,
 }

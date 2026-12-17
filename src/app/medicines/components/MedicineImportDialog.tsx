@@ -66,6 +66,8 @@ export function MedicineImportDialog({
         unit,
         unitPrice,
         category,
+        kind: "HERB",
+        minStock: 0,
       }))
     )
 

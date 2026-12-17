@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 
+import { MEDICINE_KIND_LABEL } from "../data/medicine-kinds"
 import type { Medicine } from "../types/medicine"
 
 // Chữ dài: cắt gọn, rê chuột để xem đủ
@@ -55,6 +56,15 @@ export function createMedicineTableColumns({
       cell: ({ row }) => (
         <span className="italic">
           {renderLongText(row.original.scientificName)}
+        </span>
+      ),
+    },
+    {
+      id: "kind",
+      header: "Phân loại kho",
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap">
+          {MEDICINE_KIND_LABEL[row.original.kind]}
         </span>
       ),
     },

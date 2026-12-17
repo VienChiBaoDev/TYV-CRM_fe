@@ -18,17 +18,23 @@ import {
 } from "@/components/ui/popover"
 import { medicineListQueryOptions } from "@/app/medicines/queries/medicine-query"
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
-import type { Medicine } from "@/app/medicines/types/medicine"
+import type {
+  Medicine,
+  MedicineFilters,
+} from "@/app/medicines/types/medicine"
 import { useDebounce } from "@/hooks/useDebounce"
 import { cn } from "@/lib/utils"
 
 const MEDICINE_SEARCH_LIMIT = 20
 const MEDICINE_SEARCH_DEBOUNCE_MS = 300
+const PRESCRIBABLE_FILTERS = { excludeSupplies: true }
 
 interface MedicineCatalogComboboxProps {
   selectedMedicine: Medicine | null
   disabled?: boolean
   placeholder?: string
+  /** Mặc định phục vụ kê đơn: không hiện vật tư của dược sĩ */
+  filters?: Pick<MedicineFilters, "kind" | "excludeSupplies">
   onChange: (medicineId: string) => void
   onSelectMedicine?: (medicine: Medicine) => void
 }
@@ -37,6 +43,7 @@ export function MedicineCatalogCombobox({
   selectedMedicine,
   disabled,
   placeholder = "Gõ tên thuốc để tìm...",
+  filters = PRESCRIBABLE_FILTERS,
   onChange,
   onSelectMedicine,
 }: MedicineCatalogComboboxProps) {
@@ -50,6 +57,7 @@ export function MedicineCatalogCombobox({
       page: 1,
       limit: MEDICINE_SEARCH_LIMIT,
       search: searchKeyword || undefined,
+      ...filters,
     }),
     enabled: open && searchKeyword.length > 0,
   })

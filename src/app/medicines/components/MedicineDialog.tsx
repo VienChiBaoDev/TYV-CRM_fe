@@ -11,6 +11,7 @@ import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { Form } from "@/components/ui/form"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
 
+import { MEDICINE_KIND_OPTIONS } from "../data/medicine-kinds"
 import { MEDICINE_UNIT_FORM_OPTIONS } from "../data/medicine-units"
 import {
   medicineFormSchema,
@@ -99,6 +100,22 @@ export function MedicineDialog({
             name="unitPrice"
             label="Giá 1 đơn vị"
             required
+          />
+
+          <FormSelect
+            control={form.control}
+            name="kind"
+            label="Phân loại kho"
+            options={MEDICINE_KIND_OPTIONS}
+            required
+          />
+
+          <FormInput
+            control={form.control}
+            name="minStock"
+            type="number"
+            label="Tồn tối thiểu"
+            placeholder="0 = không cảnh báo sắp hết"
           />
 
           <FormInput
