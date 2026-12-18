@@ -282,6 +282,16 @@ export function VisitPrescriptionBlock({
     })
   }
 
+  const setDoseCount = (raw: string) => {
+    if (raw === "") {
+      onChange({ ...value, doseCount: 1 })
+      return
+    }
+    const next = Math.floor(Number(raw))
+    if (!Number.isFinite(next) || next < 1) return
+    onChange({ ...value, doseCount: next })
+  }
+
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 p-3">
       <div className="flex items-center justify-between">
@@ -660,16 +670,7 @@ export function VisitPrescriptionBlock({
                         step={1}
                         aria-label="Tổng số thang"
                         value={doseCount}
-                        onChange={(e) => {
-                          const raw = e.target.value
-                          if (raw === "") {
-                            onChange({ ...value, doseCount: 1 })
-                            return
-                          }
-                          const next = Math.floor(Number(raw))
-                          if (!Number.isFinite(next) || next < 1) return
-                          onChange({ ...value, doseCount: next })
-                        }}
+                        onChange={(e) => setDoseCount(e.target.value)}
                         className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </td>
@@ -770,9 +771,28 @@ export function VisitPrescriptionBlock({
             </table>
           </div>
         ) : (
-          <p className="text-[10px] text-slate-400 italic">
-            Chưa kê vị thuốc nào cho bài thuốc này
-          </p>
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <p className="px-2.5 py-2 text-[10px] text-slate-400 italic">
+              Chưa kê vị thuốc nào cho bài thuốc này
+            </p>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/50 px-2.5 py-2">
+              <label
+                htmlFor={`dose-count-empty-${index}`}
+                className="text-[10px] font-bold text-slate-600 uppercase"
+              >
+                Tổng thang
+              </label>
+              <input
+                id={`dose-count-empty-${index}`}
+                type="number"
+                min={1}
+                step={1}
+                value={doseCount}
+                onChange={(e) => setDoseCount(e.target.value)}
+                className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+              />
+            </div>
+          </div>
         )}
       </div>
     </div>
