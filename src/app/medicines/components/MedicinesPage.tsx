@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
 import { DEFAULT_LIMIT } from "@/types/pagination"
 
+import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
 import {
   useCreateMedicineMutation,
   useDeleteMedicineMutation,
@@ -15,20 +16,21 @@ import {
 } from "../hooks/use-medicine-mutations"
 import { medicineListQueryOptions } from "../queries/medicine-query"
 import type { MedicineFormValues } from "../schemas/medicine-form"
-import type {
-  FetchMedicinesParams,
-  Medicine,
-  MedicineFilters,
+import {
+  ALL_MEDICINE_KINDS_LABEL,
+  type FetchMedicinesParams,
+  type Medicine,
+  type MedicineFilters,
 } from "../types/medicine"
 import { MedicineDialog } from "./MedicineDialog"
 import { MedicineFiltersBar } from "./MedicineFiltersBar"
-import { createMedicineTableColumns } from "./medicine-table-columns"
 import { MedicineImportDialog } from "./MedicineImportDialog"
-import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
+import { createMedicineTableColumns } from "./medicine-table-columns"
 
 const DEFAULT_FILTERS: MedicineFilters = {
   search: "",
   unit: "Tất cả đơn vị",
+  kind: ALL_MEDICINE_KINDS_LABEL,
 }
 
 function buildApiFilters(
@@ -43,6 +45,10 @@ function buildApiFilters(
 
   if (filters.unit && filters.unit !== "Tất cả đơn vị") {
     params.unit = filters.unit
+  }
+
+  if (filters.kind && filters.kind !== ALL_MEDICINE_KINDS_LABEL) {
+    params.kind = filters.kind
   }
 
   return params

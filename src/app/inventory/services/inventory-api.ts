@@ -1,0 +1,145 @@
+import type { MedicineKind } from "@/app/medicines/data/medicine-kinds"
+import API_PATHS from "@/constants/apiPaths"
+import httpService from "@/services/httpService"
+import type { PaginatedResponse } from "@/types/pagination"
+
+export interface StockLot {
+  id: string
+  name: string
+  unit: string
+  kind: MedicineKind
+  lotNumber: string
+  quantity: number
+  receivedAt: string
+  manufacturedAt: string | null
+  expiresAt: string | null
+  supplier: string | null
+  origin: string | null
+  invoiceNumber: string | null
+  passedInspection: boolean
+  performedByName: string
+  canDelete: boolean
+}
+
+export type StockStatus = "EXPIRED" | "EXPIRING" | "OUT_OF_STOCK" | "LOW_STOCK"
+
+export interface StockRow {
+  lotId: string
+  medicineId: string
+  name: string
+  unit: string
+  lotNumber: string
+  expiresAt: string | null
+  availableQuantity: number
+  totalQuantity: number
+  minStock: number
+  statuses: StockStatus[]
+}
+
+export interface InventoryAlerts {
+  pendingOrders: number
+  expiringLots: number
+  expiredLots: number
+  lowStockItems: number
+  outOfStockItems: number
+}
+
+export interface ClimateLog {
+  id: string
+  recordedAt: string
+  temperature: number
+  humidity: number
+  measuredByName: string
+  passed: boolean
+}
+
+export interface InventoryParams {
+  clinicId: string
+  kind?: MedicineKind
+  page?: number
+  limit?: number
+}
+
+export interface CreateStockLotPayload {
+  clinicId: string
+  medicineId: string
+  lotNumber: string
+  quantity: number
+  receivedAt: string
+  manufacturedAt?: string
+  expiresAt?: string
+  supplier?: string
+  origin?: string
+  invoiceNumber?: string
+  passedInspection: boolean
+  performedById: string
+}
+
+export interface CreateClimateLogPayload {
+  clinicId: string
+  temperature: number
+  humidity: number
+  measuredById: string
+}
+
+export async function fetchStockLots(params: InventoryParams) {
+  const { data } = await httpService.get<PaginatedResponse<StockLot>>(
+    API_PATHS.inventory.lots,
+    { params }
+  )
+  return data
+}
+
+export async function createStockLot(payload: CreateStockLotPayload) {
+  await httpService.post(API_PATHS.inventory.lots, payload)
+}
+
+export async function deleteStockLot(id: string) {
+  await httpService.delete(API_PATHS.inventory.lot(id))
+}
+
+export async function fetchStock(params: InventoryParams) {
+  const { data } = await httpService.get<StockRow[]>(
+    API_PATHS.inventory.stock,
+    { params }
+  )
+  return data
+}
+
+export interface MedicineStockAvailability {
+  medicineId: string
+  unit: string
+  available: number
+  expiredRemaining: number
+}
+
+export async function fetchMedicineAvailability(
+  clinicId: string,
+  medicineIds: string[]
+) {
+  const { data } = await httpService.get<MedicineStockAvailability[]>(
+    API_PATHS.inventory.availability,
+    { params: { clinicId, medicineIds: medicineIds.join(",") } }
+  )
+  return data
+}
+
+export async function fetchInventoryAlerts(clinicId: string) {
+  const { data } = await httpService.get<InventoryAlerts>(
+    API_PATHS.inventory.alerts,
+    { params: { clinicId } }
+  )
+  return data
+}
+
+export async function fetchClimateLogs(params: InventoryParams) {
+  const { data } = await httpService.get<PaginatedResponse<ClimateLog>>(
+    API_PATHS.inventory.climateLogs,
+    { params }
+  )
+  return data
+}
+
+export async function createClimateLog(payload: CreateClimateLogPayload) {
+  await httpService.post(API_PATHS.inventory.climateLogs, payload)
+}

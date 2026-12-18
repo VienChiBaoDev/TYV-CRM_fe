@@ -55,10 +55,19 @@ export interface PharmacyOrderListItem {
   progress: PharmacyItemProgress[]
 }
 
+export interface StockWarning {
+  medicineId: string
+  name: string
+  unit: string
+  need: number
+  available: number
+}
+
 export interface PharmacyOrderDetail
   extends Omit<PharmacyOrderListItem, "progress"> {
   note: string | null
   items: PharmacyItemDetail[]
+  stockWarnings?: StockWarning[]
   snapshot: {
     patient: {
       fullName: string

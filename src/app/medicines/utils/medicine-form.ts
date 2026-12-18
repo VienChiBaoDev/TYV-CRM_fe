@@ -18,6 +18,8 @@ export function mapMedicineToFormValues(medicine: Medicine): MedicineFormInput {
     cautions: medicine.cautions ?? "",
     pregnancyCaution: medicine.pregnancyCaution ?? false,
     preparation: medicine.preparation ?? "",
+    kind: medicine.kind,
+    minStock: medicine.minStock,
   }
 }
 

@@ -111,6 +111,8 @@ Mở từ danh sách khách hàng. Trang gồm thông tin tổng quan và các t
 
 - Xem timeline các lần khám
 - Xem/sửa: sinh hiệu (HA, mạch), triệu chứng, mạch chẩn, đơn thuốc & dược liệu, ảnh lâm sàng
+- **Báo đơn cho dược sĩ**: tạo phiếu đóng gói; nếu kho chưa đủ vị thì cảnh báo (vẫn báo được)
+- **Thêm vị**: chặn nếu kho cơ sở không đủ (hết hàng, không đủ số lượng, hoặc lô đã hết hạn dùng)
 - Trạng thái lần khám: Khám đầu, Tái khám, Online, Cần TD, Kế hoạch
 - Chế độ: Online / Trực tiếp
 - Cách sắc thuốc: Sắc trước / thường / sau; Sắc sẵn / Không sắc
@@ -249,6 +251,19 @@ Trang **Quản lý kho thuốc**:
 
 - Tìm kiếm, lọc đơn vị, phân trang
 - Thêm / sửa thuốc – dược liệu dùng khi kê đơn trong lần khám
+- **Phân loại kho**: Vị thuốc / Nguyên liệu / Thành phẩm / Vật tư tiêu hao. Vật tư ở đây là của phòng dược, không hiện khi kê đơn và khác với mục **Vật tư tiêu hao** dùng khi điều trị
+- **Tồn tối thiểu**: tổng tồn xuống tới mức này thì báo "Sắp hết hàng"
+
+### Quản lý kho dược
+
+**Menu:** Bán hàng → **Quản lý kho dược** (kho riêng từng cơ sở, theo cơ sở đang chọn)
+
+- Đầu trang: số đơn chưa làm, lô sắp hết hạn / hết hạn, mặt hàng sắp hết / hết hàng
+- **Nhập kho**: chọn phân loại, điền form rồi bấm Nhập kho; danh sách đã nhập ở bên dưới. Nhập nhầm thì xoá lô (khi chưa xuất) và nhập lại
+- **Tồn kho**: tồn từng lô và tổng tồn. Lô kiểm nghiệm "Không đạt" không tính vào tồn. "Sắp hết hạn" là còn 1 tháng tới HSD
+- **Nhiệt độ - độ ẩm**: ghi số đo; đạt khi ≤ 30°C và ≤ 75%
+- Tồn kho **chưa tự trừ** khi bốc thuốc
+- **Cảnh báo thiếu hàng** lúc báo đơn và trên phiếu dược: so lượng cần (số lượng vị × số thang) với tổng tồn lô đạt kiểm nghiệm, chưa hết HSD, tại cơ sở của phiếu. Không chặn báo đơn; vị kê tay (không gắn danh mục) không kiểm tra
 
 ---
 

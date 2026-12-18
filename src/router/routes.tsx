@@ -9,6 +9,7 @@ import MedicalRecords from "@/app/medical-records/components/MedicalRecords"
 import PatientCreatePage from "@/app/medical-records/components/PatientCreate/PatientCreatePage"
 import ReferrersPage from "@/app/medical-records/components/Referrers/ReferrersPage"
 import { MedicinesPage } from "@/app/medicines/components/MedicinesPage"
+import { InventoryPage } from "@/app/inventory/components/InventoryPage"
 import { PharmacyOrdersPage } from "@/app/pharmacy-orders/components/PharmacyOrdersPage"
 import { ConsultantQueuePage } from "@/app/consultant-queue/components/ConsultantQueuePage"
 import { RevenueKpiPage } from "@/app/revenue/components/RevenueKpiPage"
@@ -108,6 +109,7 @@ export const router = createBrowserRouter([
       },
       { path: urlPaths.consumables, element: <ConsumablesPage /> },
       { path: urlPaths.pharmacyOrders, element: <PharmacyOrdersPage /> },
+      { path: urlPaths.inventory, element: <InventoryPage /> },
       { path: urlPaths.consultantQueue, element: <ConsultantQueuePage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },

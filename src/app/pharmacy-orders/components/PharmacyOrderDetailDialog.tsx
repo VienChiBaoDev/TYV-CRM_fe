@@ -18,6 +18,7 @@ import type { PharmacyOrderDetail } from "../services/pharmacy-order-api"
 import { CancelPharmacyOrderDialog } from "./CancelPharmacyOrderDialog"
 import { PharmacyItemPanel } from "./PharmacyStepPanel"
 import { PharmacyOrderStatusBadge } from "./PharmacyOrderStatusBadge"
+import { StockWarningsBanner } from "./StockWarningsBanner"
 
 function ShippingAddressField({
   order,
@@ -159,6 +160,8 @@ export function PharmacyOrderDetailDialog({
             ) : null}
           </p>
         ) : null}
+
+        {isOpen ? <StockWarningsBanner warnings={order.stockWarnings} /> : null}
 
         {order.visitChangedAt && isOpen ? (
           <div

@@ -39,7 +39,7 @@ export function useUpdateMedicineMutation() {
       queryClient.invalidateQueries({ queryKey: medicineKeys.all })
       toast.success("Đã cập nhật thuốc.")
     },
-    onError: () => toast.error("Không thể cập nhật thuốc."),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 }
 

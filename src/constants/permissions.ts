@@ -31,6 +31,8 @@ export const PERMISSIONS = {
   PHARMACY_REPORT: "pharmacy:report",
   PHARMACY_READ: "pharmacy:read",
   PHARMACY_FULFILL: "pharmacy:fulfill",
+  INVENTORY_READ: "inventory:read",
+  INVENTORY_WRITE: "inventory:write",
   SETTINGS_ROOMS: "settings:rooms",
   SETTINGS_PROCESSING_FEES: "settings:processing-fees",
   REVENUE_READ: "revenue:read",
@@ -110,6 +112,11 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn cho dược sĩ" },
       { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói" },
       { code: PERMISSIONS.PHARMACY_FULFILL, label: "Thực hiện các bước xử lý đơn" },
+      { code: PERMISSIONS.INVENTORY_READ, label: "Xem kho dược" },
+      {
+        code: PERMISSIONS.INVENTORY_WRITE,
+        label: "Nhập kho dược / ghi nhiệt độ - độ ẩm",
+      },
     ],
   },
   {
@@ -202,6 +209,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
     PERMISSIONS.FORMULAS_READ,
     PERMISSIONS.CONSUMABLES_READ,
     PERMISSIONS.PHARMACY_READ,
+    PERMISSIONS.INVENTORY_READ,
     PERMISSIONS.SHIFTS_READ,
     PERMISSIONS.SHIFTS_WRITE,
   ],
@@ -211,6 +219,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
   PHARMACIST: [
     PERMISSIONS.PHARMACY_READ,
     PERMISSIONS.PHARMACY_FULFILL,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_WRITE,
     PERMISSIONS.MEDICINES_READ,
     PERMISSIONS.FORMULAS_READ,
     PERMISSIONS.SHIFTS_READ,
