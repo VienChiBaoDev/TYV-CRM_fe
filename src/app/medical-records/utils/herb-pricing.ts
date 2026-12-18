@@ -32,6 +32,17 @@ function getUnitRatio(fromUnit: string, toUnit: string): number | null {
   return from && to ? to / from : null
 }
 
+/** Đổi SL kê sang đơn vị danh mục (tồn kho). Không đổi được thì giữ nguyên. */
+export function toCatalogQuantity(
+  quantity: number,
+  fromUnit: string | undefined,
+  catalogUnit: string
+): number {
+  if (!fromUnit || fromUnit === catalogUnit) return quantity
+  const ratio = getUnitRatio(catalogUnit, fromUnit)
+  return ratio != null ? quantity * ratio : quantity
+}
+
 interface BuildHerbOptions {
   decoctionOrder: HerbDecoctionOrder
   decoctionPrep?: string

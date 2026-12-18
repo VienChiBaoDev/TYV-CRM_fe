@@ -106,6 +106,24 @@ export async function fetchStock(params: InventoryParams) {
   return data
 }
 
+export interface MedicineStockAvailability {
+  medicineId: string
+  unit: string
+  available: number
+  expiredRemaining: number
+}
+
+export async function fetchMedicineAvailability(
+  clinicId: string,
+  medicineIds: string[]
+) {
+  const { data } = await httpService.get<MedicineStockAvailability[]>(
+    API_PATHS.inventory.availability,
+    { params: { clinicId, medicineIds: medicineIds.join(",") } }
+  )
+  return data
+}
+
 export async function fetchInventoryAlerts(clinicId: string) {
   const { data } = await httpService.get<InventoryAlerts>(
     API_PATHS.inventory.alerts,

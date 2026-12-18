@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query"
 import {
   fetchClimateLogs,
   fetchInventoryAlerts,
+  fetchMedicineAvailability,
   fetchStock,
   fetchStockLots,
   type InventoryParams,
@@ -23,6 +24,21 @@ export function stockQueryOptions(params: InventoryParams) {
   return queryOptions({
     queryKey: [...inventoryKeys.all, "stock", params],
     queryFn: () => fetchStock(params),
+  })
+}
+/**
+ * Lấy tồn kho của các vị theo danh sách ID vị trong cơ sở dữ liệu.
+ * */
+export function medicineAvailabilityQueryOptions(
+  clinicId: string,
+  medicineIds: string[]
+) {
+  const ids = [...medicineIds].sort()
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "availability", clinicId, ids],
+    queryFn: () => fetchMedicineAvailability(clinicId, ids),
+    enabled: Boolean(clinicId && ids.length),
+    staleTime: 15_000,
   })
 }
 

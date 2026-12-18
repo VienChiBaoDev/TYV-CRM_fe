@@ -1,3 +1,5 @@
+import { medicineAvailabilityQueryOptions } from "@/app/inventory/queries/inventory-query"
+import { fetchMedicineAvailability } from "@/app/inventory/services/inventory-api"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   DEFAULT_HERB_DECOCTION_ORDER,
@@ -23,6 +25,10 @@ import {
   normalizePreparationFee,
 } from "@/app/medical-records/utils/herb-pricing"
 import {
+  blockMessageForHerb,
+  blockMessagesForHerbs,
+} from "@/app/medical-records/utils/herb-stock-guard"
+import {
   getHerbWarnings,
   getMedicineNote,
 } from "@/app/medical-records/utils/herb-warnings"
@@ -44,7 +50,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useQueries, useQueryClient } from "@tanstack/react-query"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Info, TriangleAlert, X } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -58,6 +65,7 @@ const inputClassName =
 interface VisitPrescriptionBlockProps {
   index: number
   value: VisitPrescription
+  allPrescriptions: VisitPrescription[]
   canRemove: boolean
   onChange: (next: VisitPrescription) => void
   onRemove: () => void
@@ -68,11 +76,13 @@ interface VisitPrescriptionBlockProps {
 export function VisitPrescriptionBlock({
   index,
   value,
+  allPrescriptions,
   canRemove,
   onChange,
   onRemove,
   isPregnant = false,
 }: VisitPrescriptionBlockProps) {
+  const { activeClinicId } = useActiveClinic()
   const [isApplyingFormula, setIsApplyingFormula] = useState(false)
   const [selectedMedicine, setSelectedMedicine] = useState<Medicine | null>(
     null
@@ -147,17 +157,84 @@ export function VisitPrescriptionBlock({
   const draftWarnings =
     herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
 
+  // Kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
+  const { data: draftStock, isSuccess: stockReady } = useQuery({
+    ...medicineAvailabilityQueryOptions(
+      activeClinicId ?? "",
+      selectedMedicine ? [selectedMedicine.id] : []
+    ),
+  })
+  // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
+  const prescriptionsWithDraft = draftHerb
+    ? allPrescriptions.map((rx, i) =>
+        i === index ? { ...value, herbs: [...herbs, draftHerb] } : rx
+      )
+    : allPrescriptions
+  // Kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
+  const stockBlockMessage =
+    selectedMedicine && draftHerb && stockReady
+      ? blockMessageForHerb({
+          name: selectedMedicine.name,
+          medicineId: selectedMedicine.id,
+          prescriptions: prescriptionsWithDraft,
+          stock: draftStock.find(
+            (row) => row.medicineId === selectedMedicine.id
+          ),
+        })
+      : null
+  // Kiểm tra cơ sở trên thanh menu để kiểm tra kho trước khi thêm vị.
+  const assertClinicForStock = (): string | null => {
+    if (activeClinicId) return activeClinicId
+    toast.error("Chọn cơ sở trên thanh menu để kiểm tra kho trước khi thêm vị.")
+    return null
+  }
+
   const resetDraft = () => {
     setSelectedMedicine(null)
     setTempHerbQuantity("")
     setTempHerbDecoctionOrder(DEFAULT_HERB_DECOCTION_ORDER)
     setTempHerbNote("")
   }
-
+  // Áp dụng công thức mẫu và kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
   const handleApplyFormula = async (formula: PrescriptionFormula) => {
+    const clinicId = assertClinicForStock()
+    if (!clinicId) return
     setIsApplyingFormula(true)
     try {
       const applied = await applyFormulaToVisit(formula)
+      const medicineIds = [
+        ...new Set(
+          applied.herbs.flatMap((herb) =>
+            herb.medicineId ? [herb.medicineId] : []
+          )
+        ),
+      ]
+      if (medicineIds.length > 0) {
+        const stockRows = await fetchMedicineAvailability(clinicId, medicineIds)
+        const stockById = new Map(stockRows.map((row) => [row.medicineId, row]))
+        const nextPrescriptions = allPrescriptions.map((rx, i) =>
+          i === index
+            ? {
+                ...value,
+                formula: applied.prescriptionFormula,
+                dosage: applied.prescriptionDosage,
+                herbs: applied.herbs,
+              }
+            : rx
+        )
+        const blocked = blockMessagesForHerbs(
+          applied.herbs,
+          nextPrescriptions,
+          stockById
+        )
+        if (blocked.length > 0) {
+          toast.error(blocked[0], {
+            description: blocked.slice(1).join("\n") || undefined,
+            duration: 8000,
+          })
+          return
+        }
+      }
       onChange({
         formula: applied.prescriptionFormula,
         dosage: applied.prescriptionDosage,
@@ -170,12 +247,34 @@ export function VisitPrescriptionBlock({
     }
   }
 
-  const addHerb = () => {
-    if (!draftHerb) return
+  // Thêm vị và kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
+  const addHerb = async () => {
+    if (!draftHerb || !selectedMedicine) return
+    const clinicId = assertClinicForStock()
+    if (!clinicId) return
+    try {
+      const stockRows = await queryClient.fetchQuery(
+        medicineAvailabilityQueryOptions(clinicId, [selectedMedicine.id])
+      )
+      const message = blockMessageForHerb({
+        name: selectedMedicine.name,
+        medicineId: selectedMedicine.id,
+        prescriptions: prescriptionsWithDraft,
+        stock: stockRows.find((row) => row.medicineId === selectedMedicine.id),
+      })
+      if (message) {
+        toast.error(message)
+        return
+      }
+    } catch {
+      toast.error("Không kiểm tra được tồn kho. Thử lại sau.")
+      return
+    }
     onChange({ ...value, herbs: [...herbs, draftHerb] })
     resetDraft()
   }
 
+  // Xóa vị và kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi xóa vị.
   const removeHerb = (herbIndex: number) => {
     onChange({
       ...value,
@@ -374,8 +473,10 @@ export function VisitPrescriptionBlock({
 
             <button
               type="button"
-              onClick={addHerb}
-              disabled={!canAddHerb}
+              onClick={() => {
+                void addHerb()
+              }}
+              disabled={!canAddHerb || Boolean(stockBlockMessage)}
               className="h-8 cursor-pointer rounded-lg bg-primary px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 md:col-span-3 xl:col-span-1"
             >
               Thêm vị
@@ -413,6 +514,16 @@ export function VisitPrescriptionBlock({
             {draftWarnings.join(" · ")}
           </p>
         )}
+
+        {stockBlockMessage ? (
+          <p
+            role="alert"
+            className="mb-3 flex items-start gap-1 text-[11px] font-semibold text-red-600"
+          >
+            <TriangleAlert className="mt-px size-3.5 shrink-0" />
+            {stockBlockMessage}
+          </p>
+        ) : null}
 
         {herbs.length > 0 ? (
           <div className="overflow-hidden rounded-lg border border-slate-200">

@@ -10,6 +10,7 @@ import type {
 } from "@/app/medical-records/interfaces/types"
 import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
 import { CancelPharmacyOrderDialog } from "@/app/pharmacy-orders/components/CancelPharmacyOrderDialog"
+import { StockWarningsBanner } from "@/app/pharmacy-orders/components/StockWarningsBanner"
 import { PHARMACY_STEP_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-steps"
 import {
   useCancelPharmacyOrderForVisitMutation,
@@ -335,6 +336,9 @@ export default function VisitDetails() {
                               Đơn đã sửa sau khi báo — chờ phòng dược xem lại.
                             </p>
                           ) : null}
+                          <StockWarningsBanner
+                            warnings={activePharmacyOrder.stockWarnings}
+                          />
                           {activePharmacyOrder.status !== "SHIPPED" ? (
                             <Button
                               type="button"

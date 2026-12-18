@@ -162,6 +162,7 @@ const API_PATHS = {
     lots: "/inventory/lots",
     lot: (id: string) => `/inventory/lots/${id}`,
     stock: "/inventory/stock",
+    availability: "/inventory/availability",
     alerts: "/inventory/alerts",
     climateLogs: "/inventory/climate-logs",
   },

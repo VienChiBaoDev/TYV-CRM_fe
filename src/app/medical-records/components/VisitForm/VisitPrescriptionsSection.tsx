@@ -54,6 +54,7 @@ export function VisitPrescriptionsSection({
             key={index}
             index={index}
             value={prescription}
+            allPrescriptions={prescriptions}
             canRemove={prescriptions.length > 1}
             isPregnant={isPregnant}
             onChange={(next) =>

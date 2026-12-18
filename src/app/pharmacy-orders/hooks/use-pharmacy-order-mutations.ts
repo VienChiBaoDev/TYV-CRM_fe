@@ -15,6 +15,7 @@ import {
   updatePharmacyOrderAddress,
 } from "../services/pharmacy-order-api"
 import type { PharmacyOrderDetail } from "../services/pharmacy-order-api"
+import { formatStockWarning } from "../utils/format-stock-warning"
 
 // Báo/huỷ phiếu dược tạo/huỷ dòng tiền thuốc bên Thanh toán
 function invalidateBilling(queryClient: ReturnType<typeof useQueryClient>) {
@@ -37,7 +38,7 @@ export function useReportPharmacyOrderMutation() {
       note?: string
       address?: string
     }) => reportPharmacyOrder(patientId, visitId, { note, address }),
-    onSuccess: (_, variables) => {
+    onSuccess: (data, variables) => {
       // BE có thể vừa lưu địa chỉ vào hồ sơ bệnh nhân
       void queryClient.invalidateQueries({
         queryKey: medicalRecordKeys.detail(variables.patientId),
@@ -50,7 +51,15 @@ export function useReportPharmacyOrderMutation() {
       })
       void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
       invalidateBilling(queryClient)
-      toast.success("Đã báo đơn cho dược sĩ.")
+      const warnings = data.stockWarnings ?? []
+      if (warnings.length > 0) {
+        toast.warning("Đã báo đơn — kho chưa đủ một số vị", {
+          description: warnings.map(formatStockWarning).join(" · "),
+          duration: 8000,
+        })
+      } else {
+        toast.success("Đã báo đơn cho dược sĩ.")
+      }
     },
     onError: (error) =>
       toast.error(getApiErrorMessage(error) || "Không thể báo đơn."),

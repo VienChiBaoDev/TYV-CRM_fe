@@ -111,6 +111,8 @@ Mở từ danh sách khách hàng. Trang gồm thông tin tổng quan và các t
 
 - Xem timeline các lần khám
 - Xem/sửa: sinh hiệu (HA, mạch), triệu chứng, mạch chẩn, đơn thuốc & dược liệu, ảnh lâm sàng
+- **Báo đơn cho dược sĩ**: tạo phiếu đóng gói; nếu kho chưa đủ vị thì cảnh báo (vẫn báo được)
+- **Thêm vị**: chặn nếu kho cơ sở không đủ (hết hàng, không đủ số lượng, hoặc lô đã hết hạn dùng)
 - Trạng thái lần khám: Khám đầu, Tái khám, Online, Cần TD, Kế hoạch
 - Chế độ: Online / Trực tiếp
 - Cách sắc thuốc: Sắc trước / thường / sau; Sắc sẵn / Không sắc
@@ -261,6 +263,7 @@ Trang **Quản lý kho thuốc**:
 - **Tồn kho**: tồn từng lô và tổng tồn. Lô kiểm nghiệm "Không đạt" không tính vào tồn. "Sắp hết hạn" là còn 1 tháng tới HSD
 - **Nhiệt độ - độ ẩm**: ghi số đo; đạt khi ≤ 30°C và ≤ 75%
 - Tồn kho **chưa tự trừ** khi bốc thuốc
+- **Cảnh báo thiếu hàng** lúc báo đơn và trên phiếu dược: so lượng cần (số lượng vị × số thang) với tổng tồn lô đạt kiểm nghiệm, chưa hết HSD, tại cơ sở của phiếu. Không chặn báo đơn; vị kê tay (không gắn danh mục) không kiểm tra
 
 ---
 
