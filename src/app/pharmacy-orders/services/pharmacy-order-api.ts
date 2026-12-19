@@ -2,6 +2,7 @@ import API_PATHS from "@/constants/apiPaths"
 import httpService from "@/services/httpService"
 import type { PaginatedResponse } from "@/types/pagination"
 import type { PharmacyOrderStatus } from "../constants/pharmacy-order-status"
+import type { HerbLot } from "@/app/medical-records/interfaces/types"
 import type {
   PharmacyStepCode,
   PharmacyStepState,
@@ -26,8 +27,17 @@ export interface PharmacyStepResult {
   images: { id: string; imageUrl: string }[]
 }
 
+export interface PackedLotLine {
+  medicineId: string
+  name: string
+  unit: string
+  lotNumber: string
+  quantity: number
+}
+
 export interface PharmacyItemDetail extends PharmacyItemProgress {
   completedAt: string | null
+  packedLots?: PackedLotLine[]
   steps: {
     code: PharmacyStepCode
     state: PharmacyStepState
@@ -65,6 +75,7 @@ export interface StockWarning {
 
 export interface PharmacyOrderDetail
   extends Omit<PharmacyOrderListItem, "progress"> {
+  clinicId: string
   note: string | null
   items: PharmacyItemDetail[]
   stockWarnings?: StockWarning[]
@@ -99,6 +110,7 @@ export interface PharmacyOrderDetail
         lineTotal?: number | null
         decoctionOrder?: string | null
         decoctionPrep?: string | null
+        lots?: HerbLot[]
       }>
     }>
   }
@@ -175,11 +187,19 @@ export async function cancelPharmacyOrder(
 export async function submitPharmacyStep(
   id: string,
   itemId: string,
-  body: { performerIds: string[]; note?: string; files: File[] }
+  body: {
+    performerIds: string[]
+    note?: string
+    files: File[]
+    lotPicks?: { herbIndex: number; lotIds: string[] }[]
+  }
 ): Promise<PharmacyOrderDetail> {
   const form = new FormData()
   body.performerIds.forEach((staffId) => form.append("performerIds", staffId))
   if (body.note) form.append("note", body.note)
+  if (body.lotPicks?.length) {
+    form.append("lotPicks", JSON.stringify(body.lotPicks))
+  }
   body.files.forEach((file) => form.append("files", file))
   const { data } = await httpService.post(
     API_PATHS.pharmacyOrders.submitStep(id, itemId),

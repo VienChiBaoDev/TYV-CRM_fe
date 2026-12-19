@@ -69,6 +69,8 @@ interface VisitHerbApiPayload {
   lineTotal?: number
   decoctionOrder?: string
   decoctionPrep?: string
+  lotId?: string
+  secondLotId?: string
 }
 
 interface FollowUpPlanApiPayload {
@@ -149,6 +151,8 @@ function mapHerbToApi(herb: Herb): VisitHerbApiPayload {
   if (lineTotal != null) payload.lineTotal = lineTotal
   if (herb.decoctionOrder) payload.decoctionOrder = herb.decoctionOrder
   if (herb.decoctionPrep) payload.decoctionPrep = herb.decoctionPrep
+  if (herb.lots?.[0]) payload.lotId = herb.lots[0].lotId
+  if (herb.lots?.[1]) payload.secondLotId = herb.lots[1].lotId
 
   return payload
 }

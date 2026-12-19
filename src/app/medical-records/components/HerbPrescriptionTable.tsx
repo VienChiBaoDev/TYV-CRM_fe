@@ -1,6 +1,7 @@
 import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-usage-method"
 import type { Herb } from "@/app/medical-records/interfaces/types"
+import { formatHerbLot } from "@/app/medical-records/utils/format-herb-lot"
 import {
   getHerbLineTotal,
   getHerbTotalQuantityLabel,
@@ -19,6 +20,23 @@ import { useCan } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { useQuery } from "@tanstack/react-query"
 import { Info } from "lucide-react"
+import { Fragment } from "react"
+
+/**
+ * Hiển thị các lô vị của vị.
+ * */
+export function HerbLotLines({ lots }: { lots?: Herb["lots"] }) {
+  if (!lots?.length) return null
+  return (
+    <span className="mt-0.5 block text-[10px] font-normal text-slate-500">
+      {lots.map((lot) => (
+        <span key={lot.lotId} className="block">
+          {formatHerbLot(lot)}
+        </span>
+      ))}
+    </span>
+  )
+}
 
 function HerbNote({ medicineId }: { medicineId: string }) {
   const canReadMedicines = useCan(PERMISSIONS.MEDICINES_READ)
@@ -45,6 +63,8 @@ interface HerbPrescriptionTableProps {
   emptyMessage?: string
   className?: string
   compact?: boolean
+  /** Thay dòng lô tĩnh — dược sĩ chọn lô lúc bốc */
+  belowName?: (herb: Herb, index: number) => React.ReactNode
 }
 
 export function HerbPrescriptionTable({
@@ -55,6 +75,7 @@ export function HerbPrescriptionTable({
   emptyMessage = "Chưa có chỉ định bốc thuốc.",
   className,
   compact = false,
+  belowName,
 }: HerbPrescriptionTableProps) {
   const { names: usageMethodNames } = useUsageMethods()
 
@@ -124,40 +145,51 @@ export function HerbPrescriptionTable({
           {herbs.map((herb, index) => {
             const lineTotal = getHerbLineTotal(herb)
 
+            const columnCount = compact ? 6 : 7
+
             return (
-              <tr
-                key={`${herb.medicineId ?? herb.name}-${index}`}
-                className="border-t border-slate-100"
-              >
-                <td className="px-2.5 py-2 font-medium text-slate-800">
-                  {herb.name}
-                  {herb.medicineId && <HerbNote medicineId={herb.medicineId} />}
-                </td>
-                <td className="px-2.5 py-2 text-right font-mono text-slate-700">
-                  {herb.quantity != null && herb.unit
-                    ? `${herb.quantity} ${herb.unit}`
-                    : herb.weight}
-                </td>
-                <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
-                  {getHerbTotalQuantityLabel(herb, doseCount)}
-                </td>
-                <td className="px-2.5 py-2 text-slate-600 sm:table-cell">
-                  {herb.decoctionOrder ?? "—"}
-                </td>
-                <td className="px-2.5 py-2 text-slate-600 sm:table-cell">
-                  {herb.decoctionPrep ?? "—"}
-                </td>
-                {!compact && (
-                  <td className="px-2.5 py-2 text-right text-slate-600 md:table-cell">
-                    {herb.unitPrice != null
-                      ? `${formatPrice(herb.unitPrice)} đ`
-                      : "—"}
+              <Fragment key={`${herb.medicineId ?? herb.name}-${index}`}>
+                <tr className="border-t border-slate-100">
+                  <td className="px-2.5 py-2 font-medium text-slate-800">
+                    {herb.name}
+                    {belowName ? null : <HerbLotLines lots={herb.lots} />}
+                    {herb.medicineId && (
+                      <HerbNote medicineId={herb.medicineId} />
+                    )}
                   </td>
-                )}
-                <td className="px-2.5 py-2 text-right font-semibold text-emerald-800">
-                  {lineTotal != null ? `${formatPrice(lineTotal)} đ` : "—"}
-                </td>
-              </tr>
+                  <td className="px-2.5 py-2 text-right font-mono text-slate-700">
+                    {herb.quantity != null && herb.unit
+                      ? `${herb.quantity} ${herb.unit}`
+                      : herb.weight}
+                  </td>
+                  <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                    {getHerbTotalQuantityLabel(herb, doseCount)}
+                  </td>
+                  <td className="px-2.5 py-2 text-slate-600 sm:table-cell">
+                    {herb.decoctionOrder ?? "—"}
+                  </td>
+                  <td className="px-2.5 py-2 text-slate-600 sm:table-cell">
+                    {herb.decoctionPrep ?? "—"}
+                  </td>
+                  {!compact && (
+                    <td className="px-2.5 py-2 text-right text-slate-600 md:table-cell">
+                      {herb.unitPrice != null
+                        ? `${formatPrice(herb.unitPrice)} đ`
+                        : "—"}
+                    </td>
+                  )}
+                  <td className="px-2.5 py-2 text-right font-semibold text-emerald-800">
+                    {lineTotal != null ? `${formatPrice(lineTotal)} đ` : "—"}
+                  </td>
+                </tr>
+                {belowName ? (
+                  <tr>
+                    <td colSpan={columnCount} className="px-2.5 pt-0 pb-2">
+                      {belowName(herb, index)}
+                    </td>
+                  </tr>
+                ) : null}
+              </Fragment>
             )
           })}
         </tbody>

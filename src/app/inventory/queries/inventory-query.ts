@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 
 import {
   fetchClimateLogs,
+  fetchDispensableLots,
   fetchInventoryAlerts,
   fetchMedicineAvailability,
   fetchStock,
@@ -38,6 +39,20 @@ export function medicineAvailabilityQueryOptions(
     queryKey: [...inventoryKeys.all, "availability", clinicId, ids],
     queryFn: () => fetchMedicineAvailability(clinicId, ids),
     enabled: Boolean(clinicId && ids.length),
+    staleTime: 15_000,
+  })
+}
+/**
+ * Lấy các lô vị có thể được phát hành cho vị trong cơ sở dữ liệu.
+ * */
+export function dispensableLotsQueryOptions(
+  clinicId: string,
+  medicineId: string
+) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "dispensable-lots", clinicId, medicineId],
+    queryFn: () => fetchDispensableLots(clinicId, medicineId),
+    enabled: Boolean(clinicId && medicineId),
     staleTime: 15_000,
   })
 }

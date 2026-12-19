@@ -113,6 +113,13 @@ export interface MedicalVisitApiResponse {
       readonly lineTotal: number | null
       readonly decoctionOrder: HerbDecoctionOrder | null
       readonly decoctionPrep: string | null
+      readonly lots?: ReadonlyArray<{
+        readonly lotId: string
+        readonly lotNumber: string
+        readonly remainingQuantity: number
+        readonly expiresAt: string | null
+        readonly unit: string
+      }>
     }>
   }>
   readonly clinicalImages: ReadonlyArray<{
@@ -199,6 +206,7 @@ function mapHerb(
     lineTotal: herb.lineTotal ?? undefined,
     decoctionOrder: herb.decoctionOrder ?? undefined,
     decoctionPrep: herb.decoctionPrep ?? undefined,
+    lots: herb.lots?.length ? [...herb.lots] : undefined,
   }
 }
 

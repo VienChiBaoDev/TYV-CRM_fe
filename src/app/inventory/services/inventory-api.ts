@@ -112,6 +112,30 @@ export interface MedicineStockAvailability {
   available: number
   expiredRemaining: number
 }
+/**
+ * Lô vị có thể được phát hành cho vị trong cơ sở dữ liệu.
+ * */
+export interface DispensableLot {
+  lotId: string
+  lotNumber: string
+  remainingQuantity: number
+  expiresAt: string | null
+  unit: string
+}
+
+/**
+ * Lấy các lô vị có thể được phát hành cho vị.
+ * */
+export async function fetchDispensableLots(
+  clinicId: string,
+  medicineId: string
+) {
+  const { data } = await httpService.get<DispensableLot[]>(
+    API_PATHS.inventory.dispensableLots,
+    { params: { clinicId, medicineId } }
+  )
+  return data
+}
 
 export async function fetchMedicineAvailability(
   clinicId: string,

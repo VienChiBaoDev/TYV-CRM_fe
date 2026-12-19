@@ -34,6 +34,7 @@ export function mapSnapshotHerbs(herbs: SnapshotPrescription["herbs"]): Herb[] {
     lineTotal: herb.lineTotal ?? undefined,
     decoctionOrder: toHerbDecoctionOrder(herb.decoctionOrder),
     decoctionPrep: herb.decoctionPrep ?? undefined,
+    lots: herb.lots?.length ? herb.lots : undefined,
   }))
 }
 
