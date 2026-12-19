@@ -53,9 +53,14 @@ export interface ClimateLog {
   passed: boolean
 }
 
+export type RemainingFilter = "IN_STOCK" | "OUT_OF_STOCK"
+
 export interface InventoryParams {
   clinicId: string
   kind?: MedicineKind
+  search?: string
+  remaining?: RemainingFilter
+  status?: StockStatus
   page?: number
   limit?: number
 }

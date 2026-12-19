@@ -8,8 +8,8 @@ import {
   type MedicineKind,
 } from "@/app/medicines/data/medicine-kinds"
 import { DataTable } from "@/components/data-table/data-table"
-import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
 import { PERMISSIONS } from "@/constants/permissions"
 import { formatIsoDateToVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
@@ -115,16 +115,27 @@ function createColumns(
 export function StockInTab({
   clinicId,
   kind,
+  search,
+  remaining,
 }: {
   clinicId: string
   kind?: MedicineKind
+  search?: string
+  remaining?: "IN_STOCK" | "OUT_OF_STOCK"
 }) {
   const canWrite = useCan(PERMISSIONS.INVENTORY_WRITE)
   const [page, setPage] = useState(1)
   const [lotToDelete, setLotToDelete] = useState<StockLot | null>(null)
   const deleteMutation = useDeleteStockLotMutation()
   const { data, isLoading, isError } = useQuery(
-    stockLotsQueryOptions({ clinicId, kind, page, limit: DEFAULT_LIMIT })
+    stockLotsQueryOptions({
+      clinicId,
+      kind,
+      search,
+      remaining,
+      page,
+      limit: DEFAULT_LIMIT,
+    })
   )
   const columns = useMemo(
     () => createColumns(canWrite ? setLotToDelete : null),

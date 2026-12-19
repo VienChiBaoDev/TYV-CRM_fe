@@ -190,14 +190,22 @@ function StocktakeForm({
 export function StocktakeTab({
   clinicId,
   kind,
+  search,
 }: {
   clinicId: string
   kind?: MedicineKind
+  search?: string
 }) {
   const canWrite = useCan(PERMISSIONS.INVENTORY_WRITE)
   const [page, setPage] = useState(1)
   const { data, isLoading, isError } = useQuery(
-    stocktakesQueryOptions({ clinicId, page, limit: DEFAULT_LIMIT })
+    stocktakesQueryOptions({
+      clinicId,
+      kind,
+      search,
+      page,
+      limit: DEFAULT_LIMIT,
+    })
   )
 
   return (

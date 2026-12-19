@@ -72,12 +72,16 @@ const columns: ColumnDef<StockRow>[] = [
 export function StockTab({
   clinicId,
   kind,
+  search,
+  status,
 }: {
   clinicId: string
   kind?: MedicineKind
+  search?: string
+  status?: StockStatus
 }) {
   const { data, isLoading, isError } = useQuery(
-    stockQueryOptions({ clinicId, kind })
+    stockQueryOptions({ clinicId, kind, search, status })
   )
   if (isError) {
     return <p className="text-sm text-red-600">Không tải được tồn kho.</p>
