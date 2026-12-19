@@ -7,6 +7,7 @@ import {
   fetchMedicineAvailability,
   fetchStock,
   fetchStockLots,
+  fetchLotTrace,
   fetchStocktakeLots,
   fetchStocktakes,
   type InventoryParams,
@@ -84,5 +85,14 @@ export function stocktakesQueryOptions(params: InventoryParams) {
   return queryOptions({
     queryKey: [...inventoryKeys.all, "stocktakes", params],
     queryFn: () => fetchStocktakes(params),
+  })
+}
+
+export function lotTraceQueryOptions(clinicId: string, lotNumber: string) {
+  const q = lotNumber.trim()
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "lot-trace", clinicId, q],
+    queryFn: () => fetchLotTrace(clinicId, q),
+    enabled: Boolean(clinicId && q),
   })
 }

@@ -15,7 +15,12 @@ import {
 } from "@/components/ui/select"
 import type { StockStatus } from "../services/inventory-api"
 
-export type InventoryTab = "stock-in" | "stock" | "stocktake" | "climate"
+export type InventoryTab =
+  | "stock-in"
+  | "stock"
+  | "stocktake"
+  | "trace"
+  | "climate"
 export type RemainingFilter = "ALL" | "IN_STOCK" | "OUT_OF_STOCK"
 export type StockStatusFilter = "ALL" | StockStatus
 
@@ -37,6 +42,7 @@ const SEARCH_PLACEHOLDER: Record<InventoryTab, string> = {
   "stock-in": "Tìm tên, số lô, nhà cung cấp, hoá đơn",
   stock: "Tìm tên hoặc số lô",
   stocktake: "Tìm tên, số lô, lý do, người kiểm kê",
+  trace: "",
   climate: "",
 }
 

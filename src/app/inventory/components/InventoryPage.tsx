@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { ClimateTab } from "./ClimateTab"
 import { InventoryAlerts } from "./InventoryAlerts"
+import { LotTraceTab } from "./LotTraceTab"
 import {
   InventoryFiltersBar,
   type InventoryFilters,
@@ -58,9 +59,10 @@ export function InventoryPage() {
             <TabsTrigger value="stock-in">Nhập kho</TabsTrigger>
             <TabsTrigger value="stock">Tồn kho</TabsTrigger>
             <TabsTrigger value="stocktake">Kiểm kê</TabsTrigger>
+            <TabsTrigger value="trace">Truy xuất</TabsTrigger>
             <TabsTrigger value="climate">Nhiệt độ - độ ẩm</TabsTrigger>
           </TabsList>
-          {tab !== "climate" ? (
+          {tab !== "climate" && tab !== "trace" ? (
             <InventoryFiltersBar
               tab={tab}
               filters={draftFilters}
@@ -94,6 +96,9 @@ export function InventoryPage() {
             kind={kind}
             search={search}
           />
+        </TabsContent>
+        <TabsContent value="trace">
+          <LotTraceTab key={activeClinicId} clinicId={activeClinicId} />
         </TabsContent>
         <TabsContent value="climate">
           <ClimateTab key={activeClinicId} clinicId={activeClinicId} />

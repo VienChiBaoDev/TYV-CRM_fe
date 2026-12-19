@@ -169,6 +169,7 @@ const API_PATHS = {
     climateLogs: "/inventory/climate-logs",
     stocktakeLots: "/inventory/stocktake-lots",
     stocktakes: "/inventory/stocktakes",
+    lotTrace: "/inventory/lot-trace",
   },
   revenue: {
     summary: "/revenue/summary",

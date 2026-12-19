@@ -222,3 +222,41 @@ export async function fetchStocktakes(params: InventoryParams) {
 export async function createStocktake(payload: CreateStocktakePayload) {
   await httpService.post(API_PATHS.inventory.stocktakes, payload)
 }
+
+export type LotTraceOrderStatus =
+  | "REPORTED"
+  | "PACKING"
+  | "PACKED"
+  | "SHIPPED"
+  | "CANCELLED"
+
+export interface LotTraceRecipient {
+  orderId: string
+  patientCode: string
+  fullName: string
+  phone: string
+  packedAt: string
+  quantity: number
+  unit: string
+  medicineName: string
+  formula: string
+  orderStatus: LotTraceOrderStatus
+}
+
+export interface LotTrace {
+  lotId: string
+  lotNumber: string
+  name: string
+  unit: string
+  expiresAt: string | null
+  remainingQuantity: number
+  recipients: LotTraceRecipient[]
+}
+
+export async function fetchLotTrace(clinicId: string, lotNumber: string) {
+  const { data } = await httpService.get<LotTrace[]>(
+    API_PATHS.inventory.lotTrace,
+    { params: { clinicId, lotNumber } }
+  )
+  return data
+}
