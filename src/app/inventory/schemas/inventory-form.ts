@@ -58,3 +58,15 @@ export const climateFormSchema = z.object({
 
 export type ClimateFormInput = z.input<typeof climateFormSchema>
 export type ClimateFormValues = z.output<typeof climateFormSchema>
+
+export const stocktakeFormSchema = z.object({
+  lotId: z.string().min(1, "Vui lòng chọn lô"),
+  actual: requiredNumber("Vui lòng nhập tồn thực tế").pipe(
+    z.number().min(0, "Tồn thực tế không được âm")
+  ),
+  reason: z.string().trim().min(1, "Vui lòng nhập lý do").max(500, "Tối đa 500 ký tự"),
+  performedById: z.string().min(1, "Vui lòng chọn người kiểm kê"),
+})
+
+export type StocktakeFormInput = z.input<typeof stocktakeFormSchema>
+export type StocktakeFormValues = z.output<typeof stocktakeFormSchema>

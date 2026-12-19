@@ -6,6 +6,7 @@ import { inventoryKeys } from "../queries/inventory-query"
 import {
   createClimateLog,
   createStockLot,
+  createStocktake,
   deleteStockLot,
 } from "../services/inventory-api"
 
@@ -32,3 +33,6 @@ export const useDeleteStockLotMutation = () =>
 
 export const useCreateClimateLogMutation = () =>
   useInventoryMutation(createClimateLog, "Đã ghi nhiệt độ - độ ẩm.")
+
+export const useCreateStocktakeMutation = () =>
+  useInventoryMutation(createStocktake, "Đã ghi kiểm kê.")

@@ -5,6 +5,7 @@ import {
   normalizeDoseCount,
   toCatalogQuantity,
 } from "@/app/medical-records/utils/herb-pricing"
+import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 
 export interface HerbLotPickState {
@@ -19,18 +20,19 @@ export function PackHerbLots({
   doseCount,
   value,
   onChange,
+  onReady,
 }: {
   clinicId: string
   herb: Herb
   doseCount: number
   value: HerbLotPickState
   onChange: (next: HerbLotPickState) => void
+  onReady: (ready: boolean) => void
 }) {
   const medicineId = herb.medicineId ?? ""
   const { data, isLoading, isError } = useQuery({
     ...dispensableLotsQueryOptions(clinicId, medicineId),
   })
-  if (!medicineId) return null
   const fromStock = data ?? []
   const known = new Set(fromStock.map((lot) => lot.lotId))
   const lots = [...(herb.lots ?? []).filter((lot) => !known.has(lot.lotId)), ...fromStock]
@@ -46,6 +48,15 @@ export function PackHerbLots({
   const primary = lots.find((lot) => lot.lotId === value.primary)
   const primaryShort = Boolean(primary && need > 0 && primary.remainingQuantity < need)
   const secondLots = lots.filter((lot) => lot.lotId !== value.primary)
+  const ready =
+    !isLoading &&
+    Boolean(value.primary) &&
+    (!primaryShort || Boolean(value.second))
+  useEffect(() => {
+    if (medicineId) onReady(ready)
+  }, [medicineId, onReady, ready])
+
+  if (!medicineId) return null
 
   return (
     <div className="flex flex-wrap items-end gap-2">

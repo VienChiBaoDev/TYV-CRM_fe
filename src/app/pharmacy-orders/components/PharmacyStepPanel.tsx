@@ -51,6 +51,7 @@ export function PharmacyItemPanel({
   const [overrides, setOverrides] = useState<Record<number, HerbLotPickState>>(
     {}
   )
+  const [lotGate, setLotGate] = useState<Record<number, boolean>>({})
 
   const step = item.steps[selected]
   const rx = order.snapshot.prescriptions[item.prescriptionIndex]
@@ -68,9 +69,7 @@ export function PharmacyItemPanel({
     : undefined
   const lotsReady =
     !pickingLots ||
-    herbs.every(
-      (herb, index) => !herb.medicineId || Boolean(pickAt(index).primary)
-    )
+    herbs.every((herb, index) => !herb.medicineId || lotGate[index] === true)
   const packed = item.packedLots ?? []
 
   return (
@@ -137,6 +136,13 @@ export function PharmacyItemPanel({
                           value={pickAt(index)}
                           onChange={(next) =>
                             setOverrides((prev) => ({ ...prev, [index]: next }))
+                          }
+                          onReady={(ready) =>
+                            setLotGate((prev) =>
+                              prev[index] === ready
+                                ? prev
+                                : { ...prev, [index]: ready }
+                            )
                           }
                         />
                       ) : null

@@ -12,6 +12,7 @@ import { ClimateTab } from "./ClimateTab"
 import { InventoryAlerts } from "./InventoryAlerts"
 import { StockInTab } from "./StockInTab"
 import { StockTab } from "./StockTab"
+import { StocktakeTab } from "./StocktakeTab"
 
 export function InventoryPage() {
   const { activeClinicId, activeClinic } = useActiveClinic()
@@ -35,6 +36,7 @@ export function InventoryPage() {
           <TabsList>
             <TabsTrigger value="stock-in">Nhập kho</TabsTrigger>
             <TabsTrigger value="stock">Tồn kho</TabsTrigger>
+            <TabsTrigger value="stocktake">Kiểm kê</TabsTrigger>
             <TabsTrigger value="climate">Nhiệt độ - độ ẩm</TabsTrigger>
           </TabsList>
           {tab !== "climate" ? (
@@ -60,6 +62,13 @@ export function InventoryPage() {
         </TabsContent>
         <TabsContent value="stock">
           <StockTab clinicId={activeClinicId} kind={kind || undefined} />
+        </TabsContent>
+        <TabsContent value="stocktake">
+          <StocktakeTab
+            key={`${activeClinicId}-${kind}`}
+            clinicId={activeClinicId}
+            kind={kind || undefined}
+          />
         </TabsContent>
         <TabsContent value="climate">
           <ClimateTab key={activeClinicId} clinicId={activeClinicId} />

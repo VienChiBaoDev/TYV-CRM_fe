@@ -82,6 +82,36 @@ export interface CreateClimateLogPayload {
   measuredById: string
 }
 
+export interface StocktakeLot {
+  lotId: string
+  name: string
+  unit: string
+  lotNumber: string
+  remainingQuantity: number
+  passedInspection: boolean
+}
+
+export interface Stocktake {
+  id: string
+  createdAt: string
+  name: string
+  lotNumber: string
+  unit: string
+  theoretical: number
+  actual: number
+  difference: number
+  reason: string
+  performedByName: string
+}
+
+export interface CreateStocktakePayload {
+  clinicId: string
+  lotId: string
+  actual: number
+  reason: string
+  performedById: string
+}
+
 export async function fetchStockLots(params: InventoryParams) {
   const { data } = await httpService.get<PaginatedResponse<StockLot>>(
     API_PATHS.inventory.lots,
@@ -166,4 +196,24 @@ export async function fetchClimateLogs(params: InventoryParams) {
 
 export async function createClimateLog(payload: CreateClimateLogPayload) {
   await httpService.post(API_PATHS.inventory.climateLogs, payload)
+}
+
+export async function fetchStocktakeLots(params: InventoryParams) {
+  const { data } = await httpService.get<StocktakeLot[]>(
+    API_PATHS.inventory.stocktakeLots,
+    { params }
+  )
+  return data
+}
+
+export async function fetchStocktakes(params: InventoryParams) {
+  const { data } = await httpService.get<PaginatedResponse<Stocktake>>(
+    API_PATHS.inventory.stocktakes,
+    { params }
+  )
+  return data
+}
+
+export async function createStocktake(payload: CreateStocktakePayload) {
+  await httpService.post(API_PATHS.inventory.stocktakes, payload)
 }

@@ -7,6 +7,8 @@ import {
   fetchMedicineAvailability,
   fetchStock,
   fetchStockLots,
+  fetchStocktakeLots,
+  fetchStocktakes,
   type InventoryParams,
 } from "../services/inventory-api"
 
@@ -68,5 +70,19 @@ export function climateLogsQueryOptions(params: InventoryParams) {
   return queryOptions({
     queryKey: [...inventoryKeys.all, "climate", params],
     queryFn: () => fetchClimateLogs(params),
+  })
+}
+
+export function stocktakeLotsQueryOptions(params: InventoryParams) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "stocktake-lots", params],
+    queryFn: () => fetchStocktakeLots(params),
+  })
+}
+
+export function stocktakesQueryOptions(params: InventoryParams) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "stocktakes", params],
+    queryFn: () => fetchStocktakes(params),
   })
 }
