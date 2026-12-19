@@ -140,7 +140,8 @@ const API_PATHS = {
 
   visitIndications: {
     pending: "/visit-indications/pending",
-    decline: (visitId: string) => `/visit-indications/visits/${visitId}/decline`,
+    decline: (visitId: string) =>
+      `/visit-indications/visits/${visitId}/decline`,
   },
   treatmentSchedule: {
     upcoming: "/treatment-sessions/upcoming",
@@ -163,8 +164,12 @@ const API_PATHS = {
     lot: (id: string) => `/inventory/lots/${id}`,
     stock: "/inventory/stock",
     availability: "/inventory/availability",
+    dispensableLots: "/inventory/dispensable-lots",
     alerts: "/inventory/alerts",
     climateLogs: "/inventory/climate-logs",
+    stocktakeLots: "/inventory/stocktake-lots",
+    stocktakes: "/inventory/stocktakes",
+    lotTrace: "/inventory/lot-trace",
   },
   revenue: {
     summary: "/revenue/summary",

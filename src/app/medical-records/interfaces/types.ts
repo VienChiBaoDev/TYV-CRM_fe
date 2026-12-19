@@ -1,6 +1,15 @@
 import type { HerbDecoctionOrder } from "@/app/medical-records/constants/herb-decoction"
 import type { HerbUsageMethod } from "@/app/medical-records/constants/herb-usage-method"
 
+/** Lô bác sĩ chọn khi kê. Tối đa 2: lô chính và lô nối khi lô chính không đủ. */
+export interface HerbLot {
+  lotId: string
+  lotNumber: string
+  remainingQuantity: number
+  expiresAt: string | null
+  unit: string
+}
+
 export interface Herb {
   name: string
   weight: string
@@ -12,6 +21,7 @@ export interface Herb {
   decoctionOrder?: HerbDecoctionOrder
   /** Ghi chú vị thuốc — lưu DB cột `decoction_prep` */
   decoctionPrep?: string
+  lots?: HerbLot[]
 }
 
 export type ClinicalImageCategory =

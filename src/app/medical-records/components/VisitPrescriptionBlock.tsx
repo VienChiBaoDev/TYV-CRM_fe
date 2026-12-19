@@ -1,5 +1,10 @@
-import { medicineAvailabilityQueryOptions } from "@/app/inventory/queries/inventory-query"
+import {
+  dispensableLotsQueryOptions,
+  medicineAvailabilityQueryOptions,
+} from "@/app/inventory/queries/inventory-query"
 import { fetchMedicineAvailability } from "@/app/inventory/services/inventory-api"
+import { HerbLotLines } from "@/app/medical-records/components/HerbPrescriptionTable"
+import { LotSelect } from "@/app/medical-records/components/LotSelect"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
 import {
   DEFAULT_HERB_DECOCTION_ORDER,
@@ -23,6 +28,7 @@ import {
   hasPricedHerbs,
   normalizeDoseCount,
   normalizePreparationFee,
+  toCatalogQuantity,
 } from "@/app/medical-records/utils/herb-pricing"
 import {
   blockMessageForHerb,
@@ -92,6 +98,8 @@ export function VisitPrescriptionBlock({
   const [tempHerbDecoctionOrder, setTempHerbDecoctionOrder] =
     useState<HerbDecoctionOrder>(DEFAULT_HERB_DECOCTION_ORDER)
   const [tempHerbNote, setTempHerbNote] = useState("")
+  const [primaryLotId, setPrimaryLotId] = useState("")
+  const [secondLotId, setSecondLotId] = useState("")
 
   const usageMethods = useUsageMethods()
   const feeOf = (method: HerbUsageMethod): number => usageMethods.feeOf(method)
@@ -114,6 +122,34 @@ export function VisitPrescriptionBlock({
     : []
   const herbsSubtotal = getPrescriptionHerbsTotal(herbs)
   const doseCount = normalizeDoseCount(value.doseCount)
+  const {
+    data: dispensableLots,
+    isLoading: lotsLoading,
+    isError: lotsError,
+  } = useQuery({
+    ...dispensableLotsQueryOptions(
+      activeClinicId ?? "",
+      selectedMedicine?.id ?? ""
+    ),
+  })
+  const lots = dispensableLots ?? []
+  const catalogNeed =
+    selectedMedicine && canAddHerb
+      ? Math.round(
+          toCatalogQuantity(
+            quantityNumber,
+            tempHerbUnit || selectedMedicine.unit,
+            selectedMedicine.unit
+          ) *
+            doseCount *
+            1000
+        ) / 1000
+      : 0
+  const primaryLot = lots.find((lot) => lot.lotId === primaryLotId)
+  const primaryShort = Boolean(
+    primaryLot && catalogNeed > 0 && primaryLot.remainingQuantity < catalogNeed
+  )
+  const secondLots = lots.filter((lot) => lot.lotId !== primaryLotId)
   const usageMethod = value.usageMethod ?? DEFAULT_HERB_USAGE_METHOD
   // Cách dùng đang bật; giữ thêm cách dùng của đơn này dù đã tắt / bị xóa để ô chọn không trống
   const usageMethodOptions = [
@@ -194,6 +230,8 @@ export function VisitPrescriptionBlock({
     setTempHerbQuantity("")
     setTempHerbDecoctionOrder(DEFAULT_HERB_DECOCTION_ORDER)
     setTempHerbNote("")
+    setPrimaryLotId("")
+    setSecondLotId("")
   }
   // Áp dụng công thức mẫu và kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
   const handleApplyFormula = async (formula: PrescriptionFormula) => {
@@ -270,7 +308,17 @@ export function VisitPrescriptionBlock({
       toast.error("Không kiểm tra được tồn kho. Thử lại sau.")
       return
     }
-    onChange({ ...value, herbs: [...herbs, draftHerb] })
+    const secondLot = primaryShort
+      ? lots.find((lot) => lot.lotId === secondLotId)
+      : undefined
+    const picked = [primaryLot, secondLot].flatMap((lot) => (lot ? [lot] : []))
+    onChange({
+      ...value,
+      herbs: [
+        ...herbs,
+        { ...draftHerb, ...(picked.length > 0 ? { lots: picked } : {}) },
+      ],
+    })
     resetDraft()
   }
 
@@ -280,6 +328,16 @@ export function VisitPrescriptionBlock({
       ...value,
       herbs: herbs.filter((_, i) => i !== herbIndex),
     })
+  }
+
+  const setDoseCount = (raw: string) => {
+    if (raw === "") {
+      onChange({ ...value, doseCount: 1 })
+      return
+    }
+    const next = Math.floor(Number(raw))
+    if (!Number.isFinite(next) || next < 1) return
+    onChange({ ...value, doseCount: next })
   }
 
   return (
@@ -347,6 +405,8 @@ export function VisitPrescriptionBlock({
                 if (!medicineId) {
                   setSelectedMedicine(null)
                   setTempHerbQuantity("")
+                  setPrimaryLotId("")
+                  setSecondLotId("")
                 }
               }}
               onSelectMedicine={(medicine) => {
@@ -357,6 +417,8 @@ export function VisitPrescriptionBlock({
                 setSelectedMedicine(medicine)
                 setTempHerbUnit(getDefaultPrescribeUnit(medicine.unit))
                 if (!tempHerbQuantity) setTempHerbQuantity(1)
+                setPrimaryLotId("")
+                setSecondLotId("")
               }}
             />
           </div>
@@ -482,6 +544,55 @@ export function VisitPrescriptionBlock({
               Thêm vị
             </button>
           </div>
+
+          {selectedMedicine ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <LotSelect
+                label="Lô"
+                placeholder={
+                  !activeClinicId
+                    ? "Chọn cơ sở để xem lô"
+                    : lotsLoading
+                      ? "Đang tải lô..."
+                      : lotsError
+                        ? "Không tải được lô"
+                        : lots.length === 0
+                          ? "Không có lô còn hạn"
+                          : "Chọn lô"
+                }
+                lots={lots}
+                value={primaryLotId}
+                disabled={!activeClinicId || lots.length === 0}
+                onChange={(lotId) => {
+                  setPrimaryLotId(lotId)
+                  if (lotId === secondLotId) setSecondLotId("")
+                }}
+              />
+              {primaryShort ? (
+                <LotSelect
+                  label="Lô 2"
+                  placeholder={
+                    secondLots.length === 0
+                      ? "Không còn lô khác"
+                      : "Chọn lô nối"
+                  }
+                  lots={secondLots}
+                  value={secondLotId}
+                  disabled={secondLots.length === 0}
+                  onChange={setSecondLotId}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          {primaryShort && primaryLot ? (
+            <p className="text-[11px] font-medium text-amber-700">
+              Lô {primaryLot.lotNumber} còn{" "}
+              {primaryLot.remainingQuantity.toLocaleString("vi-VN")}{" "}
+              {primaryLot.unit}, dòng này cần{" "}
+              {catalogNeed.toLocaleString("vi-VN")} {primaryLot.unit}. Chọn thêm
+              lô 2.
+            </p>
+          ) : null}
         </div>
 
         {selectedMedicine && (
@@ -581,6 +692,7 @@ export function VisitPrescriptionBlock({
                             {note}
                           </span>
                         )}
+                        <HerbLotLines lots={herb.lots} />
                       </td>
                       <td className="px-2.5 py-2 text-right font-mono text-slate-700">
                         {herb.quantity != null && herb.unit
@@ -660,16 +772,7 @@ export function VisitPrescriptionBlock({
                         step={1}
                         aria-label="Tổng số thang"
                         value={doseCount}
-                        onChange={(e) => {
-                          const raw = e.target.value
-                          if (raw === "") {
-                            onChange({ ...value, doseCount: 1 })
-                            return
-                          }
-                          const next = Math.floor(Number(raw))
-                          if (!Number.isFinite(next) || next < 1) return
-                          onChange({ ...value, doseCount: next })
-                        }}
+                        onChange={(e) => setDoseCount(e.target.value)}
                         className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
                       />
                     </td>
@@ -770,9 +873,28 @@ export function VisitPrescriptionBlock({
             </table>
           </div>
         ) : (
-          <p className="text-[10px] text-slate-400 italic">
-            Chưa kê vị thuốc nào cho bài thuốc này
-          </p>
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <p className="px-2.5 py-2 text-[10px] text-slate-400 italic">
+              Chưa kê vị thuốc nào cho bài thuốc này
+            </p>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/50 px-2.5 py-2">
+              <label
+                htmlFor={`dose-count-empty-${index}`}
+                className="text-[10px] font-bold text-slate-600 uppercase"
+              >
+                Tổng thang
+              </label>
+              <input
+                id={`dose-count-empty-${index}`}
+                type="number"
+                min={1}
+                step={1}
+                value={doseCount}
+                onChange={(e) => setDoseCount(e.target.value)}
+                className="border-slate-250 h-8 w-20 rounded-lg border px-2 text-right font-mono text-xs focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+              />
+            </div>
+          </div>
         )}
       </div>
     </div>

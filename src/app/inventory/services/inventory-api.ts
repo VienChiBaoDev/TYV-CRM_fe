@@ -53,9 +53,14 @@ export interface ClimateLog {
   passed: boolean
 }
 
+export type RemainingFilter = "IN_STOCK" | "OUT_OF_STOCK"
+
 export interface InventoryParams {
   clinicId: string
   kind?: MedicineKind
+  search?: string
+  remaining?: RemainingFilter
+  status?: StockStatus
   page?: number
   limit?: number
 }
@@ -80,6 +85,36 @@ export interface CreateClimateLogPayload {
   temperature: number
   humidity: number
   measuredById: string
+}
+
+export interface StocktakeLot {
+  lotId: string
+  name: string
+  unit: string
+  lotNumber: string
+  remainingQuantity: number
+  passedInspection: boolean
+}
+
+export interface Stocktake {
+  id: string
+  createdAt: string
+  name: string
+  lotNumber: string
+  unit: string
+  theoretical: number
+  actual: number
+  difference: number
+  reason: string
+  performedByName: string
+}
+
+export interface CreateStocktakePayload {
+  clinicId: string
+  lotId: string
+  actual: number
+  reason: string
+  performedById: string
 }
 
 export async function fetchStockLots(params: InventoryParams) {
@@ -112,6 +147,30 @@ export interface MedicineStockAvailability {
   available: number
   expiredRemaining: number
 }
+/**
+ * Lô vị có thể được phát hành cho vị trong cơ sở dữ liệu.
+ * */
+export interface DispensableLot {
+  lotId: string
+  lotNumber: string
+  remainingQuantity: number
+  expiresAt: string | null
+  unit: string
+}
+
+/**
+ * Lấy các lô vị có thể được phát hành cho vị.
+ * */
+export async function fetchDispensableLots(
+  clinicId: string,
+  medicineId: string
+) {
+  const { data } = await httpService.get<DispensableLot[]>(
+    API_PATHS.inventory.dispensableLots,
+    { params: { clinicId, medicineId } }
+  )
+  return data
+}
 
 export async function fetchMedicineAvailability(
   clinicId: string,
@@ -142,4 +201,67 @@ export async function fetchClimateLogs(params: InventoryParams) {
 
 export async function createClimateLog(payload: CreateClimateLogPayload) {
   await httpService.post(API_PATHS.inventory.climateLogs, payload)
+}
+
+export async function fetchStocktakeLots(params: InventoryParams) {
+  const { data } = await httpService.get<StocktakeLot[]>(
+    API_PATHS.inventory.stocktakeLots,
+    { params }
+  )
+  return data
+}
+
+export async function fetchStocktakes(params: InventoryParams) {
+  const { data } = await httpService.get<PaginatedResponse<Stocktake>>(
+    API_PATHS.inventory.stocktakes,
+    { params }
+  )
+  return data
+}
+
+export async function createStocktake(payload: CreateStocktakePayload) {
+  await httpService.post(API_PATHS.inventory.stocktakes, payload)
+}
+
+export type LotTraceOrderStatus =
+  | "REPORTED"
+  | "PACKING"
+  | "PACKED"
+  | "SHIPPED"
+  | "CANCELLED"
+
+export interface LotTraceRecipient {
+  orderId: string
+  patientCode: string
+  fullName: string
+  phone: string
+  packedAt: string
+  quantity: number
+  unit: string
+  medicineName: string
+  formula: string
+  orderStatus: LotTraceOrderStatus
+}
+
+export interface LotTrace {
+  lotId: string
+  lotNumber: string
+  name: string
+  unit: string
+  supplier: string | null
+  origin: string | null
+  invoiceNumber: string | null
+  receivedAt: string
+  expiresAt: string | null
+  remainingQuantity: number
+  statuses: StockStatus[]
+  recipients: LotTraceRecipient[]
+}
+
+export async function fetchLotTrace(clinicId: string, lotNumber: string) {
+  const { data } = await httpService.get<LotTrace[]>(
+    API_PATHS.inventory.lotTrace,
+    { params: { clinicId, lotNumber } }
+  )
+  return data
 }

@@ -5,6 +5,7 @@ import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-requ
 import { medicalRecordKeys } from "@/app/medical-records/queries/patient-medical-record-query"
 import { patientPaymentKeys } from "@/app/medical-records/queries/patient-payment-query"
 import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
+import { inventoryKeys } from "@/app/inventory/queries/inventory-query"
 import { pharmacyOrderKeys } from "../queries/pharmacy-order-query"
 import {
   acknowledgePharmacyOrderChange,
@@ -119,17 +120,26 @@ function usePharmacyOrderDetailMutation<TVars>(
 }
 
 export function useSubmitPharmacyStepMutation() {
-  return usePharmacyOrderDetailMutation(
-    (vars: {
-      id: string
-      itemId: string
-      performerIds: string[]
-      note?: string
-      files: File[]
-    }) => submitPharmacyStep(vars.id, vars.itemId, vars),
-    "Đã hoàn thành bước.",
-    "Không thể hoàn thành bước."
-  )
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (
+      vars: {
+        id: string
+        itemId: string
+        performerIds: string[]
+        note?: string
+        files: File[]
+        lotPicks?: { herbIndex: number; lotIds: string[] }[]
+      }
+    ) => submitPharmacyStep(vars.id, vars.itemId, vars),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: pharmacyOrderKeys.all })
+      void queryClient.invalidateQueries({ queryKey: inventoryKeys.all })
+      toast.success("Đã hoàn thành bước.")
+    },
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error) || "Không thể hoàn thành bước."),
+  })
 }
 
 export function useAcknowledgePharmacyOrderChangeMutation() {
