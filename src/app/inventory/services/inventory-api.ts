@@ -248,8 +248,13 @@ export interface LotTrace {
   lotNumber: string
   name: string
   unit: string
+  supplier: string | null
+  origin: string | null
+  invoiceNumber: string | null
+  receivedAt: string
   expiresAt: string | null
   remainingQuantity: number
+  statuses: StockStatus[]
   recipients: LotTraceRecipient[]
 }
 

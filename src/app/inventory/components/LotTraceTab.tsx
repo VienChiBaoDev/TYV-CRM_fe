@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Search } from "lucide-react"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 
 import { PHARMACY_ORDER_STATUS_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-order-status"
 import { DataTable } from "@/components/data-table/data-table"
@@ -9,9 +9,23 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatDatetimeVi, formatIsoDateToVi } from "@/lib/date-vi"
 import { lotTraceQueryOptions } from "../queries/inventory-query"
-import type { LotTrace, LotTraceRecipient } from "../services/inventory-api"
+import type {
+  LotTrace,
+  LotTraceRecipient,
+  StockStatus,
+} from "../services/inventory-api"
+import { StatusBadge } from "./StatusBadge"
 
 const formatNumber = (value: number) => value.toLocaleString("vi-VN")
+const dash = (value: string | null) => value?.trim() || "—"
+
+const STATUS: Record<StockStatus, { label: string; tone: "warning" | "danger" }> =
+  {
+    EXPIRED: { label: "Hết hạn", tone: "danger" },
+    EXPIRING: { label: "Sắp hết hạn", tone: "warning" },
+    OUT_OF_STOCK: { label: "Hết hàng", tone: "danger" },
+    LOW_STOCK: { label: "Sắp hết hàng", tone: "warning" },
+  }
 
 const columns: ColumnDef<LotTraceRecipient>[] = [
   { accessorKey: "patientCode", header: "Mã KH" },
@@ -38,15 +52,51 @@ const columns: ColumnDef<LotTraceRecipient>[] = [
 ]
 
 function LotBlock({ lot }: { lot: LotTrace }) {
+  const facts: { label: string; value: ReactNode }[] = [
+    { label: "Số lô", value: lot.lotNumber },
+    { label: "Tên", value: lot.name },
+    { label: "Nhà cung cấp", value: dash(lot.supplier) },
+    { label: "Xuất xứ", value: dash(lot.origin) },
+    { label: "Số hoá đơn", value: dash(lot.invoiceNumber) },
+    { label: "Ngày nhập", value: formatIsoDateToVi(lot.receivedAt) },
+    {
+      label: "HSD",
+      value: lot.expiresAt ? formatIsoDateToVi(lot.expiresAt) : "không HSD",
+    },
+    {
+      label: "Tồn kho",
+      value: `${formatNumber(lot.remainingQuantity)} ${lot.unit}`,
+    },
+    {
+      label: "Trạng thái",
+      value:
+        lot.statuses.length > 0 ? (
+          <span className="flex flex-wrap gap-1">
+            {lot.statuses.map((status) => (
+              <StatusBadge key={status} tone={STATUS[status].tone}>
+                {STATUS[status].label}
+              </StatusBadge>
+            ))}
+          </span>
+        ) : (
+          "—"
+        ),
+    },
+  ]
   return (
-    <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-      <h3 className="text-sm font-semibold text-slate-800">
-        {lot.name} · {lot.lotNumber}
-      </h3>
-      <p className="text-xs text-slate-600">
-        HSD {lot.expiresAt ? formatIsoDateToVi(lot.expiresAt) : "không HSD"} ·
-        còn {formatNumber(lot.remainingQuantity)} {lot.unit} ·{" "}
-        {lot.recipients.length} khách đã bốc
+    <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+      <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt className="text-[11px] font-medium text-slate-500">
+              {fact.label}
+            </dt>
+            <dd className="text-sm text-slate-800">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-slate-500">
+        {lot.recipients.length} khách đã bốc từ lô này
       </p>
       {lot.recipients.length === 0 ? (
         <p className="text-sm text-slate-500">Lô này chưa bốc cho khách nào.</p>
