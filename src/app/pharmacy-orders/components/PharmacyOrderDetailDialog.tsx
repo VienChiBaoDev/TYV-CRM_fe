@@ -2,13 +2,13 @@ import { getHerbUsageMethodLabel } from "@/app/medical-records/constants/herb-us
 import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Check, Pencil, TriangleAlert } from "lucide-react"
-import { useState } from "react"
+import { Textarea } from "@/components/ui/textarea"
 import { PERMISSIONS } from "@/constants/permissions"
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
+import { Check, Pencil, TriangleAlert } from "lucide-react"
+import { useState } from "react"
 import {
   useAcknowledgePharmacyOrderChangeMutation,
   useCancelPharmacyOrderMutation,
@@ -16,8 +16,8 @@ import {
 } from "../hooks/use-pharmacy-order-mutations"
 import type { PharmacyOrderDetail } from "../services/pharmacy-order-api"
 import { CancelPharmacyOrderDialog } from "./CancelPharmacyOrderDialog"
-import { PharmacyItemPanel } from "./PharmacyStepPanel"
 import { PharmacyOrderStatusBadge } from "./PharmacyOrderStatusBadge"
+import { PharmacyItemPanel } from "./PharmacyStepPanel"
 import { StockWarningsBanner } from "./StockWarningsBanner"
 
 function ShippingAddressField({
@@ -121,7 +121,7 @@ export function PharmacyOrderDetailDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={`Phiếu đóng gói · ${order.patientName}`}
+      title={`Đơn thuốc · ${order.patientName}`}
       description={`Lần khám ${order.visitNumber} · ${order.visitTitle}`}
       contentClassName="sm:max-w-6xl"
       footer={
@@ -153,7 +153,9 @@ export function PharmacyOrderDetailDialog({
         {order.status === "CANCELLED" ? (
           <p className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
             Đã hủy
-            {order.cancelledAt ? ` lúc ${formatDatetimeVi(order.cancelledAt)}` : ""}
+            {order.cancelledAt
+              ? ` lúc ${formatDatetimeVi(order.cancelledAt)}`
+              : ""}
             {order.cancelledByName ? ` · ${order.cancelledByName}` : ""}
             {order.cancelReason ? (
               <span className="mt-0.5 block">Lý do: {order.cancelReason}</span>
@@ -238,9 +240,15 @@ export function PharmacyOrderDetailDialog({
                 {order.items.map((item) => (
                   <TabsTrigger key={item.itemId} value={item.itemId}>
                     {item.formula} ·{" "}
-                    {getHerbUsageMethodLabel(item.usageMethod, usageMethods.names)}
+                    {getHerbUsageMethodLabel(
+                      item.usageMethod,
+                      usageMethods.names
+                    )}
                     {item.currentStep === null ? (
-                      <Check className="ml-1 h-3.5 w-3.5 text-emerald-600" aria-label="đã xong" />
+                      <Check
+                        className="ml-1 h-3.5 w-3.5 text-emerald-600"
+                        aria-label="đã xong"
+                      />
                     ) : null}
                   </TabsTrigger>
                 ))}
@@ -248,11 +256,18 @@ export function PharmacyOrderDetailDialog({
             ) : (
               <p className="text-xs font-semibold text-slate-600">
                 {order.items[0].formula} ·{" "}
-                {getHerbUsageMethodLabel(order.items[0].usageMethod, usageMethods.names)}
+                {getHerbUsageMethodLabel(
+                  order.items[0].usageMethod,
+                  usageMethods.names
+                )}
               </p>
             )}
             {order.items.map((item) => (
-              <TabsContent key={item.itemId} value={item.itemId} className="mt-3">
+              <TabsContent
+                key={item.itemId}
+                value={item.itemId}
+                className="mt-3"
+              >
                 <PharmacyItemPanel
                   key={`${item.itemId}-${item.currentStep}`}
                   order={order}

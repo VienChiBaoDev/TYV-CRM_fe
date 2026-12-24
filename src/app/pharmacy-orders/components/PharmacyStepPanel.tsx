@@ -110,7 +110,7 @@ export function PharmacyItemPanel({
         </section>
 
         {rx ? (
-          <section className="space-y-2">
+          <section className="min-w-0 space-y-2">
             <h4 className="text-sm font-bold text-amber-900">
               {item.formula}
               {rx.dosage ? (
@@ -125,11 +125,12 @@ export function PharmacyItemPanel({
               usageMethod={snapshotUsageMethod(rx)}
               preparationFee={rx.preparationFee}
               compact
-              belowName={
+              renderLotCell={
                 pickingLots
                   ? (herb, index) =>
                       herb.medicineId ? (
                         <PackHerbLots
+                          compact
                           clinicId={order.clinicId}
                           herb={herb}
                           doseCount={rx.doseCount}
@@ -145,19 +146,21 @@ export function PharmacyItemPanel({
                             )
                           }
                         />
-                      ) : null
+                      ) : (
+                        "—"
+                      )
                   : packed.length
                     ? (herb) => {
                         const lines = packed.filter(
                           (row) => row.medicineId === herb.medicineId
                         )
-                        if (!lines.length) return null
+                        if (!lines.length) return "—"
                         return (
-                          <span className="mt-0.5 block text-[10px] text-emerald-800">
+                          <span className="block text-[10px] text-emerald-800">
                             {lines
                               .map(
                                 (row) =>
-                                  `Đã trừ ${row.lotNumber}: ${row.quantity.toLocaleString("vi-VN")} ${row.unit}`
+                                  `${row.lotNumber}: ${row.quantity.toLocaleString("vi-VN")} ${row.unit}`
                               )
                               .join(" · ")}
                           </span>
