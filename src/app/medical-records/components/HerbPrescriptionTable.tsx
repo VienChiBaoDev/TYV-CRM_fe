@@ -63,7 +63,9 @@ interface HerbPrescriptionTableProps {
   emptyMessage?: string
   className?: string
   compact?: boolean
-  /** Thay dòng lô tĩnh — dược sĩ chọn lô lúc bốc */
+  /** Ô cột Lô (chọn lô / đã trừ) — thay dòng lô dưới tên. */
+  renderLotCell?: (herb: Herb, index: number) => React.ReactNode
+  /** Thay dòng lô tĩnh — ghi chú phụ dưới tên (khi không dùng renderLotCell). */
   belowName?: (herb: Herb, index: number) => React.ReactNode
 }
 
@@ -75,9 +77,15 @@ export function HerbPrescriptionTable({
   emptyMessage = "Chưa có chỉ định bốc thuốc.",
   className,
   compact = false,
+  renderLotCell,
   belowName,
 }: HerbPrescriptionTableProps) {
   const { names: usageMethodNames } = useUsageMethods()
+  const hasLotColumn = Boolean(renderLotCell)
+  const baseColumnCount = compact ? 6 : 7
+  const columnCount = baseColumnCount + (hasLotColumn ? 1 : 0)
+  const footerLabelColSpan = columnCount - 1
+  const showLotsUnderName = !belowName && !hasLotColumn
 
   if (herbs.length === 0) {
     return (
@@ -127,11 +135,16 @@ export function HerbPrescriptionTable({
         className
       )}
     >
-      <table className="w-full text-left text-xs">
+      <table className="w-full min-w-max text-left text-xs">
         <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase">
           <tr>
-            <th className="px-2.5 py-2">Thuốc</th>
-            <th className="px-2.5 py-2 text-right">SL</th>
+            <th className="min-w-[8rem] px-2.5 py-2 whitespace-nowrap">
+              Tên vị thuốc
+            </th>
+            {hasLotColumn ? (
+              <th className="px-2.5 py-2 whitespace-nowrap">Lô</th>
+            ) : null}
+            <th className="px-2.5 py-2 text-right whitespace-nowrap">SL</th>
             <th className="px-2.5 py-2 text-right">Tổng SL</th>
             <th className="px-2.5 py-2 sm:table-cell">Thứ tự sắc</th>
             <th className="px-2.5 py-2 sm:table-cell">Ghi chú</th>
@@ -145,19 +158,24 @@ export function HerbPrescriptionTable({
           {herbs.map((herb, index) => {
             const lineTotal = getHerbLineTotal(herb)
 
-            const columnCount = compact ? 6 : 7
-
             return (
               <Fragment key={`${herb.medicineId ?? herb.name}-${index}`}>
                 <tr className="border-t border-slate-100">
                   <td className="px-2.5 py-2 font-medium text-slate-800">
                     {herb.name}
-                    {belowName ? null : <HerbLotLines lots={herb.lots} />}
+                    {showLotsUnderName ? (
+                      <HerbLotLines lots={herb.lots} />
+                    ) : null}
                     {herb.medicineId && (
                       <HerbNote medicineId={herb.medicineId} />
                     )}
                   </td>
-                  <td className="px-2.5 py-2 text-right font-mono text-slate-700">
+                  {hasLotColumn ? (
+                    <td className="px-2.5 py-2 align-top">
+                      {renderLotCell?.(herb, index) ?? "—"}
+                    </td>
+                  ) : null}
+                  <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap text-slate-700">
                     {herb.quantity != null && herb.unit
                       ? `${herb.quantity} ${herb.unit}`
                       : herb.weight}
@@ -196,7 +214,7 @@ export function HerbPrescriptionTable({
         <tfoot>
           <tr className="border-t border-slate-200 bg-slate-50/80 whitespace-nowrap">
             <td
-              colSpan={compact ? 5 : 6}
+              colSpan={footerLabelColSpan}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thành tiền (1 thang)
@@ -207,7 +225,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
             <td
-              colSpan={compact ? 5 : 6}
+              colSpan={footerLabelColSpan}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thang
@@ -218,7 +236,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
             <td
-              colSpan={compact ? 5 : 6}
+              colSpan={footerLabelColSpan}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Sản phẩm
@@ -229,7 +247,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-100 bg-slate-50/50 whitespace-nowrap">
             <td
-              colSpan={compact ? 5 : 6}
+              colSpan={footerLabelColSpan}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Phí
@@ -240,7 +258,7 @@ export function HerbPrescriptionTable({
           </tr>
           <tr className="border-t border-slate-200 bg-emerald-50/60 whitespace-nowrap">
             <td
-              colSpan={compact ? 5 : 6}
+              colSpan={footerLabelColSpan}
               className="px-2.5 py-2 text-right text-[10px] font-bold text-slate-600 uppercase"
             >
               Tổng thanh toán
