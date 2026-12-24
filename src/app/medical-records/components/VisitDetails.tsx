@@ -1,5 +1,8 @@
 import { ClinicalImageZone } from "@/app/medical-records/components/ClinicalImageZone"
 import { HerbPrescriptionTable } from "@/app/medical-records/components/HerbPrescriptionTable"
+import { buildPrescriptionSlipData } from "@/app/medical-records/components/PrescriptionSlip/build-prescription-slip"
+import { PrescriptionSlipPrintSheet } from "@/app/medical-records/components/PrescriptionSlip/PrescriptionSlipDocument"
+import { usePrintPrescriptionSlip } from "@/app/medical-records/components/PrescriptionSlip/print-prescription-slip"
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
 import { CLINICAL_IMAGE_CATEGORY_LABELS } from "@/app/medical-records/constants/clinical-image"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
@@ -8,8 +11,8 @@ import type {
   VisitIndicationStatus,
   VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
-import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
 import { CancelPharmacyOrderDialog } from "@/app/pharmacy-orders/components/CancelPharmacyOrderDialog"
+import { PharmacyOrderStatusBadge } from "@/app/pharmacy-orders/components/PharmacyOrderStatusBadge"
 import { StockWarningsBanner } from "@/app/pharmacy-orders/components/StockWarningsBanner"
 import { PHARMACY_STEP_LABEL } from "@/app/pharmacy-orders/constants/pharmacy-steps"
 import {
@@ -18,11 +21,12 @@ import {
 } from "@/app/pharmacy-orders/hooks/use-pharmacy-order-mutations"
 import { activePharmacyOrderByVisitQueryOptions } from "@/app/pharmacy-orders/queries/pharmacy-order-query"
 import { SaveFormulaDialog } from "@/app/prescription-formulas/components/SaveFormulaDialog"
-import { DialogCommon } from "@/components/UiCustom/DialogCommon"
+import { useUsageMethods } from "@/app/settings/hooks/use-usage-methods"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { PERMISSIONS } from "@/constants/permissions"
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
@@ -36,6 +40,7 @@ import {
   Leaf,
   Loader2,
   Pill,
+  Printer,
   Stethoscope,
 } from "lucide-react"
 import { useMemo, useState } from "react"
@@ -81,6 +86,8 @@ export default function VisitDetails() {
   } = useMedicalRecordContext()
 
   const canReport = useCan(PERMISSIONS.PHARMACY_REPORT)
+  const { names: usageMethodNames } = useUsageMethods()
+  const { data: slipData, printSlip } = usePrintPrescriptionSlip()
   const hasHerbs = (activeVisit?.prescriptions ?? []).some(
     (rx) => rx.herbs.length > 0
   )
@@ -107,6 +114,7 @@ export default function VisitDetails() {
 
   return (
     <section className="relative" id="current-visit-details">
+      <PrescriptionSlipPrintSheet data={slipData} />
       <div className="relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white p-6 pl-6 shadow-xs lg:p-8 lg:pl-10">
         <div
           className={`absolute top-0 bottom-0 left-0 w-1.5 ${
@@ -273,14 +281,44 @@ export default function VisitDetails() {
                         </span>
                       )}
                     </div>
-                    <Button
-                      variant="default"
-                      size="sm"
-                      onClick={() => setSavingRx(rx)}
-                      disabled={rx.herbs.length === 0}
-                    >
-                      Lưu công thức
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          printSlip(
+                            buildPrescriptionSlipData({
+                              patientName: activePatient.name,
+                              nationalId: activePatient.nationalId,
+                              birthDate: activePatient.birthDate,
+                              gender: activePatient.gender,
+                              address: activePatient.address,
+                              phone: activePatient.phone,
+                              formula: rx.formula,
+                              dosage: rx.dosage,
+                              usageMethod: rx.usageMethod,
+                              usageMethodNames,
+                              doseCount: rx.doseCount,
+                              herbs: rx.herbs,
+                              doctorName: activeVisit.doctor,
+                              visitDate: activeVisit.date,
+                            })
+                          )
+                        }
+                        disabled={rx.herbs.length === 0}
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        In đơn thuốc
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => setSavingRx(rx)}
+                        disabled={rx.herbs.length === 0}
+                      >
+                        Lưu công thức
+                      </Button>
+                    </div>
                   </div>
                   <HerbPrescriptionTable
                     herbs={rx.herbs}
