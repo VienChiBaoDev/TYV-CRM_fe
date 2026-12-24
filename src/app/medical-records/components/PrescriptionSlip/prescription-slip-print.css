@@ -1,0 +1,182 @@
+/* Bản in gắn vào <body>: không hiện trên màn hình */
+#prescription-slip-print {
+  display: none;
+}
+
+.rx-slip {
+  box-sizing: border-box;
+  padding: 8mm 10mm;
+  border: 1px solid #000;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+.rx-slip .head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.rx-slip .logo {
+  width: 41px;
+  height: 57px;
+  object-fit: contain;
+}
+
+.rx-slip .clinic {
+  display: flex;
+  flex-direction: column;
+  font-size: 8.5pt;
+  color: #555;
+}
+
+.rx-slip .clinic b {
+  color: #1b5e32;
+  font-size: 9.5pt;
+}
+
+.rx-slip .clinic strong {
+  color: #1b5e32;
+  font-size: 14pt;
+  line-height: 1.1;
+}
+
+.rx-slip .title {
+  margin: 6px 0 12px;
+  text-align: center;
+  font-size: 18pt;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.rx-slip .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 5px 0;
+}
+
+.rx-slip .fill {
+  flex: 1;
+  min-width: 4em;
+  border-bottom: 1px dotted #333;
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.rx-slip .fill.short {
+  flex: 0 1 auto;
+  min-width: 10em;
+}
+
+.rx-slip .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.rx-slip .check i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+}
+
+.rx-slip .check i.on {
+  background: #000 !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rx-slip table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+.rx-slip th,
+.rx-slip td {
+  border: 1px solid #000;
+  padding: 5px 6px;
+  vertical-align: top;
+}
+
+.rx-slip th {
+  background: #f3f3f3 !important;
+  font-weight: 700;
+  text-align: center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rx-slip td.num {
+  width: 2.2em;
+  text-align: center;
+}
+
+.rx-slip td.qty {
+  width: 6.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rx-slip td.lot,
+.rx-slip td.order {
+  width: 8em;
+}
+
+.rx-slip .sign {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  break-inside: avoid;
+  text-align: center;
+}
+
+.rx-slip .sign > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  min-height: 90px;
+}
+
+.rx-slip .sign b {
+  font-size: 10.5pt;
+}
+
+.rx-slip .sign i {
+  color: #555;
+  font-size: 9pt;
+}
+
+.rx-slip .sign .when {
+  margin-bottom: 4px;
+  font-size: 10pt;
+}
+
+@media print {
+  body[data-printing="prescription-slip"] * {
+    visibility: hidden !important;
+  }
+
+  body[data-printing="prescription-slip"] #prescription-slip-print,
+  body[data-printing="prescription-slip"] #prescription-slip-print * {
+    visibility: visible !important;
+  }
+
+  body[data-printing="prescription-slip"] #prescription-slip-print {
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+  }
+}

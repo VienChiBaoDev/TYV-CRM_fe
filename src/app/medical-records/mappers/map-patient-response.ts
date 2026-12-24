@@ -304,6 +304,7 @@ export function mapPatientDetailToPatient(
     phone: response.phone,
     address: response.address ?? "",
     nationalId: response.nationalId ?? "",
+    birthDate: response.birthDate ?? undefined,
     tags: [...response.tags],
     dietRestrictions: [...response.dietRestrictions],
     specialNeeds: mapSpecialNeeds(response),

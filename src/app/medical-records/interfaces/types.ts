@@ -107,6 +107,8 @@ export interface Patient {
   address: string
   /** CCCD/CMND, rỗng nếu chưa có */
   nationalId?: string
+  /** ISO yyyy-MM-dd, chưa có thì không in ngày sinh */
+  birthDate?: string
   tags: string[]
   dietRestrictions: string[] // Kiêng
   specialNeeds: string[]
