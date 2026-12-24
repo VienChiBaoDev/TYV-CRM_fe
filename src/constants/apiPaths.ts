@@ -185,6 +185,8 @@ const API_PATHS = {
   patientVisits: {
     aiSuggest: (patientId: string) =>
       `/patients/${patientId}/visits/ai-suggest`,
+    examSlip: (patientId: string, visitId: string) =>
+      `/patients/${patientId}/visits/${visitId}/exam-slip`,
     pharmacyOrderActive: (patientId: string, visitId: string) =>
       `/patients/${patientId}/visits/${visitId}/pharmacy-orders/active`,
     pharmacyOrderReport: (patientId: string, visitId: string) =>

@@ -12,8 +12,6 @@ import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { ExamSlipPrintSheet } from "./ExamSlip/ExamSlipPrintSheet"
-import { printExamSlip } from "./ExamSlip/print-exam-slip"
 
 function Stat({
   label,
@@ -61,6 +59,12 @@ export default function PatientProfile() {
   /** Chuyển sang tab Bệnh án rồi in — form sẽ tự gọi window.print() khi tải xong */
   const handleExportBA = () => {
     setActiveTab(MEDICAL_RECORD_TABS.MEDICAL_CASE)
+    setPrintRequested(true)
+  }
+
+  /** Chuyển sang tab Phiếu khám bệnh rồi in — tab sẽ tự gọi window.print() khi tải xong phiếu */
+  const handlePrintExamSlip = () => {
+    setActiveTab(MEDICAL_RECORD_TABS.EXAM_SLIP)
     setPrintRequested(true)
   }
 
@@ -139,7 +143,7 @@ export default function PatientProfile() {
           <Button
             id="export-exam-slip-btn"
             variant="outline"
-            onClick={printExamSlip}
+            onClick={handlePrintExamSlip}
             className="h-9 gap-1.5 text-xs font-bold"
           >
             <ClipboardList className="h-4 w-4" />
@@ -229,8 +233,6 @@ export default function PatientProfile() {
           )}
         </div>
       )}
-
-      <ExamSlipPrintSheet patient={activePatient} visit={activeVisit} />
     </section>
   )
 }

@@ -1,52 +1,6 @@
-/* Bản in gắn vào <body>: không hiện trên màn hình */
-#exam-slip-print {
-  display: none;
-}
-
-@media print {
-  @page {
-    size: A4;
-    margin: 15mm 17mm;
-
-    @bottom-right {
-      content: "Trang " counter(page) "/" counter(pages);
-      font:
-        9px Arial,
-        sans-serif;
-      color: #808080;
-    }
-  }
-
-  /* Khi in phiếu, ẩn tờ bệnh án nếu đang mở để hai bản không in chồng nhau */
-  body[data-printing="exam-slip"] #medical-case-print {
-    display: none !important;
-  }
-
-  /* Bản xem trước trong tab cũng bỏ đi, tránh để lại trang trắng phía sau */
-  body[data-printing="exam-slip"] .exam-slip-preview {
-    display: none !important;
-  }
-
-  body[data-printing="exam-slip"] * {
-    visibility: hidden !important;
-  }
-
-  body[data-printing="exam-slip"] #exam-slip-print,
-  body[data-printing="exam-slip"] #exam-slip-print * {
-    visibility: visible !important;
-  }
-
-  body[data-printing="exam-slip"] #exam-slip-print {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-  }
-}
-
-/* Phiếu khám bệnh: dùng chung cho bản xem trước trong tab và bản in */
+/* Phiếu khám bệnh: sửa trực tiếp trên tờ trong tab, in ra đúng như trên màn hình */
 .exam-slip {
+  --slip-line: 20px;
   color: #000;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 10.5pt;
@@ -55,6 +9,74 @@
 
 .exam-slip p {
   margin: 3px 0;
+}
+
+/* Dòng có ô nhập giãn hết phần còn lại */
+.exam-slip .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+}
+
+/* Ô nhập một dòng: trông như dòng chấm điền tay */
+.exam-slip .slip-input {
+  min-width: 2em;
+  padding: 0 2px;
+  border: none;
+  border-bottom: 1px dotted #808080;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  outline: none;
+}
+
+.exam-slip .slip-input-grow {
+  flex: 1;
+}
+
+.exam-slip .slip-input.upper {
+  text-transform: uppercase;
+}
+
+/* Ô nhập nhiều dòng, kẻ sẵn từng dòng để viết tay nếu để trống */
+.exam-slip .slip-lines {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0 2px;
+  border: none;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--slip-line) - 1px),
+    #b0b0b0 calc(var(--slip-line) - 1px)
+  );
+  background-size: 100% var(--slip-line);
+  background-attachment: local;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: var(--slip-line);
+  outline: none;
+  resize: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.exam-slip .slip-input:hover,
+.exam-slip .slip-lines:hover {
+  background-color: #f0f9ff;
+}
+
+.exam-slip .slip-input:focus,
+.exam-slip .slip-lines:focus {
+  background-color: #eff6ff;
+}
+
+.exam-slip .slip-input:focus {
+  border-bottom: 1px solid #2563eb;
 }
 
 /* Đầu phiếu */
@@ -91,6 +113,11 @@
   line-height: 1.1;
 }
 
+.exam-slip .clinic .slip-input,
+.exam-slip .ids .slip-input {
+  color: #000;
+}
+
 .exam-slip .ids {
   display: flex;
   flex-direction: column;
@@ -108,6 +135,7 @@
   margin: 0;
   color: #1b5e32;
   font-size: 20pt;
+  font-weight: 700;
   letter-spacing: 1px;
 }
 
@@ -133,6 +161,7 @@
   background: #1b5e32 !important;
   color: #fff !important;
   font-size: 10.5pt;
+  font-weight: 700;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -141,27 +170,18 @@
   padding-left: 14px;
 }
 
-.exam-slip .dots {
-  color: #808080;
-}
-
-.exam-slip .fill {
-  font-weight: 600;
-}
-
-/* Dòng kẻ để viết tay, hoặc chứa nội dung đã điền */
-.exam-slip .line {
-  min-height: 19px;
-  border-bottom: 1px dotted #808080;
-  font-weight: 600;
-}
-
 /* Ô tick */
 .exam-slip .check {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-right: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .exam-slip .check i {
@@ -199,24 +219,14 @@
   print-color-adjust: exact;
 }
 
-.exam-slip .vitals td {
-  height: 20px;
-  font-weight: 600;
+.exam-slip .vitals .slip-input {
+  border-bottom: none;
+  text-align: center;
 }
 
 .exam-slip .vitals .unit td {
-  height: auto;
   color: #666;
   font-size: 8.5pt;
-  font-weight: 400;
-}
-
-/* Vị thuốc */
-.exam-slip .herbs {
-  columns: 3;
-  margin: 4px 0;
-  padding-left: 18px;
-  font-weight: 600;
 }
 
 /* Chữ ký */
@@ -244,4 +254,41 @@
   margin-top: 10px;
   color: #808080;
   font-size: 8.5pt;
+}
+
+@media print {
+  /* Khi đang mở tab phiếu, chỉ in tờ phiếu: ẩn sidebar, đầu trang, thanh tab và thanh công cụ */
+  body:has(.exam-slip-sheet) * {
+    visibility: hidden !important;
+  }
+
+  .exam-slip-sheet,
+  .exam-slip-sheet * {
+    visibility: visible !important;
+  }
+
+  /* Lề trang lấy theo @page chung (15mm 12mm), thêm 5mm hai bên cho đủ lề phiếu */
+  .exam-slip-sheet {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 5mm !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .exam-slip .slip-input,
+  .exam-slip .slip-lines {
+    background-color: transparent !important;
+  }
+
+  .exam-slip .slip-input:focus {
+    border-bottom: 1px dotted #808080;
+  }
+
+  .exam-slip h2 {
+    break-after: avoid;
+  }
 }
