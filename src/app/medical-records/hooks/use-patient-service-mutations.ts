@@ -1,6 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
+import {
+  mapPatientServiceFormToCreatePayload,
+  mapPatientServiceFormToUpdatePayload,
+} from "@/app/medical-records/mappers/map-patient-service-request"
+import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
+import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
+import type { PatientServiceFormValues } from "@/app/medical-records/schemas/patient-service-form"
 import {
   applyComboToPatient,
   cancelPatientService,
@@ -8,17 +16,9 @@ import {
   deletePatientService,
   updatePatientService,
 } from "@/app/medical-records/services/patient-service-api"
-import {
-  mapPatientServiceFormToCreatePayload,
-  mapPatientServiceFormToUpdatePayload,
-} from "@/app/medical-records/mappers/map-patient-service-request"
-import { patientServiceKeys } from "@/app/medical-records/queries/patient-service-query"
-import type { PatientServiceFormValues } from "@/app/medical-records/schemas/patient-service-form"
-import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
-import { patientPaymentKeys } from "../queries/patient-payment-query"
-import { medicalRecordKeys } from "../queries/patient-medical-record-query"
-import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
 import type { QueryClient } from "@tanstack/react-query"
+import { medicalRecordKeys } from "../queries/patient-medical-record-query"
+import { patientPaymentKeys } from "../queries/patient-payment-query"
 
 /** Chốt chỉ định: làm mới hàng chờ và trạng thái chỉ định trong lần khám */
 function invalidateIndications(queryClient: QueryClient, patientId: string) {
@@ -27,7 +27,15 @@ function invalidateIndications(queryClient: QueryClient, patientId: string) {
     queryKey: medicalRecordKeys.detail(patientId),
   })
 }
+/** Lấy ID của bác sĩ điều trị từ form. */
+function assignedDoctorIdsFromForm(
+  items: PatientServiceFormValues[]
+): string[] | undefined {
+  const ids = items[0]?.treatingDoctorIds?.filter(Boolean) ?? []
+  return ids.length > 0 ? ids : undefined
+}
 
+/** Thêm một hoặc nhiều dịch vụ lẻ; BE ghi cùng một transaction. */
 export function useCreatePatientServiceMutation(
   patientId: string,
   indicationIds?: string[]
@@ -35,14 +43,21 @@ export function useCreatePatientServiceMutation(
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (items: PatientServiceFormValues[]) =>
-      createPatientServices(
+    mutationFn: (items: PatientServiceFormValues[]) => {
+      const assignedDoctorIds = assignedDoctorIdsFromForm(items)
+      return createPatientServices(
         patientId,
         items.map(mapPatientServiceFormToCreatePayload),
-        indicationIds
-      ),
-    onSuccess: (created) => {
+        { indicationIds, assignedDoctorIds }
+      )
+    },
+    onSuccess: (created, items) => {
       if (indicationIds?.length) invalidateIndications(queryClient, patientId)
+      if (assignedDoctorIdsFromForm(items)?.length) {
+        void queryClient.invalidateQueries({
+          queryKey: medicalRecordKeys.detail(patientId),
+        })
+      }
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
         refetchType: "all",
@@ -78,9 +93,18 @@ export function useApplyComboMutation(
         note: values.note.trim() || undefined,
         items: values.comboItems,
         indicationIds,
+        assignedDoctorIds:
+          values.treatingDoctorIds.filter(Boolean).length > 0
+            ? values.treatingDoctorIds
+            : undefined,
       }),
-    onSuccess: () => {
+    onSuccess: (_data, values) => {
       if (indicationIds?.length) invalidateIndications(queryClient, patientId)
+      if (values.treatingDoctorIds.length > 0) {
+        void queryClient.invalidateQueries({
+          queryKey: medicalRecordKeys.detail(patientId),
+        })
+      }
       queryClient.invalidateQueries({
         queryKey: patientServiceKeys.list(patientId),
         refetchType: "all",

@@ -12,6 +12,7 @@ export const patientServiceFormSchema = z
   .object({
     consultantId: z.string().min(1, "Vui lòng chọn người tư vấn"),
     telesaleId: z.string(),
+    treatingDoctorIds: z.array(z.string()),
     serviceMode: z.enum([
       PATIENT_SERVICE_MODE.SERVICE,
       PATIENT_SERVICE_MODE.COMBO,
@@ -59,6 +60,7 @@ export type PatientServiceFormValues = z.output<typeof patientServiceFormSchema>
 export const patientServiceFormDefaultValues: PatientServiceFormInput = {
   consultantId: "",
   telesaleId: "",
+  treatingDoctorIds: [],
   serviceMode: PATIENT_SERVICE_MODE.SERVICE,
   groupId: "",
   serviceId: "",

@@ -1,10 +1,10 @@
-import httpService from "@/services/httpService"
 import type { PatientServiceApi } from "@/app/medical-records/interfaces/patient-service-api"
 import type {
   CreatePatientServicePayload,
   UpdatePatientServicePayload,
 } from "@/app/medical-records/mappers/map-patient-service-request"
 import API_PATHS from "@/constants/apiPaths"
+import httpService from "@/services/httpService"
 
 export async function fetchPatientServices(
   patientId: string
@@ -19,12 +19,18 @@ export async function fetchPatientServices(
 export async function createPatientServices(
   patientId: string,
   items: CreatePatientServicePayload[],
-  /** Chốt chỉ định của lần khám trong cùng transaction */
-  indicationIds?: string[]
+  options?: {
+    indicationIds?: string[]
+    assignedDoctorIds?: string[]
+  }
 ): Promise<PatientServiceApi[]> {
   const { data } = await httpService.post<PatientServiceApi[]>(
     API_PATHS.patientServices.createMany(patientId),
-    { items, indicationIds }
+    {
+      items,
+      indicationIds: options?.indicationIds,
+      assignedDoctorIds: options?.assignedDoctorIds,
+    }
   )
   return data
 }
@@ -69,6 +75,7 @@ export async function applyComboToPatient(
     note?: string
     items?: { catalogServiceId: string; quantity: number }[]
     indicationIds?: string[]
+    assignedDoctorIds?: string[]
   }
 ): Promise<PatientServiceApi[]> {
   const { data } = await httpService.post<PatientServiceApi[]>(
