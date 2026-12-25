@@ -1,3 +1,4 @@
+import { formDatetimeToApiIso } from "@/lib/date-vi"
 import type { PatientPaymentFormValues } from "@/app/medical-records/schemas/patient-payment-form"
 import type { PatientDepositFormValues } from "@/app/medical-records/schemas/patient-deposit-form"
 import type { UnpaidPaymentItem } from "@/app/medical-records/interfaces/patient-unpaid-item"
@@ -32,7 +33,7 @@ export function mapPatientPaymentFormToCreatePayload(
     bankCode: values.bankCode || undefined,
     branch: values.branch,
     content: values.content || undefined,
-    createdAt: values.createdAt || undefined,
+    createdAt: formDatetimeToApiIso(values.createdAt),
     items: selectedItems.map((entry) => ({
       patientServiceRecordId: entry.item.id,
       amount: entry.collectAmount,
@@ -57,6 +58,6 @@ export function mapPatientDepositFormToPayload(
     bankCode: values.bankCode || undefined,
     branch: values.branch,
     content: values.content || undefined,
-    createdAt: values.createdAt || undefined,
+    createdAt: formDatetimeToApiIso(values.createdAt),
   }
 }

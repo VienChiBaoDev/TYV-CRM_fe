@@ -1,6 +1,14 @@
 import * as XLSX from "xlsx"
+import type { MedicineKind } from "../data/medicine-kinds"
 import { MEDICINE_UNIT_FORM_OPTIONS } from "../data/medicine-units"
 import type { MedicineImportParseResult } from "../types/medicine-import"
+
+const TEMPLATE_FILENAME_SLUG: Record<MedicineKind, string> = {
+  HERB: "vi-thuoc",
+  MATERIAL: "nguyen-lieu",
+  PRODUCT: "thanh-pham",
+  SUPPLY: "vat-tu",
+}
 
 interface ParsedColumns {
   name?: string
@@ -196,6 +204,7 @@ export function parseMedicineExcel(
             unit,
             unitPrice,
             category: category || undefined,
+            // Phân loại kho: dialog Import ghi đè trước khi gọi API
             kind: "HERB",
             minStock: 0,
             ...details,
@@ -222,7 +231,9 @@ export function parseMedicineExcel(
   })
 }
 
-export function downloadMedicineImportTemplate(): void {
+export function downloadMedicineImportTemplate(
+  kind: MedicineKind = "HERB"
+): void {
   const worksheet = XLSX.utils.aoa_to_sheet([
     [
       "Tên vị thuốc",
@@ -272,5 +283,5 @@ export function downloadMedicineImportTemplate(): void {
   ])
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, worksheet, "Thuoc")
-  XLSX.writeFile(workbook, "mau-import-thuoc.xlsx")
+  XLSX.writeFile(workbook, `mau-import-${TEMPLATE_FILENAME_SLUG[kind]}.xlsx`)
 }

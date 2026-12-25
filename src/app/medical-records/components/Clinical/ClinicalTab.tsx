@@ -19,18 +19,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuthStore } from "@/stores/auth-store"
 import { useClinicStore } from "@/stores/clinic-store"
+import { formatDatetimeVi } from "@/lib/date-vi"
 import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
 
 const NEW_INTAKE = "new"
-
-const formatCreatedAt = (iso: string) =>
-  new Date(iso).toLocaleString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
 
 /** Tab "Lâm sàng": phiếu lâm sàng do bác sĩ chủ động thêm, không tự sinh theo lần khám. */
 export function ClinicalTab() {
@@ -116,7 +108,7 @@ export function ClinicalTab() {
                 )}
                 {intakes.map((item, index) => (
                   <SelectItem key={item.id} value={item.id}>
-                    {`Lần ${intakes.length - index} · ${formatCreatedAt(item.createdAt)}`}
+                    {`Lần ${intakes.length - index} · ${formatDatetimeVi(item.createdAt)}`}
                   </SelectItem>
                 ))}
               </SelectContent>
