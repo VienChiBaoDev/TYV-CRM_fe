@@ -44,6 +44,7 @@ import {
 import { formatPrice } from "@/app/treatment-services/utils/format-price"
 import { FormDate } from "@/components/FieldCustom/FormDate"
 import { FormInput } from "@/components/FieldCustom/FormInput"
+import { MultiSelect } from "@/components/FieldCustom/MultiSelect"
 import { FormSelect } from "@/components/FieldCustom/FormSelect"
 import { FormTextarea } from "@/components/FieldCustom/FormTextarea"
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
@@ -57,8 +58,9 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import { cn } from "@/lib/utils"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
@@ -211,7 +213,11 @@ export function AddPatientServiceDialog({
     return { listTotal, finalTotal: Math.round(listTotal * ratio) }
   })()
 
-  const { staffOptions: staffOptionRows } = useStaffPickerOptions(open)
+  const { activeClinicId } = useActiveClinic()
+  const { staffOptions: staffOptionRows, doctorOptions } = useStaffPickerOptions(
+    open,
+    activeClinicId ?? undefined
+  )
 
   const serviceGroups = useMemo<ServiceGroup[]>(
     () =>
@@ -344,6 +350,7 @@ export function AddPatientServiceDialog({
     ...values,
     consultantId: form.getValues("consultantId"),
     telesaleId: form.getValues("telesaleId"),
+    treatingDoctorIds: form.getValues("treatingDoctorIds") ?? [],
   })
 
   const handleSave = async () => {
@@ -416,6 +423,7 @@ export function AddPatientServiceDialog({
       ...item.values,
       consultantId: form.getValues("consultantId"),
       telesaleId: form.getValues("telesaleId"),
+      treatingDoctorIds: form.getValues("treatingDoctorIds") ?? [],
     })
     setPendingItems((prev) => prev.filter((_, i) => i !== index))
   }
@@ -526,6 +534,29 @@ export function AddPatientServiceDialog({
               </FormItem>
             )}
           />
+
+          {!isEditMode ? (
+            <FormField
+              control={form.control}
+              name="treatingDoctorIds"
+              render={({ field }) => (
+                <FormItem className="sm:col-span-3">
+                  <span className="text-xs text-muted-foreground">
+                    Bác sĩ điều trị (không bắt buộc)
+                  </span>
+                  <MultiSelect
+                    options={doctorOptions}
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                    placeholder="Chọn bác sĩ điều trị"
+                    searchPlaceholder="Tìm bác sĩ..."
+                    emptyMessage="Không có bác sĩ"
+                    className="bg-white"
+                  />
+                </FormItem>
+              )}
+            />
+          ) : null}
 
           {!isServiceMode ? (
             <>

@@ -65,6 +65,7 @@ export function mapPatientServiceToFormInput(
   return {
     consultantId: service.form.consultantId,
     telesaleId: service.form.telesaleId ?? "",
+    treatingDoctorIds: [],
     serviceMode: PATIENT_SERVICE_MODE.SERVICE,
     groupId: service.form.groupId,
     serviceId: service.form.catalogServiceId,
