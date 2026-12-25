@@ -25,7 +25,7 @@ export const revenuePaymentColumns: ColumnDef<RevenuePaymentRow>[] = [
     header: "Ngày giờ",
     cell: ({ row }) => (
       <span className="whitespace-nowrap text-slate-600">
-        {formatDatetimeVi(new Date(row.original.createdAt))}
+        {formatDatetimeVi(row.original.createdAt)}
       </span>
     ),
   },

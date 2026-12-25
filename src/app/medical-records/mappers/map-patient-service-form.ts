@@ -1,3 +1,4 @@
+import { formatBeDisplayDatetime } from "@/lib/date-vi"
 import type { PatientService } from "@/app/medical-records/interfaces/patient-service"
 import type { PatientServiceFormValues } from "@/app/medical-records/schemas/patient-service-form"
 import { PATIENT_SERVICE_STATUS } from "@/app/medical-records/constants/patient-service-status"
@@ -20,15 +21,6 @@ function getInitials(name: string): string {
   if (parts.length === 0) return "?"
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase()
-}
-
-function formatFinalizedAt(date: Date): string {
-  const hours = String(date.getHours()).padStart(2, "0")
-  const minutes = String(date.getMinutes()).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const year = date.getFullYear()
-  return `${hours}:${minutes} ${day}-${month}-${year}`
 }
 
 export function mapPatientServiceFormToRow({
@@ -82,7 +74,7 @@ export function mapPatientServiceFormToRow({
       name: finalizedBy.fullName,
       initials: getInitials(finalizedBy.fullName),
     },
-    finalizedAt: formatFinalizedAt(new Date()),
+    finalizedAt: formatBeDisplayDatetime(new Date()),
     form: {
       consultantId: values.consultantId,
       telesaleId: values.telesaleId || null,

@@ -1,3 +1,4 @@
+import { formDatetimeToApiIso } from "@/lib/date-vi"
 import type { RefundablePaymentItem } from "../interfaces/refundable-payment-item"
 import type { PatientRefundFormValues } from "../schemas/patient-refund-form"
 
@@ -31,7 +32,7 @@ export function mapPatientRefundFormToCreatePayload(
     bankCode: values.bankCode || undefined,
     branch: values.branch,
     content: values.content || undefined,
-    createdAt: values.createdAt || undefined,
+    createdAt: formDatetimeToApiIso(values.createdAt),
     items: selectedItems.map((entry) => ({
       patientServiceRecordId: entry.item.id,
       amount: entry.refundAmount,

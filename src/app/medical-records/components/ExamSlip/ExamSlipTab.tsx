@@ -9,18 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { formatDatetimeVi } from "@/lib/date-vi"
 import { ExamSlipDocument } from "./ExamSlipDocument"
 import { useExamSlip, type ExamSlipSavedInfo } from "./use-exam-slip"
-
-function formatSavedAt(iso: string): string {
-  return new Date(iso).toLocaleString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
-}
 
 function SaveStatus({
   isDirty,
@@ -45,7 +36,7 @@ function SaveStatus({
   }
   return (
     <span className="text-xs text-slate-500">
-      Đã lưu {formatSavedAt(savedInfo.updatedAt)}
+      Đã lưu {formatDatetimeVi(savedInfo.updatedAt)}
       {savedInfo.updatedByName ? ` · ${savedInfo.updatedByName}` : ""}
     </span>
   )
