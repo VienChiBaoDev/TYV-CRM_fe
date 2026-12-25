@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/UiCustom/PageHeader"
 
 import {
-  DAY_END_HOUR,
+  APPOINTMENT_GRID_END_HOUR,
   DAY_START_HOUR,
   SLOT_MINUTES,
 } from "@/app/appointments/constants/calendar"
@@ -71,7 +71,7 @@ export function StaffScheduleNavigator({
 
         <Badge variant="outline">
           {String(DAY_START_HOUR).padStart(2, "0")}:00 –{" "}
-          {String(DAY_END_HOUR).padStart(2, "0")}:00
+          {String(APPOINTMENT_GRID_END_HOUR).padStart(2, "0")}:00
         </Badge>
 
         <Badge variant="outline">

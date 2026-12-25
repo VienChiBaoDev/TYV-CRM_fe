@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils"
 
 import { TimeSlotCell } from "@/app/appointments/components/TimeSlotCell"
 
+import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
+
 import type { TimeSlot } from "@/app/appointments/utils/time-slots"
 
 import type { StaffShift } from "../services/staffShiftService"
@@ -42,12 +44,12 @@ export function DayShiftColumn({
   return (
     <div
       className={cn(
-        "relative flex h-full min-h-0 flex-col border-r border-border",
+        "relative flex min-h-full flex-col border-r border-border",
         isToday && "bg-primary/[0.07]",
         className
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-full flex-1 flex-col">
         {slots.map((slot) => {
           const slotDate = new Date(day)
           slotDate.setHours(slot.hour, slot.minute, 0, 0)
@@ -56,6 +58,7 @@ export function DayShiftColumn({
             <TimeSlotCell
               key={`${dayKey}-${slot.label}`}
               isPast={slotDate < now}
+              rowClassName={CALENDAR_APPOINTMENT_HOUR_ROW_CLASS}
               onEmptyClick={() => onSlotClick(slot.hour, slot.minute)}
             />
           )
@@ -66,7 +69,7 @@ export function DayShiftColumn({
         {layouts.map((layout) => (
           <div
             key={layout.shift.id}
-            className="pointer-events-auto absolute min-h-[18px] overflow-hidden"
+            className="pointer-events-auto absolute overflow-hidden"
             style={{
               top: `${layout.topPercent}%`,
               height: `${layout.heightPercent}%`,

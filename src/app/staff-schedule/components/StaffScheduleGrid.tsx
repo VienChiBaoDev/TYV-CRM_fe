@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 
 import { cn } from "@/lib/utils"
 
-import { CALENDAR_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
+import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
 
 import {
   formatDayHeader,
@@ -14,7 +14,7 @@ import {
   isSameDay,
 } from "@/app/appointments/utils/week-range"
 
-import { buildTimeSlots } from "@/app/appointments/utils/time-slots"
+import { buildAppointmentTimeSlots } from "@/app/appointments/utils/time-slots"
 
 import type { StaffShift } from "../services/staffShiftService"
 
@@ -33,14 +33,12 @@ interface StaffScheduleGridProps {
   className?: string
 }
 
-const TIME_SLOTS = buildTimeSlots()
+const TIME_SLOTS = buildAppointmentTimeSlots()
 
 const GRID_STYLE = {
   gridTemplateColumns: "72px repeat(7, minmax(120px, 1fr))",
-  gridTemplateRows: "auto minmax(0, 1fr)",
+  gridTemplateRows: "auto auto",
 } as const
-
-const CALENDAR_MIN_HEIGHT = "min-h-[calc(100dvh-12rem)]"
 
 /**Lưới lịch làm việc của nhân viên. Grid tuần + tuần được chọn.*/
 export function StaffScheduleGrid({
@@ -67,10 +65,7 @@ export function StaffScheduleGrid({
           {loading ? (
             <StaffScheduleSkeleton />
           ) : (
-            <div
-              className={cn("grid h-full min-w-[900px]", CALENDAR_MIN_HEIGHT)}
-              style={GRID_STYLE}
-            >
+            <div className="grid w-full min-w-[900px]" style={GRID_STYLE}>
               <div className="sticky left-0 z-20 border-r border-b border-border bg-muted" />
 
               {weekDays.map((day) => {
@@ -98,13 +93,13 @@ export function StaffScheduleGrid({
                 )
               })}
 
-              <div className="sticky left-0 z-10 row-start-2 flex h-full min-h-0 flex-col border-r border-border bg-muted">
+              <div className="sticky left-0 z-10 row-start-2 flex min-h-full flex-col border-r border-border bg-muted">
                 {TIME_SLOTS.map((slot) => (
                   <div
                     key={slot.label}
                     className={cn(
                       "flex items-start border-b border-border px-2 pt-1.5 text-[11px] font-medium text-foreground",
-                      CALENDAR_HOUR_ROW_CLASS
+                      CALENDAR_APPOINTMENT_HOUR_ROW_CLASS
                     )}
                   >
                     {slot.label}

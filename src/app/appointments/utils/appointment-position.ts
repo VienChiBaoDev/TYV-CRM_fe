@@ -2,15 +2,11 @@ import { format } from "date-fns"
 
 import type { Appointment } from "@/app/appointments/services/appointmentService"
 
+import { DEFAULT_APPOINTMENT_DURATION_MINUTES } from "../constants/calendar"
 import {
-  DAY_END_HOUR,
-  DAY_START_HOUR,
-  DEFAULT_APPOINTMENT_DURATION_MINUTES,
-} from "../constants/calendar"
-
-const DAY_START_MINUTES = DAY_START_HOUR * 60
-const DAY_END_MINUTES = DAY_END_HOUR * 60
-const DAY_SPAN_MINUTES = DAY_END_MINUTES - DAY_START_MINUTES
+  APPOINTMENT_CALENDAR_HOUR_RANGE,
+  type CalendarHourRange,
+} from "./calendar-hour-range"
 
 export interface AppointmentPosition {
   topPercent: number
@@ -19,6 +15,9 @@ export interface AppointmentPosition {
 
 export interface AppointmentLayout extends AppointmentPosition {
   appointment: Appointment
+  /** Phút trong ngày (đã clip theo lưới) — dùng đổi sang px trên cột. */
+  startMin: number
+  endMin: number
   leftPercent: number
   widthPercent: number
 }
@@ -37,17 +36,25 @@ function minutesSinceMidnight(date: Date): number {
   return date.getHours() * 60 + date.getMinutes()
 }
 
+function gridMinutes(range: CalendarHourRange) {
+  const startMin = range.startHour * 60
+  const endMin = range.endHour * 60
+  return { startMin, endMin, spanMin: endMin - startMin }
+}
+
 function getClippedRange(
   scheduledAt: string,
-  endedAt?: string | null
+  endedAt: string | null | undefined,
+  hourRange: CalendarHourRange
 ): { startMin: number; endMin: number } | null {
+  const { startMin: gridStart, endMin: gridEnd } = gridMinutes(hourRange)
   const startMin = minutesSinceMidnight(new Date(scheduledAt))
   const endMin = endedAt
     ? minutesSinceMidnight(new Date(endedAt))
     : startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
 
-  const clippedStart = Math.max(startMin, DAY_START_MINUTES)
-  const clippedEnd = Math.min(endMin, DAY_END_MINUTES)
+  const clippedStart = Math.max(startMin, gridStart)
+  const clippedEnd = Math.min(endMin, gridEnd)
 
   if (clippedEnd <= clippedStart) return null
 
@@ -63,23 +70,33 @@ function overlaps(
 
 export function getAppointmentPosition(
   scheduledAt: string,
-  endedAt?: string | null
+  endedAt?: string | null,
+  hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
 ): AppointmentPosition | null {
-  const range = getClippedRange(scheduledAt, endedAt)
+  const range = getClippedRange(scheduledAt, endedAt, hourRange)
   if (!range) return null
 
+  const { startMin: gridStart, spanMin } = gridMinutes(hourRange)
+
   return {
-    topPercent:
-      ((range.startMin - DAY_START_MINUTES) / DAY_SPAN_MINUTES) * 100,
-    heightPercent: ((range.endMin - range.startMin) / DAY_SPAN_MINUTES) * 100,
+    topPercent: ((range.startMin - gridStart) / spanMin) * 100,
+    heightPercent: ((range.endMin - range.startMin) / spanMin) * 100,
   }
 }
 
-function toTimedAppointment(appointment: Appointment): TimedAppointment | null {
-  const range = getClippedRange(appointment.scheduledAt, appointment.endedAt)
+function toTimedAppointment(
+  appointment: Appointment,
+  hourRange: CalendarHourRange
+): TimedAppointment | null {
+  const range = getClippedRange(
+    appointment.scheduledAt,
+    appointment.endedAt,
+    hourRange
+  )
   const position = getAppointmentPosition(
     appointment.scheduledAt,
-    appointment.endedAt
+    appointment.endedAt,
+    hourRange
   )
 
   if (!range || !position) return null
@@ -158,10 +175,11 @@ function assignOverlapColumns(cluster: TimedAppointment[]): number {
 
 /** Google Calendar-style side-by-side lanes for overlapping appointments. */
 export function layoutAppointmentsForDay(
-  appointments: Appointment[]
+  appointments: Appointment[],
+  hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
 ): AppointmentLayout[] {
   const timed = appointments
-    .map(toTimedAppointment)
+    .map((appointment) => toTimedAppointment(appointment, hourRange))
     .filter((event): event is TimedAppointment => event !== null)
 
   const layouts: AppointmentLayout[] = []
@@ -172,6 +190,8 @@ export function layoutAppointmentsForDay(
     for (const event of cluster) {
       layouts.push({
         appointment: event.appointment,
+        startMin: event.startMin,
+        endMin: event.endMin,
         topPercent: event.topPercent,
         heightPercent: event.heightPercent,
         leftPercent: (event.column / totalColumns) * 100,

@@ -1,8 +1,9 @@
+import { SLOT_MINUTES } from "../constants/calendar"
 import {
-  DAY_END_HOUR,
-  DAY_START_HOUR,
-  SLOT_MINUTES,
-} from "../constants/calendar"
+  APPOINTMENT_CALENDAR_HOUR_RANGE,
+  type CalendarHourRange,
+} from "./calendar-hour-range"
+import { DAY_END_HOUR, DAY_START_HOUR } from "../constants/calendar"
 import {
   buildClinicTimeSlotOptions,
   slotToFormDatetime,
@@ -17,7 +18,18 @@ export interface TimeSlot {
   label: string
 }
 
-/**Hàm này dùng để tạo các time slot cho lịch làm việc.*/
+/** Ô giờ lưới lịch hẹn (mặc định 07:00–24:00). */
+export function buildAppointmentTimeSlots(
+  hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
+): TimeSlot[] {
+  return buildClinicTimeSlotOptions(
+    hourRange.startHour,
+    hourRange.endHour,
+    SLOT_MINUTES
+  ).map(({ hour, minute, label }) => ({ hour, minute, label }))
+}
+
+/** Ô giờ ca làm việc nhân sự (07:00–18:00). */
 export function buildTimeSlots(): TimeSlot[] {
   return buildClinicTimeSlotOptions(
     DAY_START_HOUR,

@@ -1,18 +1,20 @@
 import { eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns"
 
+import { DEFAULT_APPOINTMENT_DURATION_MINUTES } from "@/app/appointments/constants/calendar"
 import {
-  DAY_END_HOUR,
-  DAY_START_HOUR,
-  DEFAULT_APPOINTMENT_DURATION_MINUTES,
-} from "@/app/appointments/constants/calendar"
+  APPOINTMENT_CALENDAR_HOUR_RANGE,
+  type CalendarHourRange,
+} from "@/app/appointments/utils/calendar-hour-range"
 
 import { getWeekRange } from "@/app/appointments/utils/week-range"
 import type { BulkFormValues } from "../schemas/staff-shift-form"
 import type { StaffShift } from "../services/staffShiftService"
 
-const DAY_START_MINUTES = DAY_START_HOUR * 60
-const DAY_END_MINUTES = DAY_END_HOUR * 60
-const DAY_SPAN_MINUTES = DAY_END_MINUTES - DAY_START_MINUTES
+function gridMinutes(range: CalendarHourRange) {
+  const startMin = range.startHour * 60
+  const endMin = range.endHour * 60
+  return { startMin, endMin, spanMin: endMin - startMin }
+}
 
 export interface ShiftPosition {
   topPercent: number
@@ -39,18 +41,20 @@ function minutesSinceMidnight(date: Date): number {
   return date.getHours() * 60 + date.getMinutes()
 }
 
-/**Hàm này dùng để tính toán khoảng thời gian của một ca làm sau khi cắt giới hạn.*/
+/** Khoảng ca sau khi cắt theo lưới 07:00–24:00. */
 function getClippedRange(
   startAt: string,
-  endAt?: string | null
+  endAt?: string | null,
+  hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
 ): { startMin: number; endMin: number } | null {
+  const { startMin: gridStart, endMin: gridEnd } = gridMinutes(hourRange)
   const startMin = minutesSinceMidnight(new Date(startAt))
   const endMin = endAt
     ? minutesSinceMidnight(new Date(endAt))
     : startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
 
-  const clippedStart = Math.max(startMin, DAY_START_MINUTES)
-  const clippedEnd = Math.min(endMin, DAY_END_MINUTES)
+  const clippedStart = Math.max(startMin, gridStart)
+  const clippedEnd = Math.min(endMin, gridEnd)
 
   if (clippedEnd <= clippedStart) return null
 
@@ -67,14 +71,17 @@ function overlaps(
 /**Hàm này dùng để tính toán vị trí của một ca làm trên một ngày.*/
 function getShiftPosition(
   startAt: string,
-  endAt?: string | null
+  endAt?: string | null,
+  hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
 ): ShiftPosition | null {
-  const range = getClippedRange(startAt, endAt)
+  const range = getClippedRange(startAt, endAt, hourRange)
   if (!range) return null
 
+  const { startMin: gridStart, spanMin } = gridMinutes(hourRange)
+
   return {
-    topPercent: ((range.startMin - DAY_START_MINUTES) / DAY_SPAN_MINUTES) * 100,
-    heightPercent: ((range.endMin - range.startMin) / DAY_SPAN_MINUTES) * 100,
+    topPercent: ((range.startMin - gridStart) / spanMin) * 100,
+    heightPercent: ((range.endMin - range.startMin) / spanMin) * 100,
   }
 }
 

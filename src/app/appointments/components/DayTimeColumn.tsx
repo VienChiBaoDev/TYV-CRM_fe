@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils"
 
 import { layoutAppointmentsForDay } from "../utils/appointment-position"
 
+import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "../constants/calendar"
+
+import type { CalendarHourRange } from "../utils/calendar-hour-range"
+
 import type { TimeSlot } from "../utils/time-slots"
 
 import { AppointmentCard } from "./AppointmentCard"
@@ -17,6 +21,7 @@ const LANE_GAP_PX = 2
 interface DayTimeColumnProps {
   day: Date
   slots: TimeSlot[]
+  hourRange: CalendarHourRange
   appointments: Appointment[]
   isToday: boolean
   now: Date
@@ -32,6 +37,7 @@ interface DayTimeColumnProps {
 export function DayTimeColumn({
   day,
   slots,
+  hourRange,
   appointments,
   isToday,
   now,
@@ -43,17 +49,17 @@ export function DayTimeColumn({
   onAppointmentClick,
 }: DayTimeColumnProps) {
   const dayKey = format(day, "yyyy-MM-dd")
-  const layouts = layoutAppointmentsForDay(appointments)
+  const layouts = layoutAppointmentsForDay(appointments, hourRange)
 
   return (
     <div
       className={cn(
-        "relative flex h-full min-h-0 flex-col border-r border-border",
+        "relative flex min-h-full flex-col border-r border-border",
         isToday && "bg-primary/[0.07]",
         className
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-full flex-1 flex-col">
         {slots.map((slot) => {
           const slotDate = new Date(day)
           slotDate.setHours(slot.hour, slot.minute, 0, 0)
@@ -62,6 +68,7 @@ export function DayTimeColumn({
             <TimeSlotCell
               key={`${dayKey}-${slot.label}`}
               isPast={slotDate < now}
+              rowClassName={CALENDAR_APPOINTMENT_HOUR_ROW_CLASS}
               onEmptyClick={() => onSlotClick(slot.hour, slot.minute)}
             />
           )
@@ -72,7 +79,7 @@ export function DayTimeColumn({
         {layouts.map((layout) => (
           <div
             key={layout.appointment.id}
-            className="pointer-events-auto absolute min-h-[18px] overflow-hidden"
+            className="pointer-events-auto absolute overflow-hidden"
             style={{
               top: `${layout.topPercent}%`,
               height: `${layout.heightPercent}%`,

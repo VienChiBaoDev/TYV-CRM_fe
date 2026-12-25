@@ -2,13 +2,26 @@ import type { AppointmentStatus } from "@/app/appointments/services/appointmentS
 
 export const SLOT_MINUTES = 60 as const
 export const DAY_START_HOUR = 7
+/** Ca làm / lịch làm việc nhân sự (không dùng cho lưới lịch hẹn). */
 export const DAY_END_HOUR = 18
-/** flex-1 + min height — rows stretch to fill viewport (see WeeklyCalendarGrid). */
+/** Lưới lịch hẹn luôn tới 24:00 (end exclusive → ô cuối 23:00). */
+export const APPOINTMENT_GRID_END_HOUR = 24
+/** Ca làm nhân sự: co giãn theo viewport. */
 export const CALENDAR_HOUR_ROW_CLASS = "min-h-14 flex-1" as const
+/**
+ * Số giờ nhìn thấy khi mở lịch (07:00–18:00). Phần 18:00–24:00 cuộn xuống.
+ * Chiều cao 1 giờ = (viewport − chrome trang − header cột ngày) / 11.
+ */
+export const CLINIC_VISIBLE_HOUR_COUNT = DAY_END_HOUR - DAY_START_HOUR
+/** 10.5rem = chrome trang lịch; 2.75rem = hàng thứ trong tuần (sticky). */
+export const CALENDAR_APPOINTMENT_HOUR_ROW_CLASS =
+  "h-[calc((100dvh-13.25rem)/11)] min-h-12 shrink-0" as const
 export const DEFAULT_APPOINTMENT_DURATION_MINUTES = 30 as const
 
 export function getCalendarRowCount(): number {
-  return ((DAY_END_HOUR - DAY_START_HOUR) * 60) / SLOT_MINUTES
+  return (
+    ((APPOINTMENT_GRID_END_HOUR - DAY_START_HOUR) * 60) / SLOT_MINUTES
+  )
 }
 
 export const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const
