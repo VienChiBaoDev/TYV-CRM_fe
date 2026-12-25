@@ -3,6 +3,18 @@ import React, { useRef, useState } from "react"
 
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  MEDICINE_KIND_LABEL,
+  MEDICINE_KIND_OPTIONS,
+  type MedicineKind,
+} from "../data/medicine-kinds"
 import { useImportMedicinesMutation } from "../hooks/use-medicine-mutations"
 import type { MedicineImportParseResult } from "../types/medicine-import"
 import {
@@ -20,11 +32,15 @@ export function MedicineImportDialog({
   onOpenChange,
 }: MedicineImportDialogProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [importKind, setImportKind] = useState<MedicineKind>("HERB")
   const [parseResult, setParseResult] =
     useState<MedicineImportParseResult | null>(null)
   const importMutation = useImportMedicinesMutation()
 
+  const kindLabel = MEDICINE_KIND_LABEL[importKind]
+
   const reset = () => {
+    setImportKind("HERB")
     setParseResult(null)
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
@@ -60,7 +76,9 @@ export function MedicineImportDialog({
   const handleImport = async () => {
     if (!parseResult || parseResult.validRows.length === 0) return
 
-    const result = await importMutation.mutateAsync(parseResult.validRows)
+    const result = await importMutation.mutateAsync(
+      parseResult.validRows.map((row) => ({ ...row, kind: importKind }))
+    )
 
     if (result.errors.length === 0) {
       handleOpenChange(false)
@@ -90,11 +108,41 @@ export function MedicineImportDialog({
       contentClassName="sm:max-w-[720px]"
     >
       <div className="space-y-4">
+        <div>
+          <label
+            htmlFor="medicine-import-kind"
+            className="mb-1 block text-xs font-semibold text-slate-600"
+          >
+            Phân loại kho
+          </label>
+          <Select
+            value={importKind}
+            onValueChange={(value) => setImportKind(value as MedicineKind)}
+            disabled={importMutation.isPending}
+          >
+            <SelectTrigger id="medicine-import-kind" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {MEDICINE_KIND_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="mt-1 text-xs text-slate-500">
+            Toàn bộ dòng trong file sẽ lưu với phân loại{" "}
+            <strong>{kindLabel}</strong>. Mỗi lần import một loại — đổi loại thì
+            chọn lại trước khi bấm Import.
+          </p>
+        </div>
+
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
-            onClick={downloadMedicineImportTemplate}
+            onClick={() => downloadMedicineImportTemplate(importKind)}
           >
             Tải file mẫu
           </Button>
@@ -130,7 +178,8 @@ export function MedicineImportDialog({
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 text-sm">
             <p>
               Hợp lệ: <strong>{validCount}</strong> dòng — Lỗi:{" "}
-              <strong>{errorCount}</strong> dòng
+              <strong>{errorCount}</strong> dòng — Phân loại kho:{" "}
+              <strong>{kindLabel}</strong>
             </p>
 
             {validCount > 0 ? (
