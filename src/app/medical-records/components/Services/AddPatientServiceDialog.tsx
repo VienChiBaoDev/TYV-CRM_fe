@@ -57,9 +57,8 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import type { Staff } from "@/interfaces/auth"
 import { cn } from "@/lib/utils"
-import { fetchStaffList } from "@/services/staffService"
+import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { ServiceCatalogCombobox } from "./ServiceCatalogCombobox"
 
 interface AddPatientServiceDialogProps {
@@ -212,11 +211,7 @@ export function AddPatientServiceDialog({
     return { listTotal, finalTotal: Math.round(listTotal * ratio) }
   })()
 
-  const { data: staffList = [] as Staff[] } = useQuery({
-    queryKey: ["staff"],
-    queryFn: fetchStaffList,
-    enabled: open,
-  })
+  const { staffOptions: staffOptionRows } = useStaffPickerOptions(open)
 
   const serviceGroups = useMemo<ServiceGroup[]>(
     () =>
@@ -235,15 +230,13 @@ export function AddPatientServiceDialog({
     [servicesApi]
   )
 
-  const staffOptions = useMemo(
+  const staffSelectOptions = useMemo(
     () =>
-      staffList
-        .filter((staff: Staff) => staff.isActive)
-        .map((staff: Staff) => ({
-          value: staff.id,
-          label: staff.fullName,
-        })),
-    [staffList]
+      staffOptionRows.map((staff) => ({
+        value: staff.id,
+        label: staff.fullName,
+      })),
+    [staffOptionRows]
   )
 
   const groupOptions = useMemo(
@@ -474,7 +467,7 @@ export function AddPatientServiceDialog({
             name="consultantId"
             label="Người tư vấn"
             placeholder="người tư vấn"
-            options={staffOptions}
+            options={staffSelectOptions}
             required
           />
 
@@ -483,7 +476,7 @@ export function AddPatientServiceDialog({
             name="telesaleId"
             label="Telesale"
             placeholder="telesale"
-            options={staffOptions}
+            options={staffSelectOptions}
           />
 
           <FormField
