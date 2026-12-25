@@ -5,9 +5,15 @@ import { CALENDAR_HOUR_ROW_CLASS } from "../constants/calendar"
 interface TimeSlotCellProps {
   isPast: boolean
   onEmptyClick: () => void
+  /** Mặc định lưới nhân sự; lịch hẹn dùng `CALENDAR_APPOINTMENT_HOUR_ROW_CLASS`. */
+  rowClassName?: string
 }
 
-export function TimeSlotCell({ isPast, onEmptyClick }: TimeSlotCellProps) {
+export function TimeSlotCell({
+  isPast,
+  onEmptyClick,
+  rowClassName = CALENDAR_HOUR_ROW_CLASS,
+}: TimeSlotCellProps) {
   return (
     <div
       role={isPast ? undefined : "button"}
@@ -26,7 +32,7 @@ export function TimeSlotCell({ isPast, onEmptyClick }: TimeSlotCellProps) {
       }
       className={cn(
         "group relative border-b border-border transition-colors",
-        CALENDAR_HOUR_ROW_CLASS,
+        rowClassName,
         isPast
           ? "cursor-not-allowed bg-muted/30"
           : "cursor-pointer hover:bg-primary/10 hover:ring-1 hover:ring-primary/25 hover:ring-inset"

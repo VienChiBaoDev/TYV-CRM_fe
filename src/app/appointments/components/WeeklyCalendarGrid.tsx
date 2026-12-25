@@ -10,11 +10,13 @@ import type { Appointment } from "@/app/appointments/services/appointmentService
 
 import { formatDayHeader, getWeekDays, isSameDay } from "../utils/week-range"
 
-import { buildTimeSlots } from "../utils/time-slots"
+import { buildAppointmentTimeSlots } from "../utils/time-slots"
 
 import { groupAppointmentsByDay } from "../utils/appointment-position"
 
-import { CALENDAR_HOUR_ROW_CLASS } from "../constants/calendar"
+import { APPOINTMENT_CALENDAR_HOUR_RANGE } from "../utils/calendar-hour-range"
+
+import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "../constants/calendar"
 
 import { getDoctorColor } from "../utils/doctor-colors"
 
@@ -49,8 +51,6 @@ interface WeeklyCalendarGridProps {
   className?: string
 }
 
-const TIME_SLOTS = buildTimeSlots()
-
 interface DoctorColumnInput {
   id: string
   name: string
@@ -68,8 +68,6 @@ interface CalendarColumn {
   isToday: boolean
   isPast: boolean
 }
-
-const CALENDAR_MIN_HEIGHT = "min-h-[calc(100dvh-10.5rem)]"
 
 export function WeeklyCalendarGrid({
   anchorDate,
@@ -91,12 +89,13 @@ export function WeeklyCalendarGrid({
   className,
 }: WeeklyCalendarGridProps) {
   const now = new Date()
+  const timeSlots = buildAppointmentTimeSlots()
   const columns = doctorColumns
     ? buildDoctorColumns(doctorColumns, appointments, now)
     : buildDayColumns(anchorDate, appointments, now)
   const gridStyle = {
     gridTemplateColumns: `72px repeat(${columns.length}, minmax(${doctorColumns ? 200 : 120}px, 1fr))`,
-    gridTemplateRows: "auto minmax(0, 1fr)",
+    gridTemplateRows: "auto auto",
   }
 
   return (
@@ -113,9 +112,8 @@ export function WeeklyCalendarGrid({
           ) : (
             <div
               className={cn(
-                "grid h-full",
-                !doctorColumns && "min-w-[900px]",
-                CALENDAR_MIN_HEIGHT
+                "grid w-full",
+                !doctorColumns && "min-w-[900px]"
               )}
               style={gridStyle}
             >
@@ -136,13 +134,13 @@ export function WeeklyCalendarGrid({
                 </div>
               ))}
 
-              <div className="sticky left-0 z-10 row-start-2 flex h-full min-h-0 flex-col border-r border-border bg-muted">
-                {TIME_SLOTS.map((slot) => (
+              <div className="sticky left-0 z-10 row-start-2 flex min-h-full flex-col border-r border-border bg-muted">
+                {timeSlots.map((slot) => (
                   <div
                     key={slot.label}
                     className={cn(
                       "flex items-start border-b border-border px-2 pt-1.5 text-[11px] font-medium text-foreground",
-                      CALENDAR_HOUR_ROW_CLASS
+                      CALENDAR_APPOINTMENT_HOUR_ROW_CLASS
                     )}
                   >
                     {slot.label}
@@ -155,7 +153,8 @@ export function WeeklyCalendarGrid({
                   key={column.key}
                   className="row-start-2"
                   day={column.day}
-                  slots={TIME_SLOTS}
+                  slots={timeSlots}
+                  hourRange={APPOINTMENT_CALENDAR_HOUR_RANGE}
                   appointments={column.appointments}
                   isToday={column.isToday && !doctorColumns}
                   now={now}

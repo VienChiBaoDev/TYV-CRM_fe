@@ -79,7 +79,9 @@ export function AppointmentCard({
       }}
       className={cn(
         "cursor-pointer gap-0.5 shadow-none ring-0 transition-colors hover:brightness-95",
-        isOverlay ? "h-full min-h-0 overflow-hidden py-1" : "gap-1 py-1.5",
+        isOverlay
+          ? "flex h-full min-h-0 flex-col justify-center overflow-hidden py-0.5"
+          : "gap-1 py-1.5",
         statusStyle,
         showDoctorBorder && "border-l-4"
       )}
