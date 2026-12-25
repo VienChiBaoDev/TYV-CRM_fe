@@ -60,16 +60,7 @@ export function MedicineImportDialog({
   const handleImport = async () => {
     if (!parseResult || parseResult.validRows.length === 0) return
 
-    const result = await importMutation.mutateAsync(
-      parseResult.validRows.map(({ name, unit, unitPrice, category }) => ({
-        name,
-        unit,
-        unitPrice,
-        category,
-        kind: "HERB",
-        minStock: 0,
-      }))
-    )
+    const result = await importMutation.mutateAsync(parseResult.validRows)
 
     if (result.errors.length === 0) {
       handleOpenChange(false)
