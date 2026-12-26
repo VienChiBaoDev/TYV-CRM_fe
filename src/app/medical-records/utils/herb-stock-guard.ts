@@ -9,9 +9,23 @@ import {
 } from "@/app/medical-records/utils/herb-pricing"
 
 export type HerbStockBlockReason = "EXPIRED" | "INSUFFICIENT" | "OUT_OF_STOCK"
+/** add/save: chặn thao tác. inline: dòng bảng (đã kê, đổi tổng thang). */
+export type HerbStockMessageKind = "add" | "save" | "inline"
 
 function formatQty(value: number): string {
   return value.toLocaleString("vi-VN")
+}
+
+export function medicineIdsFromPrescriptions(
+  prescriptions: Pick<VisitPrescription, "herbs">[]
+): string[] {
+  return [
+    ...new Set(
+      prescriptions.flatMap((rx) =>
+        rx.herbs.flatMap((herb) => (herb.medicineId ? [herb.medicineId] : []))
+      )
+    ),
+  ]
 }
 
 /** Tổng SL (đơn vị danh mục) của một mặt hàng trên các bài. */
@@ -49,16 +63,34 @@ export function herbStockBlockMessage(params: {
   need: number
   available: number
   reason: HerbStockBlockReason
+  kind?: HerbStockMessageKind
 }): string {
   const unit = params.unit ? ` ${params.unit}` : ""
-  switch (params.reason) {
-    case "EXPIRED":
-      return `Không thêm được ${params.name} — các lô trong kho đã hết hạn dùng.`
-    case "OUT_OF_STOCK":
-      return `Không thêm được ${params.name} — hết hàng tại cơ sở này.`
-    case "INSUFFICIENT":
-      return `Không thêm được ${params.name} — không đủ số lượng (còn ${formatQty(params.available)}${unit}, cần ${formatQty(params.need)}${unit}).`
+  const detail =
+    params.reason === "EXPIRED"
+      ? "các lô trong kho đã hết hạn dùng."
+      : params.reason === "OUT_OF_STOCK"
+        ? "hết hàng tại cơ sở này."
+        : `không đủ số lượng (còn ${formatQty(params.available)}${unit}, cần ${formatQty(params.need)}${unit}).`
+  if (params.kind === "inline") {
+    return detail.charAt(0).toUpperCase() + detail.slice(1)
   }
+  const verb = params.kind === "save" ? "lưu" : "thêm"
+  return `Không ${verb} được ${params.name} — ${detail}`
+}
+
+function missingStockMessage(
+  name: string,
+  kind: HerbStockMessageKind | undefined
+): string {
+  return herbStockBlockMessage({
+    name,
+    unit: "",
+    need: 1,
+    available: 0,
+    reason: "OUT_OF_STOCK",
+    kind,
+  })
 }
 
 /** Tạo tin nhắn cảnh báo khi không thể thêm vị vì tồn kho không đủ. */
@@ -67,9 +99,10 @@ export function blockMessageForHerb(params: {
   medicineId: string
   prescriptions: Pick<VisitPrescription, "doseCount" | "herbs">[]
   stock: MedicineStockAvailability | undefined
+  kind?: HerbStockMessageKind
 }): string | null {
   if (!params.stock) {
-    return `Không thêm được ${params.name} — hết hàng tại cơ sở này.`
+    return missingStockMessage(params.name, params.kind)
   }
   const need = catalogNeedForMedicine(
     params.prescriptions,
@@ -84,6 +117,7 @@ export function blockMessageForHerb(params: {
     need,
     available: params.stock.available,
     reason,
+    kind: params.kind,
   })
 }
 
@@ -91,7 +125,8 @@ export function blockMessageForHerb(params: {
 export function blockMessagesForHerbs(
   herbs: Herb[],
   prescriptions: Pick<VisitPrescription, "doseCount" | "herbs">[],
-  stockById: Map<string, MedicineStockAvailability>
+  stockById: Map<string, MedicineStockAvailability>,
+  kind?: HerbStockMessageKind
 ): string[] {
   const seen = new Set<string>()
   const messages: string[] = []
@@ -103,6 +138,7 @@ export function blockMessagesForHerbs(
       medicineId: herb.medicineId,
       prescriptions,
       stock: stockById.get(herb.medicineId),
+      kind,
     })
     if (message) messages.push(message)
   }
