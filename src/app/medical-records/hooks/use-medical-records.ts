@@ -23,6 +23,8 @@ import {
   mapVisitFormToCreatePayload,
   mapVisitFormToUpdatePayload,
 } from "@/app/medical-records/mappers/map-visit-request"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import {
   medicalRecordKeys,
   patientMedicalRecordQueryOptions,
@@ -111,6 +113,7 @@ export function useMedicalRecords() {
   const [clinicalImageError, setClinicalImageError] = useState<string | null>(
     null
   )
+  const canPrescribe = useCan(PERMISSIONS.VISITS_PRESCRIBE)
 
   useEffect(() => {
     loadedPatientIdRef.current = null
@@ -174,8 +177,10 @@ export function useMedicalRecords() {
         throw new Error("Thiếu mã bệnh nhân trên URL.")
       }
 
+      const mapOptions = { omitPrescribeFields: !canPrescribe }
+
       if (mode === "add") {
-        const payload = mapVisitFormToCreatePayload(visit)
+        const payload = mapVisitFormToCreatePayload(visit, mapOptions)
         return createMedicalVisit(patientId, payload)
       }
 
@@ -183,7 +188,7 @@ export function useMedicalRecords() {
         throw new Error("Thiếu mã lần khám.")
       }
 
-      const payload = mapVisitFormToUpdatePayload(visit)
+      const payload = mapVisitFormToUpdatePayload(visit, mapOptions)
       return updateMedicalVisit(patientId, visit.id, payload)
     },
     onSuccess: async (visitResponse, variables) => {

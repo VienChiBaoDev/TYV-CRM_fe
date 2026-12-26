@@ -17,7 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAuthStore } from "@/stores/auth-store"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { useClinicStore } from "@/stores/clinic-store"
 import { formatDatetimeVi } from "@/lib/date-vi"
 import { ClinicalIntakeForm } from "./ClinicalIntakeForm"
@@ -27,9 +28,7 @@ const NEW_INTAKE = "new"
 /** Tab "Lâm sàng": phiếu lâm sàng do bác sĩ chủ động thêm, không tự sinh theo lần khám. */
 export function ClinicalTab() {
   const { patientId, activePatient, activeVisit } = useMedicalRecordContext()
-  const role = useAuthStore((state) => state.user?.role)
-  // Lễ tân chỉ xem; BE cũng chặn ghi nếu thiếu quyền visits:write
-  const canEdit = role !== "STAFF"
+  const canEdit = useCan(PERMISSIONS.VISITS_INTAKE)
 
   const {
     data: intakes = [],
@@ -146,7 +145,7 @@ export function ClinicalTab() {
           <p className="mt-1 text-xs text-slate-500">
             {canEdit
               ? "Bấm “Thêm lâm sàng” khi cần khám lâm sàng cho khách."
-              : "Bác sĩ chưa thêm phiếu lâm sàng cho khách."}
+              : "Chưa có quyền thêm phiếu lâm sàng hoặc chưa có phiếu nào."}
           </p>
         </div>
       ) : (
