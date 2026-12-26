@@ -1,3 +1,4 @@
+import { medicineAvailabilityQueryOptions } from "@/app/inventory/queries/inventory-query"
 import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import {
   computeAssessmentDateIso,
@@ -10,6 +11,10 @@ import {
   type VisitFollowUpPlan,
 } from "@/app/medical-records/interfaces/types"
 import { visitIntakesQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
+import {
+  blockMessagesForHerbs,
+  medicineIdsFromPrescriptions,
+} from "@/app/medical-records/utils/herb-stock-guard"
 import { isPregnantStatus } from "@/app/medical-records/utils/herb-warnings"
 import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
 import { Button } from "@/components/ui/button"
@@ -17,7 +22,7 @@ import { PERMISSIONS } from "@/constants/permissions"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { useCan } from "@/lib/permissions"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Copy, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
@@ -51,6 +56,7 @@ export function VisitFormModal() {
   } = useMedicalRecordContext()
 
   const canPrescribe = useCan(PERMISSIONS.VISITS_PRESCRIBE)
+  const queryClient = useQueryClient()
   const pendingHerbDraftsRef = useRef<string[]>([])
   const onPendingHerbDraftsChange = useCallback((herbNames: string[]) => {
     pendingHerbDraftsRef.current = herbNames
@@ -170,7 +176,7 @@ export function VisitFormModal() {
     })
   }
 
-  const onVisitFormSubmit = (e: React.FormEvent) => {
+  const onVisitFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const pending = pendingHerbDraftsRef.current
     if (pending.length > 0) {
@@ -182,7 +188,42 @@ export function VisitFormModal() {
       )
       return
     }
-    void handleVisitSubmit(e)
+    if (canPrescribe) {
+      const medicineIds = medicineIdsFromPrescriptions(prescriptions)
+      if (medicineIds.length > 0) {
+        if (!activeClinicId) {
+          toast.error(
+            "Chọn cơ sở trên thanh menu để kiểm tra kho trước khi lưu."
+          )
+          return
+        }
+        try {
+          const stockRows = await queryClient.fetchQuery(
+            medicineAvailabilityQueryOptions(activeClinicId, medicineIds)
+          )
+          const stockById = new Map(
+            stockRows.map((row) => [row.medicineId, row])
+          )
+          const blocked = blockMessagesForHerbs(
+            prescriptions.flatMap((rx) => rx.herbs),
+            prescriptions,
+            stockById,
+            "save"
+          )
+          if (blocked.length > 0) {
+            toast.error(blocked[0], {
+              description: blocked.slice(1).join("\n") || undefined,
+              duration: 8000,
+            })
+            return
+          }
+        } catch {
+          toast.error("Không kiểm tra được tồn kho. Thử lại sau.")
+          return
+        }
+      }
+    }
+    await handleVisitSubmit(e)
   }
 
   return (

@@ -2,7 +2,6 @@ import {
   dispensableLotsQueryOptions,
   medicineAvailabilityQueryOptions,
 } from "@/app/inventory/queries/inventory-query"
-import { fetchMedicineAvailability } from "@/app/inventory/services/inventory-api"
 import { HerbLotLines } from "@/app/medical-records/components/HerbPrescriptionTable"
 import { LotSelect } from "@/app/medical-records/components/LotSelect"
 import { MedicineCatalogCombobox } from "@/app/medical-records/components/MedicineCatalogCombobox"
@@ -33,6 +32,7 @@ import {
 import {
   blockMessageForHerb,
   blockMessagesForHerbs,
+  medicineIdsFromPrescriptions,
 } from "@/app/medical-records/utils/herb-stock-guard"
 import {
   getHerbWarnings,
@@ -202,13 +202,22 @@ export function VisitPrescriptionBlock({
   const draftWarnings =
     herbsWithDraft.length > herbs.length ? herbWarnings[herbs.length] : []
 
-  // Kiểm tra tồn kho của vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
-  const { data: draftStock, isSuccess: stockReady } = useQuery({
+  // Một query cho mọi vị đã kê + vị đang nhập (các bài dùng chung cache). Đổi tổng thang chỉ tính lại, không gọi API.
+  const catalogMedicineIds = [
+    ...new Set([
+      ...medicineIdsFromPrescriptions(allPrescriptions),
+      ...(selectedMedicine ? [selectedMedicine.id] : []),
+    ]),
+  ]
+  const { data: stockRows, isSuccess: stockReady } = useQuery({
     ...medicineAvailabilityQueryOptions(
       activeClinicId ?? "",
-      selectedMedicine ? [selectedMedicine.id] : []
+      catalogMedicineIds
     ),
   })
+  const stockById = new Map(
+    (stockRows ?? []).map((row) => [row.medicineId, row])
+  )
   // Tính kèm vị đang nhập để bác sĩ thấy cảnh báo trước khi thêm vị.
   const prescriptionsWithDraft = draftHerb
     ? allPrescriptions.map((rx, i) =>
@@ -222,9 +231,7 @@ export function VisitPrescriptionBlock({
           name: selectedMedicine.name,
           medicineId: selectedMedicine.id,
           prescriptions: prescriptionsWithDraft,
-          stock: draftStock.find(
-            (row) => row.medicineId === selectedMedicine.id
-          ),
+          stock: stockById.get(selectedMedicine.id),
         })
       : null
   // Kiểm tra cơ sở trên thanh menu để kiểm tra kho trước khi thêm vị.
@@ -249,44 +256,44 @@ export function VisitPrescriptionBlock({
     setIsApplyingFormula(true)
     try {
       const applied = await applyFormulaToVisit(formula)
-      const medicineIds = [
-        ...new Set(
-          applied.herbs.flatMap((herb) =>
-            herb.medicineId ? [herb.medicineId] : []
-          )
-        ),
-      ]
+      const nextPrescriptions = allPrescriptions.map((rx, i) =>
+        i === index
+          ? {
+              ...value,
+              formula: applied.prescriptionFormula,
+              dosage: applied.prescriptionDosage,
+              herbs: applied.herbs,
+            }
+          : rx
+      )
+      onChange({
+        formula: applied.prescriptionFormula,
+        dosage: applied.prescriptionDosage,
+        herbs: applied.herbs,
+      })
+      resetDraft()
+
+      const medicineIds = medicineIdsFromPrescriptions(nextPrescriptions)
       if (medicineIds.length > 0) {
-        const stockRows = await fetchMedicineAvailability(clinicId, medicineIds)
-        const stockById = new Map(stockRows.map((row) => [row.medicineId, row]))
-        const nextPrescriptions = allPrescriptions.map((rx, i) =>
-          i === index
-            ? {
-                ...value,
-                formula: applied.prescriptionFormula,
-                dosage: applied.prescriptionDosage,
-                herbs: applied.herbs,
-              }
-            : rx
+        const stockRows = await queryClient.fetchQuery(
+          medicineAvailabilityQueryOptions(clinicId, medicineIds)
         )
+        const stockById = new Map(stockRows.map((row) => [row.medicineId, row]))
         const blocked = blockMessagesForHerbs(
           applied.herbs,
           nextPrescriptions,
           stockById
         )
         if (blocked.length > 0) {
-          toast.error(blocked[0], {
-            description: blocked.slice(1).join("\n") || undefined,
-            duration: 8000,
-          })
-          return
+          toast.warning(
+            `Đã áp dụng «${applied.prescriptionFormula}». Một số vị chưa đủ tồn — xóa hoặc thay trước khi lưu.`,
+            {
+              description: blocked.join("\n"),
+              duration: 10_000,
+            }
+          )
         }
       }
-      onChange({
-        formula: applied.prescriptionFormula,
-        dosage: applied.prescriptionDosage,
-        herbs: applied.herbs,
-      })
     } catch {
       toast.error("Không thể áp dụng công thức. Vui lòng thử lại.")
     } finally {
@@ -300,14 +307,16 @@ export function VisitPrescriptionBlock({
     const clinicId = assertClinicForStock()
     if (!clinicId) return
     try {
-      const stockRows = await queryClient.fetchQuery(
+      const fetchedStock = await queryClient.fetchQuery(
         medicineAvailabilityQueryOptions(clinicId, [selectedMedicine.id])
       )
       const message = blockMessageForHerb({
         name: selectedMedicine.name,
         medicineId: selectedMedicine.id,
         prescriptions: prescriptionsWithDraft,
-        stock: stockRows.find((row) => row.medicineId === selectedMedicine.id),
+        stock: fetchedStock.find(
+          (row) => row.medicineId === selectedMedicine.id
+        ),
       })
       if (message) {
         toast.error(message)
@@ -668,6 +677,17 @@ export function VisitPrescriptionBlock({
                 {herbs.map((herb, herbIndex) => {
                   const lineTotal = getHerbLineTotal(herb)
                   const warnings = herbWarnings[herbIndex]
+                  const stockMessage =
+                    herb.medicineId && stockReady
+                      ? blockMessageForHerb({
+                          name: herb.name,
+                          medicineId: herb.medicineId,
+                          prescriptions: allPrescriptions,
+                          stock: stockById.get(herb.medicineId),
+                          kind: "inline",
+                        })
+                      : null
+                  const hasIssue = warnings.length > 0 || Boolean(stockMessage)
                   const note = getMedicineNote(
                     herb.medicineId
                       ? medicineById.get(herb.medicineId)
@@ -678,21 +698,25 @@ export function VisitPrescriptionBlock({
                     <tr
                       key={`${herb.medicineId ?? herb.name}-${herbIndex}`}
                       className={
-                        warnings.length > 0
+                        hasIssue
                           ? "border-t border-red-100 bg-red-50"
                           : "border-t border-slate-100"
                       }
                     >
                       <td className="px-2.5 py-2 font-medium text-slate-800">
-                        <span
-                          className={warnings.length > 0 ? "text-red-700" : ""}
-                        >
+                        <span className={hasIssue ? "text-red-700" : ""}>
                           {herb.name}
                         </span>
                         {warnings.length > 0 && (
                           <span className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-red-600">
                             <TriangleAlert className="mt-px size-3 shrink-0" />
                             {warnings.join(" · ")}
+                          </span>
+                        )}
+                        {stockMessage && (
+                          <span className="mt-0.5 flex items-start gap-1 text-[10px] font-semibold text-red-600">
+                            <TriangleAlert className="mt-px size-3 shrink-0" />
+                            {stockMessage}
                           </span>
                         )}
                         {note && (
@@ -708,7 +732,13 @@ export function VisitPrescriptionBlock({
                           ? `${herb.quantity} ${herb.unit}`
                           : herb.weight}
                       </td>
-                      <td className="px-2.5 py-2 text-right font-mono font-semibold text-slate-700">
+                      <td
+                        className={
+                          stockMessage
+                            ? "px-2.5 py-2 text-right font-mono font-semibold text-red-700"
+                            : "px-2.5 py-2 text-right font-mono font-semibold text-slate-700"
+                        }
+                      >
                         {getHerbTotalQuantityLabel(herb, doseCount)}
                       </td>
                       <td className="hidden px-2.5 py-2 text-slate-600 sm:table-cell">
