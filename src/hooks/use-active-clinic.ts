@@ -14,11 +14,14 @@ export function useActiveClinic() {
   const user = useAuthStore((state) => state.user)
   const activeClinicId = useClinicStore((state) => state.activeClinicId)
   const setActiveClinicId = useClinicStore((state) => state.setActiveClinicId)
-  const { data: clinicOptions = [] } = useQuery(clinicOptionsQueryOptions())
+  const { data: clinicOptions = [], isSuccess } = useQuery(
+    clinicOptionsQueryOptions()
+  )
 
   const userClinicIds = useMemo(() => getUserClinicIds(user), [user])
 
   useEffect(() => {
+    if (!isSuccess) return
     if (clinicOptions.length === 0) {
       setActiveClinicId(null)
       return
@@ -33,7 +36,7 @@ export function useActiveClinic() {
       )
       setActiveClinicId(preferredFromUser ?? clinicOptions[0].id)
     }
-  }, [clinicOptions, activeClinicId, userClinicIds, setActiveClinicId])
+  }, [isSuccess, clinicOptions, activeClinicId, userClinicIds, setActiveClinicId])
 
   const activeClinic = useMemo(
     () => clinicOptions.find((clinic) => clinic.id === activeClinicId) ?? null,
