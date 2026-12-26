@@ -1,37 +1,39 @@
-import { useEffect, useMemo, useRef } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { Copy, X } from "lucide-react"
-import { toast } from "sonner"
-import {
-  type Visit,
-  type VisitFollowUpPlan,
-} from "@/app/medical-records/interfaces/types"
+import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import {
   computeAssessmentDateIso,
   emptyVisitPrescription,
   getDefaultFollowUpPlan,
 } from "@/app/medical-records/constants/visit-form"
 import { useMedicalRecordContext } from "@/app/medical-records/hooks/use-medical-record-context"
-import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
-import { Button } from "@/components/ui/button"
-import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
-import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
-import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import {
+  type Visit,
+  type VisitFollowUpPlan,
+} from "@/app/medical-records/interfaces/types"
 import { visitIntakesQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
 import { isPregnantStatus } from "@/app/medical-records/utils/herb-warnings"
+import { processingFeesQueryOptions } from "@/app/settings/queries/processing-fee-query"
+import { Button } from "@/components/ui/button"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import { useCan } from "@/lib/permissions"
+import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
+import { useQuery } from "@tanstack/react-query"
+import { Copy, X } from "lucide-react"
+import { useEffect, useMemo, useRef } from "react"
+import { toast } from "sonner"
+import { useVisitAiTools } from "./VisitForm/use-visit-ai-tools"
 import {
-  MODAL_CONFIG,
   buildSelectOptionsWithCurrent,
+  MODAL_CONFIG,
   REMINDER_OPTIONS,
 } from "./VisitForm/visit-form-config"
-import { useVisitAiTools } from "./VisitForm/use-visit-ai-tools"
-import { VisitGeneralSection } from "./VisitForm/VisitGeneralSection"
-import { VisitExamSection } from "./VisitForm/VisitExamSection"
-import { VisitPrescriptionsSection } from "./VisitForm/VisitPrescriptionsSection"
 import { VisitDiagnosisSection } from "./VisitForm/VisitDiagnosisSection"
+import { VisitExamSection } from "./VisitForm/VisitExamSection"
 import { VisitFollowUpSection } from "./VisitForm/VisitFollowUpSection"
-import { VisitIndicationsSection } from "./VisitForm/VisitIndicationsSection"
 import { VisitFormFooter } from "./VisitForm/VisitFormFooter"
+import { VisitGeneralSection } from "./VisitForm/VisitGeneralSection"
+import { VisitIndicationsSection } from "./VisitForm/VisitIndicationsSection"
+import { VisitPrescriptionsSection } from "./VisitForm/VisitPrescriptionsSection"
 
 export function VisitFormModal() {
   const {
@@ -48,6 +50,7 @@ export function VisitFormModal() {
     copyFromPreviousVisit,
   } = useMedicalRecordContext()
 
+  const canPrescribe = useCan(PERMISSIONS.VISITS_PRESCRIBE)
   const visit = visitForm
   const updateVisit = (patch: Partial<Visit>) => {
     setVisitForm({ ...visit, ...patch })
@@ -207,20 +210,34 @@ export function VisitFormModal() {
             isDoctorsLoading={isDoctorsLoading}
             locationOptions={locationOptions}
           />
-          <VisitExamSection visit={visit} updateVisit={updateVisit} />
-          <VisitPrescriptionsSection
-            prescriptions={prescriptions}
-            onChange={(next) => updateVisit({ prescriptions: next })}
-            onAdd={() =>
-              updateVisit({
-                prescriptions: [...prescriptions, emptyVisitPrescription()],
-              })
-            }
-            isSubmittingVisit={isSubmittingVisit}
-            aiTools={aiTools}
-            isPregnant={isPregnant}
+          <VisitExamSection
+            visit={visit}
+            updateVisit={updateVisit}
+            showPulseDiagnosis={canPrescribe}
           />
-          <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
+          {canPrescribe ? (
+            <>
+              <VisitPrescriptionsSection
+                prescriptions={prescriptions}
+                onChange={(next) => updateVisit({ prescriptions: next })}
+                onAdd={() =>
+                  updateVisit({
+                    prescriptions: [...prescriptions, emptyVisitPrescription()],
+                  })
+                }
+                isSubmittingVisit={isSubmittingVisit}
+                aiTools={aiTools}
+                isPregnant={isPregnant}
+              />
+              <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
+            </>
+          ) : (
+            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Kê đơn và chẩn đoán chỉ dành cho nhân sự được cấp quyền{" "}
+              <strong>Kê đơn / chẩn đoán lần khám</strong> trong Cài đặt → phân
+              quyền.
+            </p>
+          )}
           <VisitIndicationsSection
             indications={visit.indications ?? []}
             onChange={(next) => updateVisit({ indications: next })}

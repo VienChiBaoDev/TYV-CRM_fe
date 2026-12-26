@@ -5,9 +5,14 @@ import { longTextareaClassName } from "./visit-form-config"
 interface Props {
   visit: Partial<Visit>
   updateVisit: (patch: Partial<Visit>) => void
+  showPulseDiagnosis?: boolean
 }
 
-export function VisitExamSection({ visit, updateVisit }: Props) {
+export function VisitExamSection({
+  visit,
+  updateVisit,
+  showPulseDiagnosis = true,
+}: Props) {
   return (
     <>
       <div>
@@ -45,6 +50,7 @@ export function VisitExamSection({ visit, updateVisit }: Props) {
         />
       </div>
 
+      {showPulseDiagnosis ? (
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
         <span className="mb-2 block text-[10px] font-bold text-slate-500 uppercase">
           Mạch chẩn
@@ -112,6 +118,7 @@ export function VisitExamSection({ visit, updateVisit }: Props) {
           </div>
         </div>
       </div>
+      ) : null}
     </>
   )
 }

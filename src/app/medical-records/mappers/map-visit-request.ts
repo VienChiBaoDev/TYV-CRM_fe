@@ -201,7 +201,15 @@ function mapIndicationsToApi(
     })
 }
 
-function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
+interface MapVisitBodyOptions {
+  /** Không gửi kê đơn / chẩn đoán / mạch chẩn (thiếu quyền visits:prescribe). */
+  omitPrescribeFields?: boolean
+}
+
+function mapVisitBodyToApi(
+  visit: Partial<Visit>,
+  options?: MapVisitBodyOptions
+): VisitBodyApiPayload {
   const mode = visit.mode ?? "Trực tiếp"
   const status = visit.status ?? "Tái khám"
   const dateSource = visit.date?.trim()
@@ -219,11 +227,7 @@ function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
     throw new Error("Địa điểm là bắt buộc.")
   }
 
-  const pulseDiagnosis = visit.pulseDiagnosis
-  const hasPulseDiagnosis =
-    pulseDiagnosis?.ta || pulseDiagnosis?.huu || pulseDiagnosis?.bung
-
-  return {
+  const base: VisitBodyApiPayload = {
     title: visit.title.trim(),
     visitDate: parseViDateToIso(dateSource),
     doctorName: visit.doctor.trim(),
@@ -233,6 +237,17 @@ function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
     bloodPressure: visit.bloodPressure?.trim() || undefined,
     pulse: visit.pulse?.trim() || undefined,
     symptoms: visit.symptoms?.trim() || undefined,
+    indications: mapIndicationsToApi(visit.indications),
+  }
+
+  if (options?.omitPrescribeFields) return base
+
+  const pulseDiagnosis = visit.pulseDiagnosis
+  const hasPulseDiagnosis =
+    pulseDiagnosis?.ta || pulseDiagnosis?.huu || pulseDiagnosis?.bung
+
+  return {
+    ...base,
     pulseDiagnosis: hasPulseDiagnosis
       ? {
           ta: pulseDiagnosis?.ta?.trim() || undefined,
@@ -244,15 +259,15 @@ function mapVisitBodyToApi(visit: Partial<Visit>): VisitBodyApiPayload {
     prescriptions: visit.prescriptions
       ?.map(mapPrescriptionToApi)
       .filter((rx): rx is VisitPrescriptionApiPayload => rx != null),
-    indications: mapIndicationsToApi(visit.indications),
   }
 }
 
 export function mapVisitFormToCreatePayload(
-  visit: Partial<Visit>
+  visit: Partial<Visit>,
+  options?: MapVisitBodyOptions
 ): CreateMedicalVisitApiPayload {
   const payload: CreateMedicalVisitApiPayload = {
-    visit: mapVisitBodyToApi(visit),
+    visit: mapVisitBodyToApi(visit, options),
   }
 
   if (visit.followUpPlan?.followUpDate) {
@@ -263,10 +278,11 @@ export function mapVisitFormToCreatePayload(
 }
 
 export function mapVisitFormToUpdatePayload(
-  visit: Partial<Visit>
+  visit: Partial<Visit>,
+  options?: MapVisitBodyOptions
 ): UpdateMedicalVisitApiPayload {
   const payload: UpdateMedicalVisitApiPayload = {
-    visit: mapVisitBodyToApi(visit),
+    visit: mapVisitBodyToApi(visit, options),
   }
 
   if (visit.followUpPlan?.followUpDate) {

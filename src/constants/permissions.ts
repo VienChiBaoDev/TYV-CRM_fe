@@ -5,6 +5,7 @@ export const PERMISSIONS = {
   PATIENTS_READ: "patients:read",
   PATIENTS_WRITE: "patients:write",
   VISITS_WRITE: "visits:write",
+  VISITS_PRESCRIBE: "visits:prescribe",
   APPOINTMENTS_READ: "appointments:read",
   APPOINTMENTS_WRITE: "appointments:write",
   SERVICES_READ: "services:read",
@@ -60,6 +61,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.PATIENTS_READ, label: "Xem khách hàng / hồ sơ" },
       { code: PERMISSIONS.PATIENTS_WRITE, label: "Tạo / sửa khách hàng" },
       { code: PERMISSIONS.VISITS_WRITE, label: "Ghi lần khám / bệnh án" },
+      {
+        code: PERMISSIONS.VISITS_PRESCRIBE,
+        label: "Kê đơn / chẩn đoán lần khám (kèm AI)",
+      },
       { code: PERMISSIONS.TREATMENT_WRITE, label: "Buổi điều trị" },
       { code: PERMISSIONS.FOLLOWUPS_WRITE, label: "Follow-up" },
     ],
@@ -182,8 +187,8 @@ const OPS_READ_WRITE: PermissionCode[] = [
 /** Default snapshot when picking a role (before per-staff tweaks). */
 export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
   ADMIN: [...ALL_PERMISSION_CODES],
-  DOCTOR: [...OPS_READ_WRITE],
-  ASSISTANT: [...OPS_READ_WRITE],
+  DOCTOR: [...OPS_READ_WRITE, PERMISSIONS.VISITS_PRESCRIBE],
+  ASSISTANT: [...OPS_READ_WRITE, PERMISSIONS.VISITS_PRESCRIBE],
   STAFF: [
     PERMISSIONS.PATIENTS_READ,
     PERMISSIONS.PATIENTS_WRITE,
