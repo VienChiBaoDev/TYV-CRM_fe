@@ -19,7 +19,7 @@ import { useCan } from "@/lib/permissions"
 import { clinicOptionsQueryOptions } from "@/queries/clinic-query"
 import { useQuery } from "@tanstack/react-query"
 import { Copy, X } from "lucide-react"
-import { useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
 import { useVisitAiTools } from "./VisitForm/use-visit-ai-tools"
 import {
@@ -51,6 +51,10 @@ export function VisitFormModal() {
   } = useMedicalRecordContext()
 
   const canPrescribe = useCan(PERMISSIONS.VISITS_PRESCRIBE)
+  const pendingHerbDraftsRef = useRef<string[]>([])
+  const onPendingHerbDraftsChange = useCallback((herbNames: string[]) => {
+    pendingHerbDraftsRef.current = herbNames
+  }, [])
   const visit = visitForm
   const updateVisit = (patch: Partial<Visit>) => {
     setVisitForm({ ...visit, ...patch })
@@ -166,6 +170,21 @@ export function VisitFormModal() {
     })
   }
 
+  const onVisitFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const pending = pendingHerbDraftsRef.current
+    if (pending.length > 0) {
+      const list = pending.join(", ")
+      toast.error(
+        pending.length === 1
+          ? `Bạn đang nhập dở vị «${list}» nhưng chưa bấm Thêm vị. Hãy thêm vị hoặc xóa vị đang nhập dở rồi mới lưu.`
+          : `Bạn đang nhập dở ${pending.length} vị (${list}) nhưng chưa bấm Thêm vị. Hãy thêm vị hoặc xóa vị đang nhập dở rồi mới lưu.`
+      )
+      return
+    }
+    void handleVisitSubmit(e)
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto border bg-slate-900/65 p-4 backdrop-blur-xs">
       <div className="relative max-h-[90dvh] w-full max-w-7xl animate-in overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl duration-150 zoom-in-95 fade-in">
@@ -202,7 +221,7 @@ export function VisitFormModal() {
           )}
         </div>
 
-        <form onSubmit={handleVisitSubmit} className="mt-4 space-y-4">
+        <form onSubmit={onVisitFormSubmit} className="mt-4 space-y-4">
           <VisitGeneralSection
             visit={visit}
             updateVisit={updateVisit}
@@ -224,6 +243,7 @@ export function VisitFormModal() {
                 isSubmittingVisit={isSubmittingVisit}
                 aiTools={aiTools}
                 isPregnant={isPregnant}
+                onPendingHerbDraftsChange={onPendingHerbDraftsChange}
               />
               <VisitDiagnosisSection visit={visit} updateVisit={updateVisit} />
             </>

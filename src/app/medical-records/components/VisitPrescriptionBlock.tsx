@@ -59,7 +59,7 @@ import {
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Info, TriangleAlert, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 const fieldLabelClassName =
@@ -77,6 +77,8 @@ interface VisitPrescriptionBlockProps {
   onRemove: () => void
   /** Phiếu lâm sàng mới nhất ghi đang/nghi mang thai */
   isPregnant?: boolean
+  /** Báo tên vị đang nhập dở (đã chọn thuốc, chưa bấm Thêm vị) để chặn lưu phiếu khám */
+  onPendingHerbDraftChange?: (herbName: string | null) => void
 }
 
 export function VisitPrescriptionBlock({
@@ -87,6 +89,7 @@ export function VisitPrescriptionBlock({
   onChange,
   onRemove,
   isPregnant = false,
+  onPendingHerbDraftChange,
 }: VisitPrescriptionBlockProps) {
   const { activeClinicId } = useActiveClinic()
   const [isApplyingFormula, setIsApplyingFormula] = useState(false)
@@ -105,6 +108,12 @@ export function VisitPrescriptionBlock({
   const feeOf = (method: HerbUsageMethod): number => usageMethods.feeOf(method)
 
   const herbs = value.herbs
+
+  useEffect(() => {
+    onPendingHerbDraftChange?.(selectedMedicine?.name ?? null)
+    return () => onPendingHerbDraftChange?.(null)
+  }, [selectedMedicine, onPendingHerbDraftChange])
+
   const quantityNumber = Number(tempHerbQuantity)
   const canAddHerb =
     !!selectedMedicine && Number.isFinite(quantityNumber) && quantityNumber > 0
