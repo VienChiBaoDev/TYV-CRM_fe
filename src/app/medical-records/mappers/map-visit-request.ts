@@ -1,15 +1,15 @@
-import axios from "axios"
 import { DEFAULT_HERB_USAGE_METHOD } from "@/app/medical-records/constants/herb-usage-method"
 import type {
+  Herb,
   TreatmentStatus,
   Visit,
   VisitFollowUpPlan,
-  VisitPrescription,
-  Herb,
   VisitIndication,
+  VisitPrescription,
 } from "@/app/medical-records/interfaces/types"
-import { normalizePreparationFee } from "@/app/medical-records/utils/herb-pricing"
 import type { MedicalVisitApiResponse } from "@/app/medical-records/mappers/map-patient-response"
+import { normalizePreparationFee } from "@/app/medical-records/utils/herb-pricing"
+import axios from "axios"
 
 export interface CreateMedicalVisitApiPayload {
   visit: VisitBodyApiPayload
@@ -166,7 +166,9 @@ function mapPrescriptionToApi(
   if (!formula && !dosage && herbs.length === 0) return null
 
   const doseCount =
-    rx.doseCount != null && rx.doseCount >= 1 ? Math.floor(rx.doseCount) : undefined
+    rx.doseCount != null && rx.doseCount >= 1
+      ? Math.floor(rx.doseCount)
+      : undefined
   const preparationFee = normalizePreparationFee(rx.preparationFee)
 
   return {
@@ -202,8 +204,22 @@ function mapIndicationsToApi(
 }
 
 interface MapVisitBodyOptions {
-  /** Không gửi kê đơn / chẩn đoán / mạch chẩn (thiếu quyền visits:prescribe). */
+  /** Không gửi kê đơn / chẩn đoán (thiếu quyền visits:prescribe). Mạch chẩn vẫn gửi (visits:write). */
   omitPrescribeFields?: boolean
+}
+/** Chỉ gửi mạch chẩn khi có dữ liệu. */
+function mapPulseDiagnosisToApi(
+  visit: Partial<Visit>
+): VisitBodyApiPayload["pulseDiagnosis"] {
+  const pulseDiagnosis = visit.pulseDiagnosis
+  const hasPulseDiagnosis =
+    pulseDiagnosis?.ta || pulseDiagnosis?.huu || pulseDiagnosis?.bung
+  if (!hasPulseDiagnosis) return undefined
+  return {
+    ta: pulseDiagnosis?.ta?.trim() || undefined,
+    huu: pulseDiagnosis?.huu?.trim() || undefined,
+    bung: pulseDiagnosis?.bung?.trim() || undefined,
+  }
 }
 
 function mapVisitBodyToApi(
@@ -238,23 +254,13 @@ function mapVisitBodyToApi(
     pulse: visit.pulse?.trim() || undefined,
     symptoms: visit.symptoms?.trim() || undefined,
     indications: mapIndicationsToApi(visit.indications),
+    pulseDiagnosis: mapPulseDiagnosisToApi(visit),
   }
 
   if (options?.omitPrescribeFields) return base
 
-  const pulseDiagnosis = visit.pulseDiagnosis
-  const hasPulseDiagnosis =
-    pulseDiagnosis?.ta || pulseDiagnosis?.huu || pulseDiagnosis?.bung
-
   return {
     ...base,
-    pulseDiagnosis: hasPulseDiagnosis
-      ? {
-          ta: pulseDiagnosis?.ta?.trim() || undefined,
-          huu: pulseDiagnosis?.huu?.trim() || undefined,
-          bung: pulseDiagnosis?.bung?.trim() || undefined,
-        }
-      : undefined,
     labResults: visit.labResults?.trim() || undefined,
     prescriptions: visit.prescriptions
       ?.map(mapPrescriptionToApi)

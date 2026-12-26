@@ -92,7 +92,7 @@ export function ClinicalIntakeForm({
 
   const sectionProps = { form, setField }
   const status = !canEdit
-    ? "Bạn chỉ có quyền xem phiếu lâm sàng"
+    ? "Bạn không có quyền sửa phiếu lâm sàng (cần quyền Thêm / sửa phiếu lâm sàng)"
     : dirty
       ? "Có thay đổi chưa lưu"
       : intake?.readyAt

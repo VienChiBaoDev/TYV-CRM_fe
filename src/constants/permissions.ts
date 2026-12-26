@@ -5,6 +5,7 @@ export const PERMISSIONS = {
   PATIENTS_READ: "patients:read",
   PATIENTS_WRITE: "patients:write",
   VISITS_WRITE: "visits:write",
+  VISITS_INTAKE: "visits:intake",
   VISITS_PRESCRIBE: "visits:prescribe",
   APPOINTMENTS_READ: "appointments:read",
   APPOINTMENTS_WRITE: "appointments:write",
@@ -61,6 +62,10 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.PATIENTS_READ, label: "Xem khách hàng / hồ sơ" },
       { code: PERMISSIONS.PATIENTS_WRITE, label: "Tạo / sửa khách hàng" },
       { code: PERMISSIONS.VISITS_WRITE, label: "Ghi lần khám / bệnh án" },
+      {
+        code: PERMISSIONS.VISITS_INTAKE,
+        label: "Thêm / sửa phiếu lâm sàng",
+      },
       {
         code: PERMISSIONS.VISITS_PRESCRIBE,
         label: "Kê đơn / chẩn đoán lần khám (kèm AI)",
@@ -187,11 +192,20 @@ const OPS_READ_WRITE: PermissionCode[] = [
 /** Default snapshot when picking a role (before per-staff tweaks). */
 export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
   ADMIN: [...ALL_PERMISSION_CODES],
-  DOCTOR: [...OPS_READ_WRITE, PERMISSIONS.VISITS_PRESCRIBE],
-  ASSISTANT: [...OPS_READ_WRITE, PERMISSIONS.VISITS_PRESCRIBE],
+  DOCTOR: [
+    ...OPS_READ_WRITE,
+    PERMISSIONS.VISITS_INTAKE,
+    PERMISSIONS.VISITS_PRESCRIBE,
+  ],
+  ASSISTANT: [
+    ...OPS_READ_WRITE,
+    PERMISSIONS.VISITS_INTAKE,
+    PERMISSIONS.VISITS_PRESCRIBE,
+  ],
   STAFF: [
     PERMISSIONS.PATIENTS_READ,
     PERMISSIONS.PATIENTS_WRITE,
+    PERMISSIONS.VISITS_INTAKE,
     PERMISSIONS.APPOINTMENTS_READ,
     PERMISSIONS.APPOINTMENTS_WRITE,
     PERMISSIONS.SERVICES_READ,
@@ -218,9 +232,12 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
     PERMISSIONS.SHIFTS_READ,
     PERMISSIONS.SHIFTS_WRITE,
   ],
-  ADVISOR: OPS_READ_WRITE.filter(
-    (code) => code !== PERMISSIONS.TREATMENT_WRITE
-  ),
+  ADVISOR: [
+    ...OPS_READ_WRITE.filter(
+      (code) => code !== PERMISSIONS.TREATMENT_WRITE
+    ),
+    PERMISSIONS.VISITS_INTAKE,
+  ],
   PHARMACIST: [
     PERMISSIONS.PHARMACY_READ,
     PERMISSIONS.PHARMACY_FULFILL,

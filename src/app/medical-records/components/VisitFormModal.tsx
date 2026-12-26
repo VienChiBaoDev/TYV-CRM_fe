@@ -210,11 +210,7 @@ export function VisitFormModal() {
             isDoctorsLoading={isDoctorsLoading}
             locationOptions={locationOptions}
           />
-          <VisitExamSection
-            visit={visit}
-            updateVisit={updateVisit}
-            showPulseDiagnosis={canPrescribe}
-          />
+          <VisitExamSection visit={visit} updateVisit={updateVisit} />
           {canPrescribe ? (
             <>
               <VisitPrescriptionsSection
