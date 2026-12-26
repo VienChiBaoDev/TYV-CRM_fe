@@ -1,7 +1,7 @@
-import { useMemo } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { fetchStaffOptions, type StaffOption } from "@/services/staffService"
 import type { FormSelectOption } from "@/components/FieldCustom/FormSelect"
+import { fetchStaffOptions, type StaffOption } from "@/services/staffService"
+import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react"
 
 function matchesClinic(staff: StaffOption, clinicId?: string): boolean {
   if (!clinicId) return true
@@ -80,11 +80,24 @@ export function useStaffPickerOptions(enabled = true, clinicId?: string) {
     [staffOptions, clinicId]
   )
 
+  /** Mọi nhân sự active thuộc cơ sở (không lọc role). */
+  const clinicStaffOptions = useMemo<FormSelectOption[]>(
+    () =>
+      staffOptions
+        .filter((staff) => matchesClinic(staff, clinicId))
+        .map((staff: StaffOption) => ({
+          value: staff.id,
+          label: staff.fullName,
+        })),
+    [staffOptions, clinicId]
+  )
+
   return {
     staffOptions,
     doctorOptions,
     assistantOptions,
     advisorOptions,
+    clinicStaffOptions,
     receptionistOptions,
     isLoading,
   }
