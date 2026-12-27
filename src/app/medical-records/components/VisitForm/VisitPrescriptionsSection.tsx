@@ -1,4 +1,5 @@
 import { Plus, Sparkles } from "lucide-react"
+import { useCallback, useRef } from "react"
 
 import { VisitPrescriptionBlock } from "@/app/medical-records/components/VisitPrescriptionBlock"
 import type { VisitPrescription } from "@/app/medical-records/interfaces/types"
@@ -12,6 +13,7 @@ interface Props {
   isSubmittingVisit: boolean
   aiTools: ReturnType<typeof useVisitAiTools>
   isPregnant?: boolean
+  onPendingHerbDraftsChange?: (herbNames: string[]) => void
 }
 
 export function VisitPrescriptionsSection({
@@ -21,8 +23,19 @@ export function VisitPrescriptionsSection({
   isSubmittingVisit,
   aiTools,
   isPregnant,
+  onPendingHerbDraftsChange,
 }: Props) {
   const { isSuggestingAi, aiRationale, handleAiSuggest } = aiTools
+  const pendingByIndexRef = useRef<Map<number, string>>(new Map())
+
+  const reportPendingDraft = useCallback(
+    (blockIndex: number, herbName: string | null) => {
+      if (herbName) pendingByIndexRef.current.set(blockIndex, herbName)
+      else pendingByIndexRef.current.delete(blockIndex)
+      onPendingHerbDraftsChange?.([...pendingByIndexRef.current.values()])
+    },
+    [onPendingHerbDraftsChange]
+  )
 
   return (
     <>
@@ -64,6 +77,9 @@ export function VisitPrescriptionsSection({
             }
             onRemove={() =>
               onChange(prescriptions.filter((_, i) => i !== index))
+            }
+            onPendingHerbDraftChange={(herbName) =>
+              reportPendingDraft(index, herbName)
             }
           />
         ))}

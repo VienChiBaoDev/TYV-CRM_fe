@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { cn } from "@/lib/utils"
+import { useClinicStore } from "@/stores/clinic-store"
 import { AddressPicker } from "./AddressPicker"
 import { AppointmentTimePicker } from "./AppointmentTimePicker"
 import { BirthDatePicker } from "./BirthDatePicker"
@@ -83,12 +84,13 @@ function GroupLabel({ children }: { children: ReactNode }) {
 }
 
 export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
+  const activeClinicId = useClinicStore((state) => state.activeClinicId)
   const {
     doctorOptions,
     assistantOptions,
-    advisorOptions,
+    clinicStaffOptions,
     receptionistOptions,
-  } = useStaffPickerOptions()
+  } = useStaffPickerOptions(true, activeClinicId ?? undefined)
 
   return (
     <div className="flex flex-col gap-3">
@@ -306,12 +308,12 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
         <div className="flex min-w-0 flex-col gap-1">
           <GroupLabel>Cố vấn phụ trách</GroupLabel>
           <MultiSelect
-            options={advisorOptions}
+            options={clinicStaffOptions}
             value={form.assignedAdvisorIds}
             onChange={(ids) => setField("assignedAdvisorIds", ids)}
             placeholder="Chọn cố vấn"
             searchPlaceholder="Tìm cố vấn..."
-            emptyMessage="Không có cố vấn"
+            emptyMessage="Không có nhân sự tại cơ sở này"
             className="bg-white"
           />
         </div>

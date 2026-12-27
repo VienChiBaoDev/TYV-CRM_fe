@@ -1,3 +1,5 @@
+import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
+import { dashboardKeys } from "@/app/dashboard/queries/dashboard-query"
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
 import {
   CARE_VIEW_QUERY_KEY,
@@ -198,6 +200,8 @@ export function useMedicalRecords() {
       await queryClient.invalidateQueries({
         queryKey: followUpKeys.all,
       })
+      void queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
       // Trang Cố vấn thấy ngay chỉ định mới
       void queryClient.invalidateQueries({ queryKey: visitIndicationKeys.all })
 

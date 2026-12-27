@@ -1,7 +1,10 @@
 import type { ColumnDef, ColumnMeta } from "@tanstack/react-table"
 import type { ReactNode } from "react"
 
-import type { AppointmentStatus } from "@/app/appointments/services/appointmentService"
+import type {
+  AppointmentStage,
+  AppointmentStatus,
+} from "@/app/appointments/services/appointmentService"
 import { AppointmentStatusBadge } from "@/components/UiCustom/AppointmentStatusBadge"
 import { CopyPhoneButton } from "./CopyPhoneButton"
 import { PatientCell } from "./PatientCell"
@@ -99,12 +102,17 @@ export function copyPhoneColumn<T extends { phone: string; fullName: string }>(
 
 /** Cột "Trạng thái" của lịch hẹn: `AppointmentStatusBadge` (cùng nhãn và màu với trang Lịch hẹn). */
 export function appointmentStatusColumn<
-  T extends { status: AppointmentStatus },
+  T extends { status: AppointmentStatus; stage?: AppointmentStage | null },
 >(meta?: Meta<T>): ColumnDef<T> {
   return {
     id: "status",
     header: "Trạng thái",
     meta,
-    cell: ({ row }) => <AppointmentStatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <AppointmentStatusBadge
+        status={row.original.status}
+        stage={row.original.stage}
+      />
+    ),
   }
 }

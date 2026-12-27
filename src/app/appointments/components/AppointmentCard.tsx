@@ -95,6 +95,7 @@ export function AppointmentCard({
         {!isOverlay || detailed ? (
           <AppointmentStatusBadge
             status={appointment.status}
+            stage={appointment.stage}
             className="hidden shrink-0 sm:inline-flex"
           />
         ) : null}
