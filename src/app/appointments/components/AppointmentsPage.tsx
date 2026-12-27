@@ -15,7 +15,10 @@ import {
 } from "@/components/ui/select"
 
 import { useActiveClinic } from "@/hooks/use-active-clinic"
-import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
+import {
+  matchesClinic,
+  useStaffPickerOptions,
+} from "@/hooks/use-staff-picker-options"
 
 import type { Appointment } from "@/app/appointments/services/appointmentService"
 
@@ -54,11 +57,7 @@ export function AppointmentsPage() {
     () =>
       staffOptions
         .filter((staff) => staff.role === "DOCTOR")
-        .filter(
-          (staff) =>
-            activeClinicId !== null &&
-            (staff.clinicIds ?? []).includes(activeClinicId)
-        )
+        .filter((staff) => matchesClinic(staff, activeClinicId ?? undefined))
         .map((staff) => ({
           value: staff.id,
           label: staff.fullName,

@@ -18,9 +18,9 @@ import { SelectField } from "@/components/FieldCustom/SelectField"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { cn } from "@/lib/utils"
-import { useClinicStore } from "@/stores/clinic-store"
 import { AddressPicker } from "./AddressPicker"
 import { AppointmentTimePicker } from "./AppointmentTimePicker"
 import { BirthDatePicker } from "./BirthDatePicker"
@@ -42,6 +42,23 @@ const GENDER_OPTIONS = (["MALE", "FEMALE"] as const).map((value) => ({
 }))
 const toOptions = (items: readonly string[]) =>
   items.map((item) => ({ value: item, label: item }))
+
+/** MultiSelect chỉ lưu một lễ tân (receptionistId là string). */
+function applySingleStaffPick(
+  ids: string[],
+  currentId: string,
+  setId: (id: string) => void
+) {
+  if (ids.length === 0) {
+    setId("")
+    return
+  }
+  if (ids.length === 1) {
+    setId(ids[0])
+    return
+  }
+  setId(ids.find((id) => id !== currentId) ?? ids[0])
+}
 
 /** htmlFor: bộ chọn có nhiều nút bên trong nên gắn nhãn theo id thay vì bọc trong <label>. */
 function Field({
@@ -84,13 +101,15 @@ function GroupLabel({ children }: { children: ReactNode }) {
 }
 
 export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
-  const activeClinicId = useClinicStore((state) => state.activeClinicId)
-  const {
-    doctorOptions,
-    assistantOptions,
-    clinicStaffOptions,
-    receptionistOptions,
-  } = useStaffPickerOptions(true, activeClinicId ?? undefined)
+  const { activeClinicId } = useActiveClinic()
+  const { clinicStaffOptions } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
+
+  const staffEmptyHint = activeClinicId
+    ? undefined
+    : "Chọn cơ sở trên menu trước"
 
   return (
     <div className="flex flex-col gap-3">
@@ -268,40 +287,43 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
-        <Field label="Lễ tân tiếp đón (không bắt buộc)">
-          <SelectField
-            className={SELECT_CLASS}
-            value={form.receptionistId}
-            onChange={(value) => setField("receptionistId", value)}
-            emptyLabel={
-              receptionistOptions.length
-                ? "Chọn lễ tân"
-                : "Chưa có tài khoản lễ tân"
+        <div className="flex min-w-0 flex-col gap-1">
+          <GroupLabel>Lễ tân tiếp đón (không bắt buộc)</GroupLabel>
+          <MultiSelect
+            options={clinicStaffOptions}
+            value={form.receptionistId ? [form.receptionistId] : []}
+            onChange={(ids) =>
+              applySingleStaffPick(ids, form.receptionistId, (id) =>
+                setField("receptionistId", id)
+              )
             }
-            options={receptionistOptions}
+            placeholder={staffEmptyHint ?? "Chọn lễ tân"}
+            searchPlaceholder="Tìm nhân sự..."
+            emptyMessage={staffEmptyHint ?? "Không có nhân sự tại cơ sở này"}
+            className="bg-white"
           />
-        </Field>
+        </div>
         <div className="flex min-w-0 flex-col gap-1">
           <GroupLabel>Bác sĩ phụ trách</GroupLabel>
           <MultiSelect
-            options={doctorOptions}
+            options={clinicStaffOptions}
             value={form.assignedDoctorIds}
             onChange={(ids) => setField("assignedDoctorIds", ids)}
-            placeholder="Chọn bác sĩ phụ trách"
-            searchPlaceholder="Tìm bác sĩ..."
-            emptyMessage="Không có bác sĩ"
+            placeholder={staffEmptyHint ?? "Chọn bác sĩ phụ trách"}
+            searchPlaceholder="Tìm nhân sự..."
+            emptyMessage={staffEmptyHint ?? "Không có nhân sự tại cơ sở này"}
             className="bg-white"
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <GroupLabel>Trợ lý phụ trách (không bắt buộc)</GroupLabel>
           <MultiSelect
-            options={assistantOptions}
+            options={clinicStaffOptions}
             value={form.assignedAssistantIds}
             onChange={(ids) => setField("assignedAssistantIds", ids)}
-            placeholder="Chọn trợ lý phụ trách"
-            searchPlaceholder="Tìm trợ lý..."
-            emptyMessage="Không có trợ lý"
+            placeholder={staffEmptyHint ?? "Chọn trợ lý phụ trách"}
+            searchPlaceholder="Tìm nhân sự..."
+            emptyMessage={staffEmptyHint ?? "Không có nhân sự tại cơ sở này"}
             className="bg-white"
           />
         </div>
@@ -311,9 +333,9 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
             options={clinicStaffOptions}
             value={form.assignedAdvisorIds}
             onChange={(ids) => setField("assignedAdvisorIds", ids)}
-            placeholder="Chọn cố vấn"
-            searchPlaceholder="Tìm cố vấn..."
-            emptyMessage="Không có nhân sự tại cơ sở này"
+            placeholder={staffEmptyHint ?? "Chọn cố vấn"}
+            searchPlaceholder="Tìm nhân sự..."
+            emptyMessage={staffEmptyHint ?? "Không có nhân sự tại cơ sở này"}
             className="bg-white"
           />
         </div>

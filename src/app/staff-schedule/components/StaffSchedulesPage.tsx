@@ -35,18 +35,18 @@ export function StaffSchedulesPage() {
   const [dialogContext, setDialogContext] =
     useState<StaffShiftDialogContext | null>(null)
 
-  const { staffOptions } = useStaffPickerOptions()
+  const { staffAtClinic } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
 
   const staffSelectOptions = useMemo(
     () =>
-      staffOptions
-        .filter(
-          (staff) =>
-            activeClinicId !== null &&
-            (staff.clinicIds ?? []).includes(activeClinicId)
-        )
-        .map((staff) => ({ value: staff.id, label: staff.fullName })),
-    [staffOptions, activeClinicId]
+      staffAtClinic.map((staff) => ({
+        value: staff.id,
+        label: staff.fullName,
+      })),
+    [staffAtClinic]
   )
 
   const { start, end } = getWeekRange(anchorDate)

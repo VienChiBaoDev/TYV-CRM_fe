@@ -3,11 +3,27 @@ import { fetchStaffOptions, type StaffOption } from "@/services/staffService"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
-function matchesClinic(staff: StaffOption, clinicId?: string): boolean {
-  if (!clinicId) return true
+/** Lọc nhân sự theo cơ sở đang chọn; chưa chọn cơ sở → không hiện ai. */
+export function matchesClinic(
+  staff: StaffOption,
+  clinicId?: string
+): boolean {
+  if (!clinicId) return false
   const ids = staff.clinicIds ?? []
   if (ids.length === 0) return false
   return ids.includes(clinicId)
+}
+
+export function filterStaffIdsForClinic(
+  ids: string[],
+  staffList: StaffOption[],
+  clinicId?: string
+): string[] {
+  if (!clinicId) return []
+  const allowed = new Set(
+    staffList.filter((staff) => matchesClinic(staff, clinicId)).map((s) => s.id)
+  )
+  return ids.filter((id) => allowed.has(id))
 }
 
 export function findStaffIdByName(
@@ -92,8 +108,14 @@ export function useStaffPickerOptions(enabled = true, clinicId?: string) {
     [staffOptions, clinicId]
   )
 
+  const staffAtClinic = useMemo(
+    () => staffOptions.filter((staff) => matchesClinic(staff, clinicId)),
+    [staffOptions, clinicId]
+  )
+
   return {
     staffOptions,
+    staffAtClinic,
     doctorOptions,
     assistantOptions,
     advisorOptions,

@@ -6,6 +6,7 @@ import { DatePickerFieldIso } from "@/components/FieldCustom/DatePickerField"
 import { SelectField } from "@/components/FieldCustom/SelectField"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { bankAccountOptionsQueryOptions } from "@/queries/bank-account-query"
 import type { RevenueParams } from "../types/revenue"
@@ -49,7 +50,11 @@ export function RevenueFiltersBar({
 }: RevenueFiltersBarProps) {
   const [draft, setDraft] = useState<RevenueParams>(params)
   const { data: bankAccounts = [] } = useQuery(bankAccountOptionsQueryOptions())
-  const { staffOptions } = useStaffPickerOptions()
+  const { activeClinicId } = useActiveClinic()
+  const { clinicStaffOptions } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
 
   const patch = (next: RevenueParams) => setDraft((prev) => ({ ...prev, ...next }))
   const activePreset =
@@ -128,10 +133,7 @@ export function RevenueFiltersBar({
         <SelectField
           value={draft.processedById ?? ""}
           onChange={(value) => patch({ processedById: value || undefined })}
-          options={staffOptions.map((staff) => ({
-            value: staff.id,
-            label: staff.fullName,
-          }))}
+          options={clinicStaffOptions}
           emptyLabel="Tất cả người thu"
           className="h-9 w-[180px] text-sm"
         />

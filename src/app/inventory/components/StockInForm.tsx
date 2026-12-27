@@ -54,7 +54,7 @@ export function StockInForm({
   kind?: MedicineKind
 }) {
   const currentUserId = useAuthStore((state) => state.user?.id) ?? ""
-  const { staffOptions } = useStaffPickerOptions()
+  const { clinicStaffOptions } = useStaffPickerOptions(true, clinicId)
   const mutation = useCreateStockLotMutation()
   const form = useForm<StockInFormInput, unknown, StockInFormValues>({
     resolver: zodResolver(stockInFormSchema),
@@ -166,10 +166,7 @@ export function StockInForm({
             name="performedById"
             label="Người thực hiện"
             placeholder="Chọn nhân sự"
-            options={staffOptions.map((staff) => ({
-              value: staff.id,
-              label: staff.fullName,
-            }))}
+            options={clinicStaffOptions}
             required
           />
           <Button

@@ -56,7 +56,7 @@ const columns: ColumnDef<ClimateLog>[] = [
 
 function ClimateForm({ clinicId }: { clinicId: string }) {
   const currentUserId = useAuthStore((state) => state.user?.id) ?? ""
-  const { staffOptions } = useStaffPickerOptions()
+  const { clinicStaffOptions } = useStaffPickerOptions(true, clinicId)
   const mutation = useCreateClimateLogMutation()
   const form = useForm<ClimateFormInput, unknown, ClimateFormValues>({
     resolver: zodResolver(climateFormSchema),
@@ -99,10 +99,7 @@ function ClimateForm({ clinicId }: { clinicId: string }) {
             name="measuredById"
             label="Người đo"
             placeholder="Chọn nhân sự"
-            options={staffOptions.map((staff) => ({
-              value: staff.id,
-              label: staff.fullName,
-            }))}
+            options={clinicStaffOptions}
             required
           />
           <Button

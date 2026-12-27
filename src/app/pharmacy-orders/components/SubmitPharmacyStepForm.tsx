@@ -32,7 +32,7 @@ export function SubmitPharmacyStepForm({
   lotsReady,
 }: SubmitPharmacyStepFormProps) {
   const currentUserId = useAuthStore((state) => state.user?.id)
-  const { staffOptions } = useStaffPickerOptions()
+  const { clinicStaffOptions } = useStaffPickerOptions(true, order.clinicId)
   const mutation = useSubmitPharmacyStepMutation()
   const [performerIds, setPerformerIds] = useState<string[]>(
     currentUserId ? [currentUserId] : []
@@ -52,8 +52,8 @@ export function SubmitPharmacyStepForm({
   )
 
   const options = useMemo(
-    () => staffOptions.map((s) => ({ value: s.id, label: s.fullName })),
-    [staffOptions]
+    () => clinicStaffOptions,
+    [clinicStaffOptions]
   )
 
   const addFiles = (list: FileList | null) => {
