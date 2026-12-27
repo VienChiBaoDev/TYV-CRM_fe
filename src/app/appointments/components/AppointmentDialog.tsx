@@ -457,7 +457,10 @@ export function AppointmentDialog({
             <Alert>
               <AlertTitle className="flex items-center gap-2">
                 {appointment.patient?.fullName ?? "Bệnh nhân"}
-                <AppointmentStatusBadge status={appointment.status} />
+                <AppointmentStatusBadge
+                  status={appointment.status}
+                  stage={appointment.stage}
+                />
               </AlertTitle>
               <AlertDescription>
                 Mã BN: {appointment.patient?.patientCode ?? "—"} ·{" "}
@@ -551,7 +554,10 @@ export function AppointmentDialog({
           ) : isEdit && appointment ? (
             <div className="space-y-1.5">
               <p className="text-sm font-medium">Trạng thái</p>
-              <AppointmentStatusBadge status={appointment.status} />
+              <AppointmentStatusBadge
+                status={appointment.status}
+                stage={appointment.stage}
+              />
             </div>
           ) : null}
         </div>

@@ -151,18 +151,6 @@ export default function VisitDetails() {
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
-            <span
-              className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                activeVisit.status === "Kế hoạch"
-                  ? "bg-slate-100 text-slate-600"
-                  : "bg-emerald-55 border border-emerald-100/60 text-emerald-700"
-              }`}
-            >
-              {activeVisit.status === "Kế hoạch"
-                ? "Chưa kiểm tra"
-                : "● Hoàn tất"}
-            </span>
-
             <button
               id="edit-active-visit-btn"
               onClick={openEditVisitModal}

@@ -83,6 +83,33 @@ export function FlowBoard({
 
   const actionFor = (appointment: Appointment) => {
     const busy = advance.isPending || complete.isPending
+    const moveToTreatment = (
+      <Button
+        size="sm"
+        className="h-7 gap-1 px-2 text-xs"
+        disabled={busy}
+        onClick={() => setMoving(appointment)}
+      >
+        <BedDouble className="h-3.5 w-3.5" />
+        Chuyển điều trị
+      </Button>
+    )
+    const startExam = (
+      <Button
+        size="sm"
+        className="h-7 gap-1 px-2 text-xs"
+        disabled={busy}
+        onClick={() =>
+          advance.mutate({
+            id: appointment.id,
+            payload: { stage: "EXAM" },
+          })
+        }
+      >
+        <Stethoscope className="h-3.5 w-3.5" />
+        Bắt đầu khám
+      </Button>
+    )
     switch (appointment.stage) {
       case "booked":
         return canCheckInAppointment(
@@ -102,44 +129,28 @@ export function FlowBoard({
       case "arrived":
       case "screening":
         return (
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 px-2 text-xs"
-            onClick={() => onOpenProfile(appointment.patientId)}
-          >
-            Điền phiếu lâm sàng
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2 text-xs"
+              onClick={() => onOpenProfile(appointment.patientId)}
+            >
+              Điền phiếu lâm sàng
+            </Button>
+            {startExam}
+            {moveToTreatment}
+          </div>
         )
       case "ready":
         return (
-          <Button
-            size="sm"
-            className="h-7 gap-1 px-2 text-xs"
-            disabled={busy}
-            onClick={() =>
-              advance.mutate({
-                id: appointment.id,
-                payload: { stage: "EXAM" },
-              })
-            }
-          >
-            <Stethoscope className="h-3.5 w-3.5" />
-            Bắt đầu khám
-          </Button>
+          <div className="flex flex-wrap gap-1">
+            {startExam}
+            {moveToTreatment}
+          </div>
         )
       case "exam":
-        return (
-          <Button
-            size="sm"
-            className="h-7 gap-1 px-2 text-xs"
-            disabled={busy}
-            onClick={() => setMoving(appointment)}
-          >
-            <BedDouble className="h-3.5 w-3.5" />
-            Chuyển điều trị
-          </Button>
-        )
+        return moveToTreatment
       case "treatment":
         return (
           <Button
