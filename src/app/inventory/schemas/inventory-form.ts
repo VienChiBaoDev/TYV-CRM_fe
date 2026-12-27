@@ -22,8 +22,8 @@ export const stockInFormSchema = z
       z.number().positive("Số lượng phải lớn hơn 0")
     ),
     lotNumber: optionalText(100).min(1, "Vui lòng nhập số lô"),
-    manufacturedAt: z.string(),
-    expiresAt: z.string(),
+    manufacturedAt: z.string().min(1, "Vui lòng chọn NSX"),
+    expiresAt: z.string().min(1, "Vui lòng chọn HSD"),
     supplier: optionalText(200),
     origin: optionalText(200),
     invoiceNumber: optionalText(100),
@@ -32,13 +32,10 @@ export const stockInFormSchema = z
     }),
     performedById: z.string().min(1, "Vui lòng chọn người thực hiện"),
   })
-  .refine(
-    (values) =>
-      !values.manufacturedAt ||
-      !values.expiresAt ||
-      values.expiresAt >= values.manufacturedAt,
-    { message: "HSD không được trước NSX", path: ["expiresAt"] }
-  )
+  .refine((values) => values.expiresAt >= values.manufacturedAt, {
+    message: "HSD không được trước NSX",
+    path: ["expiresAt"],
+  })
 
 export type StockInFormInput = z.input<typeof stockInFormSchema>
 export type StockInFormValues = z.output<typeof stockInFormSchema>
@@ -64,7 +61,11 @@ export const stocktakeFormSchema = z.object({
   actual: requiredNumber("Vui lòng nhập tồn thực tế").pipe(
     z.number().min(0, "Tồn thực tế không được âm")
   ),
-  reason: z.string().trim().min(1, "Vui lòng nhập lý do").max(500, "Tối đa 500 ký tự"),
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Vui lòng nhập lý do")
+    .max(500, "Tối đa 500 ký tự"),
   performedById: z.string().min(1, "Vui lòng chọn người kiểm kê"),
 })
 
