@@ -155,8 +155,7 @@ export function parseMedicineExcel(
           })
 
           const name = String(mapped.name ?? "").trim()
-          // Danh mục vị thuốc không có cột đơn vị; đơn giá trong danh mục tính theo kg
-          const unit = String(mapped.unit ?? "").trim() || "kg"
+          const unit = String(mapped.unit ?? "").trim() || "g"
           const unitPrice = parseUnitPrice(mapped.unitPrice)
           const category = String(mapped.category ?? "").trim()
 
