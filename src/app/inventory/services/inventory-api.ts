@@ -71,8 +71,8 @@ export interface CreateStockLotPayload {
   lotNumber: string
   quantity: number
   receivedAt: string
-  manufacturedAt?: string
-  expiresAt?: string
+  manufacturedAt: string
+  expiresAt: string
   supplier?: string
   origin?: string
   invoiceNumber?: string

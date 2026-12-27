@@ -71,8 +71,8 @@ export function StockInForm({
         lotNumber: values.lotNumber,
         quantity: values.quantity,
         receivedAt: values.receivedAt,
-        manufacturedAt: values.manufacturedAt || undefined,
-        expiresAt: values.expiresAt || undefined,
+        manufacturedAt: values.manufacturedAt,
+        expiresAt: values.expiresAt,
         supplier: values.supplier || undefined,
         origin: values.origin || undefined,
         invoiceNumber: values.invoiceNumber || undefined,
@@ -131,8 +131,18 @@ export function StockInForm({
             label="Số lô"
             required
           />
-          <FormDate control={form.control} name="manufacturedAt" label="NSX" />
-          <FormDate control={form.control} name="expiresAt" label="HSD" />
+          <FormDate
+            control={form.control}
+            name="manufacturedAt"
+            label="NSX"
+            required
+          />
+          <FormDate
+            control={form.control}
+            name="expiresAt"
+            label="HSD"
+            required
+          />
           <FormInput
             control={form.control}
             name="supplier"
