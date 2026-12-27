@@ -77,7 +77,7 @@ function StocktakeForm({
   kind?: MedicineKind
 }) {
   const currentUserId = useAuthStore((state) => state.user?.id) ?? ""
-  const { staffOptions } = useStaffPickerOptions()
+  const { clinicStaffOptions } = useStaffPickerOptions(true, clinicId)
   const mutation = useCreateStocktakeMutation()
   const { data: lots = [] } = useQuery(
     stocktakeLotsQueryOptions({ clinicId, kind })
@@ -144,10 +144,7 @@ function StocktakeForm({
             name="performedById"
             label="Người kiểm kê"
             placeholder="Chọn nhân sự"
-            options={staffOptions.map((staff) => ({
-              value: staff.id,
-              label: staff.fullName,
-            }))}
+            options={clinicStaffOptions}
             required
           />
           <Button

@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { MultiSelect } from "@/components/FieldCustom/MultiSelect"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   validateNationalId,
@@ -56,8 +57,7 @@ export default function ModalCustomer({
   onOpenChange,
   onSaved,
 }: ModalCustomerProps) {
-  const { doctorOptions, assistantOptions, advisorOptions } =
-    useStaffPickerOptions(open)
+  const { activeClinicId } = useActiveClinic()
   const [form, setForm] = useState<EditForm | null>(null)
   const updatePatientMutation = useUpdatePatientMutation(patientId ?? "")
 
@@ -65,6 +65,12 @@ export default function ModalCustomer({
     ...patientDetailQueryOptions(patientId ?? ""),
     enabled: open && Boolean(patientId),
   })
+
+  const staffClinicId = patient?.clinicId ?? activeClinicId ?? undefined
+  const { clinicStaffOptions } = useStaffPickerOptions(
+    open && Boolean(staffClinicId),
+    staffClinicId
+  )
 
   // Prefill form ngay khi dữ liệu về (sync lúc render, tránh setState-in-effect).
   const [syncedFor, setSyncedFor] = useState<string | null>(null)
@@ -201,34 +207,34 @@ export default function ModalCustomer({
           <div className="space-y-1.5">
             <Label>Bác sĩ phụ trách</Label>
             <MultiSelect
-              options={doctorOptions}
+              options={clinicStaffOptions}
               value={form.assignedDoctorIds}
               onChange={(ids) => setField("assignedDoctorIds", ids)}
               placeholder="Chọn bác sĩ"
-              searchPlaceholder="Tìm bác sĩ..."
-              emptyMessage="Không có bác sĩ"
+              searchPlaceholder="Tìm nhân sự..."
+              emptyMessage="Không có nhân sự tại cơ sở này"
             />
           </div>
           <div className="space-y-1.5">
             <Label>Trợ lý phụ trách</Label>
             <MultiSelect
-              options={assistantOptions}
+              options={clinicStaffOptions}
               value={form.assignedAssistantIds}
               onChange={(ids) => setField("assignedAssistantIds", ids)}
               placeholder="Chọn trợ lý"
-              searchPlaceholder="Tìm trợ lý..."
-              emptyMessage="Không có trợ lý"
+              searchPlaceholder="Tìm nhân sự..."
+              emptyMessage="Không có nhân sự tại cơ sở này"
             />
           </div>
           <div className="space-y-1.5">
             <Label>Cố vấn phụ trách</Label>
             <MultiSelect
-              options={advisorOptions}
+              options={clinicStaffOptions}
               value={form.assignedAdvisorIds}
               onChange={(ids) => setField("assignedAdvisorIds", ids)}
               placeholder="Chọn cố vấn"
-              searchPlaceholder="Tìm cố vấn..."
-              emptyMessage="Không có cố vấn"
+              searchPlaceholder="Tìm nhân sự..."
+              emptyMessage="Không có nhân sự tại cơ sở này"
             />
           </div>
         </div>

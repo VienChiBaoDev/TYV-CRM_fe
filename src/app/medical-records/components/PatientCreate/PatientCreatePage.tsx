@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
@@ -11,11 +11,12 @@ import { patientKeys } from "@/app/medical-records/queries/patient-query"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { urlPaths } from "@/constants/urlPaths"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import {
+  filterStaffIdsForClinic,
   staffNameById,
   useStaffPickerOptions,
 } from "@/hooks/use-staff-picker-options"
-import { useClinicStore } from "@/stores/clinic-store"
 import { composeAddress } from "@/app/medical-records/utils/address"
 import { PatientIntakeForm } from "./PatientIntakeForm"
 import {
@@ -47,9 +48,13 @@ function prefillFromSearch(
 export default function PatientCreatePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const activeClinicId = useClinicStore((state) => state.activeClinicId)
+  const { activeClinicId } = useActiveClinic()
   const createPatientMutation = useCreatePatientMutation()
-  const { staffOptions } = useStaffPickerOptions()
+  const { staffOptions, staffAtClinic } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
+  const prevClinicRef = useRef<string | null>(activeClinicId)
   const [searchParams] = useSearchParams()
   const [form, setForm] = useState<PatientFormState>(() => ({
     ...emptyPatientForm,
@@ -59,6 +64,36 @@ export default function PatientCreatePage() {
 
   const setField: SetPatientField = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }))
+
+  useEffect(() => {
+    const prev = prevClinicRef.current
+    prevClinicRef.current = activeClinicId
+    if (!activeClinicId || prev === activeClinicId || prev === null) return
+
+    setForm((prevForm) => ({
+      ...prevForm,
+      receptionistId: filterStaffIdsForClinic(
+        prevForm.receptionistId ? [prevForm.receptionistId] : [],
+        staffOptions,
+        activeClinicId
+      )[0] ?? "",
+      assignedDoctorIds: filterStaffIdsForClinic(
+        prevForm.assignedDoctorIds,
+        staffOptions,
+        activeClinicId
+      ),
+      assignedAssistantIds: filterStaffIdsForClinic(
+        prevForm.assignedAssistantIds,
+        staffOptions,
+        activeClinicId
+      ),
+      assignedAdvisorIds: filterStaffIdsForClinic(
+        prevForm.assignedAdvisorIds,
+        staffOptions,
+        activeClinicId
+      ),
+    }))
+  }, [activeClinicId, staffOptions])
 
   /** book=true: tạo hồ sơ kèm lịch hẹn hôm nay (bắt buộc chọn giờ); false: chỉ lưu hồ sơ. */
   const handleSubmit = async (book: boolean) => {
@@ -147,8 +182,8 @@ export default function PatientCreatePage() {
             time: form.appointmentTime,
             doctorId,
             assistantId,
-            doctorName: staffNameById(staffOptions, doctorId),
-            assistantName: staffNameById(staffOptions, assistantId),
+            doctorName: staffNameById(staffAtClinic, doctorId),
+            assistantName: staffNameById(staffAtClinic, assistantId),
             serviceName: form.serviceName || undefined,
             clinicId: activeClinicId,
           })

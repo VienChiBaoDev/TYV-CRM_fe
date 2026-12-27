@@ -12,6 +12,7 @@ import {
   type TreatmentFormInput,
   type TreatmentFormValues,
 } from "@/app/medical-records/schemas/treatment-form"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { parseDisplayDatetimeToIsoDate } from "@/lib/date-vi"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -73,7 +74,11 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
     patientId,
     selectedServiceId
   )
-  const { doctorOptions, staffOptions } = useStaffPickerOptions()
+  const { activeClinicId } = useActiveClinic()
+  const { doctorOptions, staffAtClinic } = useStaffPickerOptions(
+    true,
+    activeClinicId ?? undefined
+  )
 
   const maxAllowedSession =
     sessionData?.service.maxAllowedSession ??
@@ -82,11 +87,11 @@ export default function TreatmentAction({ onClose }: TreatmentActionProps) {
 
   const staffSelectOptions = useMemo(
     () =>
-      staffOptions.map((staff) => ({
+      staffAtClinic.map((staff) => ({
         value: staff.id,
         label: staff.fullName,
       })),
-    [staffOptions]
+    [staffAtClinic]
   )
 
   const form = useForm<TreatmentFormInput, unknown, TreatmentFormValues>({

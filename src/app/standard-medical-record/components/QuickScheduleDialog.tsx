@@ -17,6 +17,7 @@ import {
 import { useScheduleFollowUpMutation } from "../hooks/use-follow-up-mutations"
 import type { FollowUpSchedule } from "../interfaces/StandardMedicalRecord"
 import { useEffect } from "react"
+import { useActiveClinic } from "@/hooks/use-active-clinic"
 import {
   findStaffIdByName,
   staffNameById,
@@ -80,8 +81,9 @@ export function QuickScheduleDialog({
 }: QuickScheduleDialogProps) {
   const mutation = useScheduleFollowUpMutation()
   const defaults = getDefaultTimes(row.effectiveFollowUpDate)
-  const { staffOptions, doctorOptions, assistantOptions } =
-    useStaffPickerOptions(open)
+  const { activeClinicId } = useActiveClinic()
+  const { staffAtClinic, doctorOptions, assistantOptions } =
+    useStaffPickerOptions(open, activeClinicId ?? undefined)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -102,8 +104,8 @@ export function QuickScheduleDialog({
         endedAt: new Date(values.endedAt).toISOString(),
         doctorId: values.doctorId,
         assistantId: values.assistantId || undefined,
-        doctorName: staffNameById(staffOptions, values.doctorId),
-        assistantName: staffNameById(staffOptions, values.assistantId),
+        doctorName: staffNameById(staffAtClinic, values.doctorId),
+        assistantName: staffNameById(staffAtClinic, values.assistantId),
         note: values.note,
       },
     })
@@ -111,16 +113,16 @@ export function QuickScheduleDialog({
   })
 
   useEffect(() => {
-    if (!open || staffOptions.length === 0) return
+    if (!open || staffAtClinic.length === 0) return
     const times = getDefaultTimes(row.effectiveFollowUpDate)
     form.reset({
       scheduledAt: times.scheduledAt,
       endedAt: times.endedAt,
-      doctorId: findStaffIdByName(staffOptions, row.physicianInCharge),
+      doctorId: findStaffIdByName(staffAtClinic, row.physicianInCharge),
       assistantId: "",
       note: "",
     })
-  }, [open, row, form, staffOptions])
+  }, [open, row, form, staffAtClinic])
 
   return (
     <DialogCommon
