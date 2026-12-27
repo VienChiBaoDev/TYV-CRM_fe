@@ -1,4 +1,5 @@
 import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
+import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
 import { dashboardKeys } from "@/app/dashboard/queries/dashboard-query"
 import type { ClinicalImageCategory } from "@/app/medical-records/constants/clinical-image"
 import {
@@ -17,6 +18,7 @@ import {
   findVisitToPrefillFrom,
   getDefaultFollowUpPlan,
   getDefaultVisitForm,
+  vitalsPatchFromIntake,
   type VisitFormMode,
 } from "@/app/medical-records/constants/visit-form"
 import type { Patient, Visit } from "@/app/medical-records/interfaces/types"
@@ -25,12 +27,11 @@ import {
   mapVisitFormToCreatePayload,
   mapVisitFormToUpdatePayload,
 } from "@/app/medical-records/mappers/map-visit-request"
-import { PERMISSIONS } from "@/constants/permissions"
-import { useCan } from "@/lib/permissions"
 import {
   medicalRecordKeys,
   patientMedicalRecordQueryOptions,
 } from "@/app/medical-records/queries/patient-medical-record-query"
+import { visitIntakesQueryOptions } from "@/app/medical-records/queries/visit-intake-query"
 import {
   createMedicalVisit,
   deleteClinicalImage,
@@ -38,7 +39,8 @@ import {
   uploadClinicalImage,
 } from "@/app/medical-records/services/medical-record-service"
 import { followUpKeys } from "@/app/standard-medical-record/queries/follow-up-query"
-import { visitIndicationKeys } from "@/app/consultant-queue/queries/consultant-queue-query"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { useClinicStore } from "@/stores/clinic-store"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -314,12 +316,29 @@ export function useMedicalRecords() {
     },
   })
 
-  const openAddVisitModal = () => {
+  const openAddVisitModal = async () => {
     visitMutation.reset()
+    // Lần khám trước đó
     const source = findVisitToPrefillFrom(activePatient.visits)
-    setVisitForm(
-      source ? buildVisitFormFromPrevious(source) : getDefaultVisitForm()
-    )
+    // Sinh form lần khám mới từ lần khám trước đó
+    let form = source
+      ? buildVisitFormFromPrevious(source)
+      : getDefaultVisitForm()
+
+    // Nếu có bệnh nhân, lấy dữ liệu đo hôm nay
+    const pid = activePatient.id
+    if (pid) {
+      // Lấy dữ liệu đo hôm nay
+      // ensureQueryData: lấy dữ liệu từ cache, nếu không có thì fetch từ API
+      const intakes = await queryClient.ensureQueryData(
+        // đây là dũ liệu lâm sàng mới nhất
+        visitIntakesQueryOptions(pid)
+      )
+      // Ghi đè sinh hiệu đo hôm nay
+      form = { ...form, ...vitalsPatchFromIntake(intakes[0]) }
+    }
+
+    setVisitForm(form)
     setVisitModalMode("add")
   }
 

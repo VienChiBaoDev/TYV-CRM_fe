@@ -156,3 +156,25 @@ export function buildVisitFormFromPrevious(source: Visit): Partial<Visit> {
     },
   }
 }
+
+/** Sinh hiệu trên form lần khám (HA dạng "sys/dia", mạch dạng chuỗi). */
+export interface IntakeVitalsSource {
+  systolic: number | null
+  diastolic: number | null
+  pulse: number | null
+}
+
+/** Phiếu lâm sàng mới nhất: chỉ field có dữ liệu mới ghi đè (HA cần đủ tâm thu + tâm trương). */
+export function vitalsPatchFromIntake(
+  intake: IntakeVitalsSource | null | undefined
+): Pick<Partial<Visit>, "bloodPressure" | "pulse"> {
+  if (!intake) return {}
+  const patch: Pick<Partial<Visit>, "bloodPressure" | "pulse"> = {}
+  if (intake.systolic !== null && intake.diastolic !== null) {
+    patch.bloodPressure = `${intake.systolic}/${intake.diastolic}`
+  }
+  if (intake.pulse !== null) {
+    patch.pulse = String(intake.pulse)
+  }
+  return patch
+}
