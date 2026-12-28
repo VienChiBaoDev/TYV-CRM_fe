@@ -7,6 +7,7 @@ const API_PATHS = {
   },
   followUps: {
     upcoming: "/follow-ups/upcoming",
+    overdue: "/follow-ups/overdue",
     pendingAssessment: "/follow-ups/pending-assessment",
     scheduleFollowUp: (followUpId: string) =>
       `/follow-ups/${followUpId}/schedule`,

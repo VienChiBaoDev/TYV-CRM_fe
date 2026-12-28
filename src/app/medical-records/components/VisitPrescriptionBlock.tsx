@@ -402,7 +402,7 @@ export function VisitPrescriptionBlock({
             value={value.dosage}
             onChange={(e) => onChange({ ...value, dosage: e.target.value })}
             className={inputClassName}
-            placeholder="e.g. 7 THÁNG x 14 TÚI 150ML"
+            placeholder="7 THANG"
           />
         </div>
       </div>

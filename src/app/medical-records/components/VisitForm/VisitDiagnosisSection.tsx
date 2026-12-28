@@ -18,7 +18,7 @@ export function VisitDiagnosisSection({ visit, updateVisit }: Props) {
           onChange={(e) => updateVisit({ labResults: e.target.value })}
           rows={3}
           className={longTextareaClassName}
-          placeholder="Nhập chuẩn đoán..."
+          placeholder="Nhập chẩn đoán..."
         />
       </div>
     </>

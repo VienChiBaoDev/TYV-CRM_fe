@@ -9,6 +9,7 @@ export interface FollowUpSchedule {
   physicianInCharge: string
   facility: string
   status: number // 1 = đã đặt, 2 = chưa đặt
+  overdueDays: number
 }
 
 export interface ClinicalAssessmentScale {
@@ -38,6 +39,7 @@ export interface FollowUpScheduleApiResponse {
   readonly rescheduledFollowUpDate: string | null
   readonly rescheduleNote: string | null
   readonly effectiveFollowUpDate: string
+  readonly overdueDays: number
 }
 export interface PendingAssessmentApiResponse {
   readonly id: string

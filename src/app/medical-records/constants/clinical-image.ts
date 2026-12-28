@@ -4,14 +4,13 @@ export const CLINICAL_IMAGE_CATEGORIES = [
   "OTHER",
 ] as const
 
-export type ClinicalImageCategory =
-  (typeof CLINICAL_IMAGE_CATEGORIES)[number]
+export type ClinicalImageCategory = (typeof CLINICAL_IMAGE_CATEGORIES)[number]
 
 export const CLINICAL_IMAGE_CATEGORY_LABELS: Record<
   ClinicalImageCategory,
   string
 > = {
-  DIAGNOSIS: "Thiết chẩn (Lưỡi / Mắt / Da dị ứng)",
+  DIAGNOSIS: "Thiệt chẩn (Lưỡi / Mắt / Da dị ứng)",
   LAB_RESULT: "Xét nghiệm / Kết quả",
   OTHER: "Ảnh lâm sàng khác",
 }
@@ -22,7 +21,7 @@ export const CLINICAL_IMAGE_ZONE_CONFIG: Record<
 > = {
   DIAGNOSIS: {
     icon: "👅",
-    uploadTitle: "Ảnh thiết chẩn (Lưỡi)",
+    uploadTitle: "Ảnh thiệt chẩn (Lưỡi)",
     uploadHint: "Kéo thả ảnh hoặc click để tải lên",
   },
   LAB_RESULT: {

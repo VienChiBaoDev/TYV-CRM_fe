@@ -1,5 +1,5 @@
-import type { Visit } from "@/app/medical-records/interfaces/types"
 import { VISIT_STATUSES } from "@/app/medical-records/constants/visit-form"
+import type { Visit } from "@/app/medical-records/interfaces/types"
 import { longTextareaClassName } from "./visit-form-config"
 
 interface Props {
@@ -51,73 +51,73 @@ export function VisitExamSection({
       </div>
 
       {showPulseDiagnosis ? (
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <span className="mb-2 block text-[10px] font-bold text-slate-500 uppercase">
-          Mạch chẩn
-        </span>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="block text-[10px] font-medium text-slate-600">
-              Mạch tả(Trái)
-            </label>
-            <input
-              type="text"
-              value={visit.pulseDiagnosis?.ta || ""}
-              onChange={(e) =>
-                updateVisit({
-                  pulseDiagnosis: {
-                    ta: e.target.value,
-                    huu: visit.pulseDiagnosis?.huu || "",
-                    bung: visit.pulseDiagnosis?.bung || "",
-                  },
-                })
-              }
-              className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
-              placeholder="e.g. Tế sắc, trầm tế"
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-medium text-slate-600">
-              Mạch hữu(Phải)
-            </label>
-            <input
-              type="text"
-              value={visit.pulseDiagnosis?.huu || ""}
-              onChange={(e) =>
-                updateVisit({
-                  pulseDiagnosis: {
-                    ta: visit.pulseDiagnosis?.ta || "",
-                    huu: e.target.value,
-                    bung: visit.pulseDiagnosis?.bung || "",
-                  },
-                })
-              }
-              className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
-              placeholder="e.g. Tế"
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-medium text-slate-600">
-              Thiệt chẩn(Nhìn lưỡi)
-            </label>
-            <input
-              type="text"
-              value={visit.pulseDiagnosis?.bung || ""}
-              onChange={(e) =>
-                updateVisit({
-                  pulseDiagnosis: {
-                    ta: visit.pulseDiagnosis?.ta || "",
-                    huu: visit.pulseDiagnosis?.huu || "",
-                    bung: e.target.value,
-                  },
-                })
-              }
-              className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
-              placeholder="e.g. Xơ hóa mạch máu"
-            />
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <span className="mb-2 block text-[10px] font-bold text-slate-500 uppercase">
+            Mạch chẩn
+          </span>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-[10px] font-medium text-slate-600">
+                Mạch tả(Trái)
+              </label>
+              <input
+                type="text"
+                value={visit.pulseDiagnosis?.ta || ""}
+                onChange={(e) =>
+                  updateVisit({
+                    pulseDiagnosis: {
+                      ta: e.target.value,
+                      huu: visit.pulseDiagnosis?.huu || "",
+                      bung: visit.pulseDiagnosis?.bung || "",
+                    },
+                  })
+                }
+                className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
+                placeholder="e.g. Tế sắc, trầm tế"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-medium text-slate-600">
+                Mạch hữu(Phải)
+              </label>
+              <input
+                type="text"
+                value={visit.pulseDiagnosis?.huu || ""}
+                onChange={(e) =>
+                  updateVisit({
+                    pulseDiagnosis: {
+                      ta: visit.pulseDiagnosis?.ta || "",
+                      huu: e.target.value,
+                      bung: visit.pulseDiagnosis?.bung || "",
+                    },
+                  })
+                }
+                className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
+                placeholder="e.g. Tế"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-medium text-slate-600">
+                Thiệt chẩn(Nhìn lưỡi)
+              </label>
+              <input
+                type="text"
+                value={visit.pulseDiagnosis?.bung || ""}
+                onChange={(e) =>
+                  updateVisit({
+                    pulseDiagnosis: {
+                      ta: visit.pulseDiagnosis?.ta || "",
+                      huu: visit.pulseDiagnosis?.huu || "",
+                      bung: e.target.value,
+                    },
+                  })
+                }
+                className="border-slate-250 mt-1 w-full rounded-md border bg-white px-2 py-1 text-xs"
+                placeholder="Lưỡi hồng, rêu trắng mỏng"
+              />
+            </div>
           </div>
         </div>
-      </div>
       ) : null}
     </>
   )

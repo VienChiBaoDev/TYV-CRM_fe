@@ -93,7 +93,7 @@ export function getDefaultVisitForm(): Partial<Visit> {
     prescriptions: [
       {
         formula: "TIỂU SÀI HỒ GIA GIẢM",
-        dosage: "7 THÁNG x 14 TÚI 150ML",
+        dosage: "7 THANG",
         doseCount: 1,
         usageMethod: DEFAULT_HERB_USAGE_METHOD,
         preparationFee: 0,

@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
+import type { Herb } from "@/app/medical-records/interfaces/types"
 import { FormDialog } from "@/components/UiCustom/FormDialog"
 import { Button } from "@/components/ui/button"
-import type { Herb } from "@/app/medical-records/interfaces/types"
-import { mapVisitHerbsToCreatePayload } from "../mappers/map-prescription-formula"
+import { useEffect, useState } from "react"
 import { useCreatePrescriptionFormulaMutation } from "../hooks/use-prescription-formula-mutations"
+import { mapVisitHerbsToCreatePayload } from "../mappers/map-prescription-formula"
 
 interface SaveFormulaDialogProps {
   open: boolean
@@ -95,7 +95,7 @@ export function SaveFormulaDialog({
             className="border-slate-250 h-9 w-full rounded-lg border px-3 text-sm"
             value={dosage}
             onChange={(e) => setDosage(e.target.value)}
-            placeholder="VD: 7 THÁNG x 14 TÚI 150ML"
+            placeholder="VD: 7 THANG"
           />
         </div>
 

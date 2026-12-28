@@ -25,6 +25,7 @@ import { HomeRedirect } from "@/components/auth/HomeRedirect"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import MainLayout from "@/components/layouts/MainLayout"
 import { ComingSoonPage } from "@/components/pages/coming-soon-page"
+import { NotFoundPage } from "@/components/pages/not-found-page"
 import { urlPaths } from "@/constants/urlPaths"
 
 export const router = createBrowserRouter([
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
       { path: urlPaths.consultantQueue, element: <ConsultantQueuePage /> },
       { path: urlPaths.roomBoard, element: <RoomBoardPage /> },
       { path: urlPaths.roomManagement, element: <RoomManagementPage /> },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ])

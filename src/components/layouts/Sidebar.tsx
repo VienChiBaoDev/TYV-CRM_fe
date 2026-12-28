@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsDown,
-  DollarSign,
   DoorOpen,
   FlaskConical,
   Handshake,
@@ -120,11 +119,11 @@ const KPI_NAV_ITEMS: NavItem[] = [
     icon: <TrendingUp className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.REVENUE_READ],
   },
-  {
-    to: urlPaths.commissionPayroll,
-    label: "Hoa hồng & Lương",
-    icon: <DollarSign className="h-4.5 w-4.5" />,
-  },
+  // {
+  //   to: urlPaths.commissionPayroll,
+  //   label: "Hoa hồng & Lương",
+  //   icon: <DollarSign className="h-4.5 w-4.5" />,
+  // },
 ]
 
 const SALES_NAV_ITEMS: NavItem[] = [

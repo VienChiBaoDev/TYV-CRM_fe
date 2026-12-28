@@ -21,6 +21,7 @@ export function mapToFollowUpSchedule(
     physicianInCharge: row.physicianInCharge,
     facility: row.clinicName,
     status: row.scheduleStatusFe,
+    overdueDays: row.overdueDays,
   }
 }
 
