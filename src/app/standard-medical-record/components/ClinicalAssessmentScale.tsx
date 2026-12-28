@@ -24,16 +24,28 @@ import { Link } from "react-router-dom"
 import { urlPaths } from "@/constants/urlPaths"
 import { formatIsoDateToVi } from "@/app/medical-records/constants/visit-form"
 import { DEFAULT_LIMIT } from "@/types/pagination"
+import type { FollowUpListTab } from "../types/follow-up-tab"
 
-export function ClinicalAssessmentScale() {
+interface ClinicalAssessmentScaleProps {
+  followUpScope: FollowUpListTab
+}
+
+export function ClinicalAssessmentScale({
+  followUpScope,
+}: ClinicalAssessmentScaleProps) {
   const [open, setOpen] = useState(false)
   const { activeClinicId } = useActiveClinic()
   const [activeRowId, setActiveRowId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
   const [prevClinicId, setPrevClinicId] = useState(activeClinicId)
+  const [prevScope, setPrevScope] = useState(followUpScope)
   if (prevClinicId !== activeClinicId) {
     setPrevClinicId(activeClinicId)
+    setPage(1)
+  }
+  if (prevScope !== followUpScope) {
+    setPrevScope(followUpScope)
     setPage(1)
   }
 
@@ -46,6 +58,7 @@ export function ClinicalAssessmentScale() {
   const { data, isLoading } = useQuery(
     pendingAssessmentsQueryOptions({
       clinicId: activeClinicId ?? undefined,
+      followUpScope,
       page,
       limit: DEFAULT_LIMIT,
     })

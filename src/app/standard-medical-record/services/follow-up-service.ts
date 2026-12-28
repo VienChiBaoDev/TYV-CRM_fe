@@ -1,4 +1,7 @@
+import API_PATHS from "@/constants/apiPaths"
 import httpService from "@/services/httpService"
+import type { PaginatedResponse } from "@/types/pagination"
+import { DEFAULT_LIMIT, DEFAULT_PAGE } from "@/types/pagination"
 import type {
   FollowUpScheduleApiResponse,
   PendingAssessmentApiResponse,
@@ -6,14 +9,30 @@ import type {
   ScheduleFollowUpPayload,
   SubmitAssessmentPayload,
 } from "../interfaces/StandardMedicalRecord"
-import API_PATHS from "@/constants/apiPaths"
-import type { PaginatedResponse } from "@/types/pagination"
-import { DEFAULT_LIMIT, DEFAULT_PAGE } from "@/types/pagination"
+import type { FollowUpListTab } from "../types/follow-up-tab"
 
 interface FollowUpListParams {
   clinicId?: string
   page?: number
   limit?: number
+  followUpScope?: FollowUpListTab
+}
+/**
+ * Hàm này trả về các lịch tái khám đã quá hạn.
+ */
+export async function fetchOverdueFollowUps(
+  params?: FollowUpListParams
+): Promise<PaginatedResponse<FollowUpScheduleApiResponse>> {
+  const { data } = await httpService.get<
+    PaginatedResponse<FollowUpScheduleApiResponse>
+  >(API_PATHS.followUps.overdue, {
+    params: {
+      clinicId: params?.clinicId,
+      page: params?.page ?? DEFAULT_PAGE,
+      limit: params?.limit ?? DEFAULT_LIMIT,
+    },
+  })
+  return data
 }
 
 export async function fetchUpcomingFollowUps(
@@ -40,6 +59,7 @@ export async function fetchPendingAssessments(
   >(API_PATHS.followUps.pendingAssessment, {
     params: {
       clinicId: params?.clinicId,
+      followUpScope: params?.followUpScope ?? "upcoming",
       page: params?.page ?? DEFAULT_PAGE,
       limit: params?.limit ?? DEFAULT_LIMIT,
     },
