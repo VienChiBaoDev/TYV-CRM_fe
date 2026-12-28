@@ -4,26 +4,27 @@ import { cn } from "@/lib/utils"
 
 import {
   CALENDAR_APPOINTMENT_HOUR_ROW_CLASS,
+  CALENDAR_DAY_HEADER_CLASS,
   getCalendarRowCount,
 } from "../constants/calendar"
+import { calendarGridStyle } from "../utils/calendar-grid-style"
 
 const SKELETON_ROWS = getCalendarRowCount()
 const SKELETON_DAYS = 7
-
-const GRID_STYLE = {
-  gridTemplateColumns: "72px repeat(7, minmax(120px, 1fr))",
-  gridTemplateRows: "auto auto",
-} as const
+const GRID_STYLE = calendarGridStyle(SKELETON_DAYS, 120)
 
 export function WeeklyCalendarSkeleton() {
   return (
     <div className="grid min-w-[900px] bg-white" style={GRID_STYLE}>
-      <Skeleton className="h-11 rounded-none" />
+      <Skeleton className={cn("rounded-none", CALENDAR_DAY_HEADER_CLASS)} />
       {Array.from({ length: SKELETON_DAYS }).map((_, index) => (
-        <Skeleton key={`header-${index}`} className="h-11 rounded-none" />
+        <Skeleton
+          key={`header-${index}`}
+          className={cn("rounded-none", CALENDAR_DAY_HEADER_CLASS)}
+        />
       ))}
 
-      <div className="row-start-2 flex flex-col border-r border-border">
+      <div className="row-start-2 flex h-full min-h-0 flex-col border-r border-border">
         {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
           <Skeleton
             key={`time-${index}`}
@@ -33,7 +34,10 @@ export function WeeklyCalendarSkeleton() {
       </div>
 
       {Array.from({ length: SKELETON_DAYS }).map((_, dayIndex) => (
-        <div key={`day-${dayIndex}`} className="row-start-2 flex flex-col">
+        <div
+          key={`day-${dayIndex}`}
+          className="row-start-2 flex h-full min-h-0 flex-col"
+        >
           {Array.from({ length: SKELETON_ROWS }).map((__, rowIndex) => (
             <Skeleton
               key={`cell-${dayIndex}-${rowIndex}`}

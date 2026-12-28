@@ -23,6 +23,8 @@ export interface ShiftPosition {
 
 export interface ShiftLayout extends ShiftPosition {
   shift: StaffShift
+  startMin: number
+  endMin: number
   leftPercent: number
   widthPercent: number
 }
@@ -179,6 +181,8 @@ export function layoutShiftsForDay(shifts: StaffShift[]): ShiftLayout[] {
     for (const event of cluster) {
       layouts.push({
         shift: event.shift,
+        startMin: event.startMin,
+        endMin: event.endMin,
         topPercent: event.topPercent,
         heightPercent: event.heightPercent,
         leftPercent: (event.column / totalColumns) * 100,
