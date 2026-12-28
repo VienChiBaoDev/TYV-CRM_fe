@@ -223,7 +223,7 @@ export function SectionCase({ data, set }: Props) {
         />
       </div>
 
-      <div className="mc-sub-heading">IV/ Thiết chẩn:</div>
+      <div className="mc-sub-heading">IV/ Thiệt chẩn:</div>
       <div className="mc-indent">
         <div className="mc-sub-heading">1. Xúc chẩn:</div>
         <div className="mc-indent">
