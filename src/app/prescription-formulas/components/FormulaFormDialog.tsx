@@ -179,7 +179,7 @@ export function FormulaFormDialog({
               className="border-slate-250 mt-1 h-9 w-full rounded-lg border px-3 text-sm"
               value={dosage}
               onChange={(e) => setDosage(e.target.value)}
-              placeholder="VD: 7 THÁNG x 14 TÚI 150ML"
+              placeholder="VD: 7 THANG"
             />
           </div>
         </div>
