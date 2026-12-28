@@ -8,6 +8,8 @@ import { layoutAppointmentsForDay } from "../utils/appointment-position"
 
 import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "../constants/calendar"
 
+import { calendarBlockStyle } from "../utils/calendar-grid-style"
+
 import type { CalendarHourRange } from "../utils/calendar-hour-range"
 
 import type { TimeSlot } from "../utils/time-slots"
@@ -54,12 +56,12 @@ export function DayTimeColumn({
   return (
     <div
       className={cn(
-        "relative flex min-h-full flex-col border-r border-border",
+        "relative flex h-full min-h-0 flex-col border-r border-border",
         isToday && "bg-primary/[0.07]",
         className
       )}
     >
-      <div className="flex min-h-full flex-1 flex-col">
+      <div className="flex h-full min-h-0 flex-col">
         {slots.map((slot) => {
           const slotDate = new Date(day)
           slotDate.setHours(slot.hour, slot.minute, 0, 0)
@@ -80,12 +82,15 @@ export function DayTimeColumn({
           <div
             key={layout.appointment.id}
             className="pointer-events-auto absolute overflow-hidden"
-            style={{
-              top: `${layout.topPercent}%`,
-              height: `${layout.heightPercent}%`,
-              left: `calc(${layout.leftPercent}% + ${LANE_GAP_PX / 2}px)`,
-              width: `calc(${layout.widthPercent}% - ${LANE_GAP_PX}px)`,
-            }}
+            style={calendarBlockStyle(
+              layout.startMin,
+              layout.endMin,
+              hourRange.startHour,
+              hourRange.endHour,
+              layout.leftPercent,
+              layout.widthPercent,
+              LANE_GAP_PX
+            )}
           >
             <AppointmentCard
               appointment={layout.appointment}

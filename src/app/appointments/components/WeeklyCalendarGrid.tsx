@@ -16,7 +16,12 @@ import { groupAppointmentsByDay } from "../utils/appointment-position"
 
 import { APPOINTMENT_CALENDAR_HOUR_RANGE } from "../utils/calendar-hour-range"
 
-import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "../constants/calendar"
+import {
+  CALENDAR_APPOINTMENT_HOUR_ROW_CLASS,
+  CALENDAR_DAY_HEADER_CLASS,
+} from "../constants/calendar"
+
+import { calendarGridStyle } from "../utils/calendar-grid-style"
 
 import { getDoctorColor } from "../utils/doctor-colors"
 
@@ -93,10 +98,10 @@ export function WeeklyCalendarGrid({
   const columns = doctorColumns
     ? buildDoctorColumns(doctorColumns, appointments, now)
     : buildDayColumns(anchorDate, appointments, now)
-  const gridStyle = {
-    gridTemplateColumns: `72px repeat(${columns.length}, minmax(${doctorColumns ? 200 : 120}px, 1fr))`,
-    gridTemplateRows: "auto auto",
-  }
+  const gridStyle = calendarGridStyle(
+    columns.length,
+    doctorColumns ? 200 : 120
+  )
 
   return (
     <Card
@@ -105,7 +110,7 @@ export function WeeklyCalendarGrid({
         className
       )}
     >
-      <CardContent className="min-h-0 flex-1 overflow-hidden p-0">
+      <CardContent className="flex h-full min-h-0 flex-1 flex-col overflow-hidden p-0">
         <div className="h-full overflow-x-auto overflow-y-auto">
           {loading ? (
             <WeeklyCalendarSkeleton />
@@ -123,7 +128,8 @@ export function WeeklyCalendarGrid({
                 <div
                   key={column.key}
                   className={cn(
-                    "sticky top-0 z-10 border-r border-b border-border bg-muted p-2 text-center text-xs font-semibold",
+                    "sticky top-0 z-10 border-r border-b border-border bg-muted text-center text-xs font-semibold",
+                    CALENDAR_DAY_HEADER_CLASS,
                     column.isToday &&
                       !doctorColumns &&
                       "border-b-2 border-b-primary bg-primary/10 text-primary",
@@ -134,7 +140,7 @@ export function WeeklyCalendarGrid({
                 </div>
               ))}
 
-              <div className="sticky left-0 z-10 row-start-2 flex min-h-full flex-col border-r border-border bg-muted">
+              <div className="sticky left-0 z-10 row-start-2 flex h-full min-h-0 flex-col border-r border-border bg-muted">
                 {timeSlots.map((slot) => (
                   <div
                     key={slot.label}
@@ -190,7 +196,7 @@ function buildDayColumns(
         <>
           <div>{formatDayHeader(day)}</div>
           {isToday ? (
-            <Badge className="mt-1 border-primary/20 bg-primary text-primary-foreground">
+            <Badge className="mt-0.5 border-primary/20 bg-primary text-primary-foreground">
               Hôm nay
             </Badge>
           ) : null}

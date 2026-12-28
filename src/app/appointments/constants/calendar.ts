@@ -10,12 +10,17 @@ export const APPOINTMENT_GRID_END_HOUR = 24
 export const CALENDAR_HOUR_ROW_CLASS = "min-h-14 flex-1" as const
 /**
  * Số giờ nhìn thấy khi mở lịch (07:00–18:00). Phần 18:00–24:00 cuộn xuống.
- * Chiều cao 1 giờ = (viewport − chrome trang − header cột ngày) / 11.
+ * Chiều cao 1 giờ lấy từ thân card, không từ 100dvh.
  */
 export const CLINIC_VISIBLE_HOUR_COUNT = DAY_END_HOUR - DAY_START_HOUR
-/** 10.5rem = chrome trang lịch; 2.75rem = hàng thứ trong tuần (sticky). */
-export const CALENDAR_APPOINTMENT_HOUR_ROW_CLASS =
-  "h-[calc((100dvh-13.25rem)/11)] min-h-12 shrink-0" as const
+/** Hàng thứ (đủ chỗ badge “Hôm nay”). Khớp `calendarGridStyle`. */
+export const CALENDAR_HEADER_ROW_H = "3.75rem" as const
+export const CALENDAR_DAY_HEADER_CLASS =
+  "box-border flex h-[3.75rem] flex-col items-center justify-center overflow-hidden px-2 py-1" as const
+/** Sàn 1 ô giờ khi card quá thấp — cuộn, không bẹp chữ. */
+export const CALENDAR_HOUR_ROW_MIN_H = "3rem" as const
+/** Ô giờ chia đều cột (cột đã có chiều cao xác định). */
+export const CALENDAR_APPOINTMENT_HOUR_ROW_CLASS = "min-h-0 flex-1" as const
 export const DEFAULT_APPOINTMENT_DURATION_MINUTES = 30 as const
 
 export function getCalendarRowCount(): number {

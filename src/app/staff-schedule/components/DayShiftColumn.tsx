@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { TimeSlotCell } from "@/app/appointments/components/TimeSlotCell"
 
 import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
+import { calendarBlockStyle } from "@/app/appointments/utils/calendar-grid-style"
+import { APPOINTMENT_CALENDAR_HOUR_RANGE } from "@/app/appointments/utils/calendar-hour-range"
 
 import type { TimeSlot } from "@/app/appointments/utils/time-slots"
 
@@ -44,12 +46,12 @@ export function DayShiftColumn({
   return (
     <div
       className={cn(
-        "relative flex min-h-full flex-col border-r border-border",
+        "relative flex h-full min-h-0 flex-col border-r border-border",
         isToday && "bg-primary/[0.07]",
         className
       )}
     >
-      <div className="flex min-h-full flex-1 flex-col">
+      <div className="flex h-full min-h-0 flex-col">
         {slots.map((slot) => {
           const slotDate = new Date(day)
           slotDate.setHours(slot.hour, slot.minute, 0, 0)
@@ -70,12 +72,15 @@ export function DayShiftColumn({
           <div
             key={layout.shift.id}
             className="pointer-events-auto absolute overflow-hidden"
-            style={{
-              top: `${layout.topPercent}%`,
-              height: `${layout.heightPercent}%`,
-              left: `calc(${layout.leftPercent}% + ${LANE_GAP_PX / 2}px)`,
-              width: `calc(${layout.widthPercent}% - ${LANE_GAP_PX}px)`,
-            }}
+            style={calendarBlockStyle(
+              layout.startMin,
+              layout.endMin,
+              APPOINTMENT_CALENDAR_HOUR_RANGE.startHour,
+              APPOINTMENT_CALENDAR_HOUR_RANGE.endHour,
+              layout.leftPercent,
+              layout.widthPercent,
+              LANE_GAP_PX
+            )}
           >
             <StaffShiftCard
               shift={layout.shift}

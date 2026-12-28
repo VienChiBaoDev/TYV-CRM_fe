@@ -6,7 +6,11 @@ import { Card, CardContent } from "@/components/ui/card"
 
 import { cn } from "@/lib/utils"
 
-import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
+import {
+  CALENDAR_APPOINTMENT_HOUR_ROW_CLASS,
+  CALENDAR_DAY_HEADER_CLASS,
+} from "@/app/appointments/constants/calendar"
+import { calendarGridStyle } from "@/app/appointments/utils/calendar-grid-style"
 
 import {
   formatDayHeader,
@@ -35,10 +39,7 @@ interface StaffScheduleGridProps {
 
 const TIME_SLOTS = buildAppointmentTimeSlots()
 
-const GRID_STYLE = {
-  gridTemplateColumns: "72px repeat(7, minmax(120px, 1fr))",
-  gridTemplateRows: "auto auto",
-} as const
+const GRID_STYLE = calendarGridStyle(7, 120)
 
 /**Lưới lịch làm việc của nhân viên. Grid tuần + tuần được chọn.*/
 export function StaffScheduleGrid({
@@ -60,7 +61,7 @@ export function StaffScheduleGrid({
         className
       )}
     >
-      <CardContent className="min-h-0 flex-1 overflow-hidden p-0">
+      <CardContent className="flex h-full min-h-0 flex-1 flex-col overflow-hidden p-0">
         <div className="h-full overflow-x-auto overflow-y-auto">
           {loading ? (
             <StaffScheduleSkeleton />
@@ -76,7 +77,8 @@ export function StaffScheduleGrid({
                   <div
                     key={day.toISOString()}
                     className={cn(
-                      "sticky top-0 z-10 border-r border-b border-border bg-muted p-2 text-center text-xs font-semibold",
+                      "sticky top-0 z-10 border-r border-b border-border bg-muted text-center text-xs font-semibold",
+                      CALENDAR_DAY_HEADER_CLASS,
                       today &&
                         "border-b-2 border-b-primary bg-primary/10 text-primary",
                       !today && pastDay && "text-muted-foreground"
@@ -85,7 +87,7 @@ export function StaffScheduleGrid({
                     <div>{formatDayHeader(day)}</div>
 
                     {today ? (
-                      <Badge className="mt-1 border-primary/20 bg-primary text-primary-foreground">
+                      <Badge className="mt-0.5 border-primary/20 bg-primary text-primary-foreground">
                         Hôm nay
                       </Badge>
                     ) : null}
@@ -93,7 +95,7 @@ export function StaffScheduleGrid({
                 )
               })}
 
-              <div className="sticky left-0 z-10 row-start-2 flex min-h-full flex-col border-r border-border bg-muted">
+              <div className="sticky left-0 z-10 row-start-2 flex h-full min-h-0 flex-col border-r border-border bg-muted">
                 {TIME_SLOTS.map((slot) => (
                   <div
                     key={slot.label}
