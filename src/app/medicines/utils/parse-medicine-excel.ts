@@ -159,7 +159,7 @@ export function parseMedicineExcel(
           const unitPrice = parseUnitPrice(mapped.unitPrice)
           const category = String(mapped.category ?? "").trim()
 
-          if (!name && unitPrice == null && !category) return
+          if (!name && unitPrice == null) return
 
           if (!name) {
             errors.push({ row: rowNumber, message: "Thiếu tên thuốc" })
@@ -239,7 +239,6 @@ export function downloadMedicineImportTemplate(
       "Tên khoa học",
       "Đơn vị",
       "Đơn giá",
-      "Loại thuốc",
       "Tính vị",
       "Quy kinh",
       "Liều min (g)",
@@ -254,7 +253,6 @@ export function downloadMedicineImportTemplate(
       "Radix Bupleuri",
       "g",
       500,
-      "Thảo dược",
       "Đắng, hơi hàn",
       "Can, Đởm",
       3,
@@ -269,7 +267,6 @@ export function downloadMedicineImportTemplate(
       "Radix Aconiti lateralis praeparata",
       "g",
       1200,
-      "",
       "Cay, ngọt, đại nhiệt",
       "Tâm, Thận, Tỳ",
       3,

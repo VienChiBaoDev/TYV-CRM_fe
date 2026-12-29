@@ -84,15 +84,6 @@ export function createMedicineTableColumns({
       ),
     },
     {
-      accessorKey: "category",
-      header: "Loại thuốc",
-      cell: ({ row }) => (
-        <span className="text-slate-500">
-          {row.original.category?.trim() || "—"}
-        </span>
-      ),
-    },
-    {
       id: "natureFlavor",
       header: "Tính vị",
       cell: ({ row }) => renderLongText(row.original.natureFlavor),

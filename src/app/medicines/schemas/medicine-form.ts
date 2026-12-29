@@ -21,11 +21,7 @@ export const medicineFormSchema = z
       .max(200, "Tên tối đa 200 ký tự"),
     unit: z.string().min(1, "Vui lòng chọn đơn vị"),
     unitPrice: z.coerce.number().min(0, "Giá không được âm"),
-    category: z
-      .string()
-      .trim()
-      .max(100, "Loại thuốc tối đa 100 ký tự")
-      .optional(),
+    category: z.string().trim().max(100).optional(),
     scientificName: optionalText(200),
     natureFlavor: optionalText(500),
     meridians: optionalText(500),
