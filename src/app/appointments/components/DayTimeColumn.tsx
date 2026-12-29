@@ -8,7 +8,10 @@ import { layoutAppointmentsForDay } from "../utils/appointment-position"
 
 import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "../constants/calendar"
 
-import { calendarBlockStyle } from "../utils/calendar-grid-style"
+import {
+  CALENDAR_COLUMN_BODY_MIN_HEIGHT,
+  calendarBlockStyle,
+} from "../utils/calendar-grid-style"
 
 import type { CalendarHourRange } from "../utils/calendar-hour-range"
 
@@ -60,6 +63,7 @@ export function DayTimeColumn({
         isToday && "bg-primary/[0.07]",
         className
       )}
+      style={{ minHeight: CALENDAR_COLUMN_BODY_MIN_HEIGHT }}
     >
       <div className="flex h-full min-h-0 flex-col">
         {slots.map((slot) => {
@@ -77,16 +81,14 @@ export function DayTimeColumn({
         })}
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-1 px-0.5">
+      <div className="pointer-events-none absolute inset-0 z-20 px-0.5">
         {layouts.map((layout) => (
           <div
             key={layout.appointment.id}
             className="pointer-events-auto absolute overflow-hidden"
             style={calendarBlockStyle(
-              layout.startMin,
-              layout.endMin,
-              hourRange.startHour,
-              hourRange.endHour,
+              layout.topPercent,
+              layout.heightPercent,
               layout.leftPercent,
               layout.widthPercent,
               LANE_GAP_PX

@@ -28,21 +28,22 @@ export function calendarGridStyle(
   }
 }
 
+/** Chiều cao tối thiểu cột ngày (khớp nhánh min của `calendarGridStyle`). */
+export const CALENDAR_COLUMN_BODY_MIN_HEIGHT = `calc(${CALENDAR_HOUR_ROW_MIN_H} * ${getCalendarRowCount()})`
+
+/** Cục overlay: % trên cột (Win không ổn với `calc(100% * phút / span)`). */
 export function calendarBlockStyle(
-  startMin: number,
-  endMin: number,
-  startHour: number,
-  endHour: number,
+  topPercent: number,
+  heightPercent: number,
   leftPercent: number,
   widthPercent: number,
   laneGapPx = 2
 ): CSSProperties {
-  const gridStart = startHour * 60
-  const spanMin = (endHour - startHour) * 60
   return {
-    top: `calc(100% * ${startMin - gridStart} / ${spanMin})`,
-    height: `calc(100% * ${endMin - startMin} / ${spanMin})`,
+    top: `${topPercent}%`,
+    height: `${heightPercent}%`,
     left: `calc(${leftPercent}% + ${laneGapPx / 2}px)`,
     width: `calc(${widthPercent}% - ${laneGapPx}px)`,
+    minHeight: "2px",
   }
 }

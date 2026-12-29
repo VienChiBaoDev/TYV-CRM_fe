@@ -19,8 +19,9 @@ export const CALENDAR_DAY_HEADER_CLASS =
   "box-border flex h-[3.75rem] flex-col items-center justify-center overflow-hidden px-2 py-1" as const
 /** Sàn 1 ô giờ khi card quá thấp — cuộn, không bẹp chữ. */
 export const CALENDAR_HOUR_ROW_MIN_H = "3rem" as const
-/** Ô giờ chia đều cột (cột đã có chiều cao xác định). */
-export const CALENDAR_APPOINTMENT_HOUR_ROW_CLASS = "min-h-0 flex-1" as const
+/** Ô giờ chia đều cột; `min-h-12` sàn khi flex trên Win desktop. */
+export const CALENDAR_APPOINTMENT_HOUR_ROW_CLASS =
+  "min-h-12 flex-1 basis-0" as const
 export const DEFAULT_APPOINTMENT_DURATION_MINUTES = 30 as const
 
 export function getCalendarRowCount(): number {
