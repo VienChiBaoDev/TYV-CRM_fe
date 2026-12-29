@@ -11,12 +11,12 @@ import {
   pharmacyOrderKeys,
   pharmacyOrderListQueryOptions,
 } from "../queries/pharmacy-order-query"
+import { createPharmacyOrderTableColumns } from "./pharmacy-order-table-columns"
+import { PharmacyOrderDetailDialog } from "./PharmacyOrderDetailDialog"
 import {
   PharmacyOrderFiltersBar,
   type PharmacyOrderFilters,
 } from "./PharmacyOrderFiltersBar"
-import { createPharmacyOrderTableColumns } from "./pharmacy-order-table-columns"
-import { PharmacyOrderDetailDialog } from "./PharmacyOrderDetailDialog"
 
 const DEFAULT_FILTERS: PharmacyOrderFilters = {
   search: "",
@@ -52,7 +52,9 @@ export function PharmacyOrdersPage() {
     [activeClinicId, page, appliedFilters]
   )
 
-  const { data, isLoading } = useQuery(pharmacyOrderListQueryOptions(listParams))
+  const { data, isLoading } = useQuery(
+    pharmacyOrderListQueryOptions(listParams)
+  )
   const rows = data?.data ?? []
   const meta = data?.meta
   const rowOffset = (page - 1) * DEFAULT_LIMIT
@@ -70,7 +72,7 @@ export function PharmacyOrdersPage() {
     <div className="flex h-full min-h-0 flex-col">
       <section className="flex min-h-0 flex-1 flex-col px-4 py-4 md:px-6">
         <PageHeader
-          title="Phiếu đóng gói thuốc"
+          title="Đơn thuốc"
           description="Đơn đã báo từ lần khám — mỗi bài đi qua từng bước, mỗi bước cần người thực hiện và ảnh minh chứng"
         />
         <PharmacyOrderFiltersBar
@@ -99,7 +101,8 @@ export function PharmacyOrdersPage() {
         onOpenChange={(open) => {
           if (open) return
           setSelectedId(null)
-          if (searchParams.has("orderId")) setSearchParams({}, { replace: true })
+          if (searchParams.has("orderId"))
+            setSearchParams({}, { replace: true })
         }}
         order={selected ?? null}
         onUpdated={(order) =>
