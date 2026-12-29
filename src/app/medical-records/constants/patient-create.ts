@@ -24,14 +24,6 @@ export const RELATIONSHIP_OPTIONS = [
   "Khác",
 ]
 
-export const SERVICE_OPTIONS = [
-  "Khám & tư vấn YHCT",
-  "Châm cứu",
-  "Xoa bóp bấm huyệt",
-  "Tái khám",
-  "Khám theo gói",
-]
-
 export const GENDER_LABELS: Record<Gender, string> = {
   MALE: "Nam",
   FEMALE: "Nữ",

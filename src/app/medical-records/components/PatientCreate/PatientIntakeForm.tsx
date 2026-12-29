@@ -4,7 +4,6 @@ import {
   GENDER_LABELS,
   OCCUPATION_OPTIONS,
   RELATIONSHIP_OPTIONS,
-  SERVICE_OPTIONS,
   SOURCE_OPTIONS,
   SPECIAL_NEEDS,
 } from "@/app/medical-records/constants/patient-create"
@@ -22,7 +21,6 @@ import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import { cn } from "@/lib/utils"
 import { AddressPicker } from "./AddressPicker"
-import { AppointmentTimePicker } from "./AppointmentTimePicker"
 import { BirthDatePicker } from "./BirthDatePicker"
 import { PhoneInput } from "./PhoneInput"
 
@@ -266,25 +264,6 @@ export function PatientIntakeForm({ form, setField }: PatientIntakeFormProps) {
           onChange={(e) => setField("needsNote", e.target.value)}
         />
       </Field>
-
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-6">
-        <Field label="Dịch vụ">
-          <SelectField
-            className={SELECT_CLASS}
-            value={form.serviceName}
-            onChange={(value) => setField("serviceName", value)}
-            placeholder="Chọn dịch vụ"
-            options={toOptions(SERVICE_OPTIONS)}
-          />
-        </Field>
-        <Field label="Giờ hẹn" htmlFor="intake-time">
-          <AppointmentTimePicker
-            id="intake-time"
-            value={form.appointmentTime}
-            onChange={(value) => setField("appointmentTime", value)}
-          />
-        </Field>
-      </div>
 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-1">
