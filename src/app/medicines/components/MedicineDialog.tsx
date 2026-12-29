@@ -120,13 +120,6 @@ export function MedicineDialog({
 
           <FormInput
             control={form.control}
-            name="category"
-            label="Loại thuốc"
-            placeholder="VD: Thảo dược (có thể để trống)"
-          />
-
-          <FormInput
-            control={form.control}
             name="scientificName"
             label="Tên khoa học"
             placeholder="VD: Radix Bupleuri"

@@ -44,7 +44,7 @@ export function MedicineFiltersBar({
           onChange={(event) =>
             onFiltersChange({ ...filters, search: event.target.value })
           }
-          placeholder="Tìm theo tên hoặc loại thuốc"
+          placeholder="Tìm theo tên thuốc"
           className="h-8 bg-white pl-8 text-sm"
         />
       </div>
