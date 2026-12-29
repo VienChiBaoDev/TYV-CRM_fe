@@ -7,6 +7,7 @@ import type { PrescriptionFormula } from "../types/prescription-formula"
 
 interface FormulaTableColumnsOptions {
   rowOffset: number
+  canEdit: boolean
   onView: (formula: PrescriptionFormula) => void
   onEdit: (formula: PrescriptionFormula) => void
   onDelete: (formula: PrescriptionFormula) => void
@@ -14,6 +15,7 @@ interface FormulaTableColumnsOptions {
 
 export function createFormulaTableColumns({
   rowOffset,
+  canEdit,
   onView,
   onEdit,
   onDelete,
@@ -72,25 +74,29 @@ export function createFormulaTableColumns({
           >
             <Eye className="h-4 w-4" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Sửa công thức"
-            onClick={() => onEdit(row.original)}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Xóa công thức"
-            className="text-red-600 hover:text-red-700"
-            onClick={() => onDelete(row.original)}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canEdit ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Sửa công thức"
+                onClick={() => onEdit(row.original)}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Xóa công thức"
+                className="text-red-600 hover:text-red-700"
+                onClick={() => onDelete(row.original)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },

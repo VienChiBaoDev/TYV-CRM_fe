@@ -2,6 +2,8 @@ import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 
 import {
   useCreateCatalogServiceMutation,
@@ -69,6 +71,7 @@ function buildApiFilters(
 }
 
 export function TreatmentServices() {
+  const canEdit = useCan(PERMISSIONS.CATALOG_WRITE)
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
   const [showServices, setShowServices] = useState(true)
   const [showProducts, setShowProducts] = useState(true)
@@ -228,6 +231,7 @@ export function TreatmentServices() {
         onSelectGroup={handleSelectGroup}
         onShowServicesChange={setShowServices}
         onShowProductsChange={setShowProducts}
+        canEdit={canEdit}
         onAddGroup={openAddGroupDialog}
         onEditGroup={openEditGroupDialog}
       />
@@ -237,6 +241,7 @@ export function TreatmentServices() {
         filters={draftFilters}
         selectedGroupName={selectedGroup?.name ?? null}
         loading={isGroupsLoading || isServicesLoading}
+        canEdit={canEdit}
         onFiltersChange={setDraftFilters}
         onApplyFilters={handleApplyFilters}
         onAddService={openAddServiceDialog}

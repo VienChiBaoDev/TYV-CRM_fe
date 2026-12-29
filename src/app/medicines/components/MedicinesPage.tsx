@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/UiCustom/PageHeader"
 import { DataTable } from "@/components/data-table/data-table"
 import { Button } from "@/components/ui/button"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { DEFAULT_LIMIT } from "@/types/pagination"
 
 import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
@@ -55,6 +57,7 @@ function buildApiFilters(
 }
 
 export function MedicinesPage() {
+  const canEdit = useCan(PERMISSIONS.MEDICINES_WRITE)
   const [page, setPage] = useState(1)
   const [draftFilters, setDraftFilters] =
     useState<MedicineFilters>(DEFAULT_FILTERS)
@@ -88,6 +91,7 @@ export function MedicinesPage() {
     () =>
       createMedicineTableColumns({
         rowOffset,
+        canEdit,
         onEditMedicine: (medicine) => {
           setDialogMode(MODAL_MODE.EDIT)
           setEditingMedicine(medicine)
@@ -95,7 +99,7 @@ export function MedicinesPage() {
         },
         onDeleteMedicine: setMedicineToDelete,
       }),
-    [rowOffset]
+    [rowOffset, canEdit]
   )
 
   const openAddDialog = () => {
@@ -136,20 +140,22 @@ export function MedicinesPage() {
           title="Danh mục vị thuốc"
           description="Danh sách vị thuốc dùng khi kê đơn; liều, tương kỵ, thận trọng dùng để cảnh báo khi kê"
           actions={
-            <div className="flex flex-wrap gap-2 max-md:mb-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setImportOpen(true)}
-              >
-                <FileUp className="h-4 w-4" />
-                Import Excel
-              </Button>
-              <Button type="button" onClick={openAddDialog}>
-                <Plus className="h-4 w-4" />
-                Thêm thuốc
-              </Button>
-            </div>
+            canEdit ? (
+              <div className="flex flex-wrap gap-2 max-md:mb-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setImportOpen(true)}
+                >
+                  <FileUp className="h-4 w-4" />
+                  Import Excel
+                </Button>
+                <Button type="button" onClick={openAddDialog}>
+                  <Plus className="h-4 w-4" />
+                  Thêm thuốc
+                </Button>
+              </div>
+            ) : undefined
           }
         />
 

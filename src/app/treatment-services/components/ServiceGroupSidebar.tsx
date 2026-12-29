@@ -20,6 +20,7 @@ interface ServiceGroupSidebarProps {
   onSelectGroup: (groupId: string) => void
   onShowServicesChange: (checked: boolean) => void
   onShowProductsChange: (checked: boolean) => void
+  canEdit?: boolean
   onAddGroup: () => void
   onEditGroup: (group: ServiceGroup) => void
 }
@@ -39,6 +40,7 @@ export function ServiceGroupSidebar({
   showServices,
   showProducts,
   loading = false,
+  canEdit = false,
   onSelectGroup,
   onShowServicesChange,
   onShowProductsChange,
@@ -59,10 +61,12 @@ export function ServiceGroupSidebar({
       <div className="border-b border-slate-100 p-4">
         <PageHeader title="Nhóm dịch vụ" description="Tất cả nhóm dịch vụ" />
 
-        <Button type="button" onClick={onAddGroup} className="mt-3 w-full">
-          <Plus className="h-4 w-4" />
-          Thêm mới
-        </Button>
+        {canEdit ? (
+          <Button type="button" onClick={onAddGroup} className="mt-3 w-full">
+            <Plus className="h-4 w-4" />
+            Thêm mới
+          </Button>
+        ) : null}
 
         <div className="mt-4 flex items-center gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
@@ -126,16 +130,18 @@ export function ServiceGroupSidebar({
                     </span>
                   </button>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => onEditGroup(group)}
-                    className="mr-1 shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 hover:text-slate-700"
-                    aria-label={`Sửa nhóm ${group.name}`}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
+                  {canEdit ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => onEditGroup(group)}
+                      className="mr-1 shrink-0 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100 hover:text-slate-700"
+                      aria-label={`Sửa nhóm ${group.name}`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                  ) : null}
                 </div>
               </li>
             )

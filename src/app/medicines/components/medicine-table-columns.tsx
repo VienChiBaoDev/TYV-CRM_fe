@@ -26,12 +26,14 @@ function formatDoseRange(medicine: Medicine): string {
 
 interface MedicineTableColumnsOptions {
   rowOffset: number
+  canEdit: boolean
   onEditMedicine: (medicine: Medicine) => void
   onDeleteMedicine: (medicine: Medicine) => void
 }
 
 export function createMedicineTableColumns({
   rowOffset,
+  canEdit,
   onEditMedicine,
   onDeleteMedicine,
 }: MedicineTableColumnsOptions): ColumnDef<Medicine>[] {
@@ -138,33 +140,37 @@ export function createMedicineTableColumns({
       header: "Bào chế",
       cell: ({ row }) => renderLongText(row.original.preparation),
     },
-    {
-      id: "actions",
-      header: "Xử lý",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Sửa thuốc"
-            onClick={() => onEditMedicine(row.original)}
-            className="text-slate-500 hover:text-slate-800"
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Xóa thuốc"
-            className="text-red-600 hover:text-red-700"
-            onClick={() => onDeleteMedicine(row.original)}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            id: "actions",
+            header: "Xử lý",
+            cell: ({ row }) => (
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Sửa thuốc"
+                  onClick={() => onEditMedicine(row.original)}
+                  className="text-slate-500 hover:text-slate-800"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Xóa thuốc"
+                  className="text-red-600 hover:text-red-700"
+                  onClick={() => onDeleteMedicine(row.original)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ),
+          } satisfies ColumnDef<Medicine>,
+        ]
+      : []),
   ]
 }

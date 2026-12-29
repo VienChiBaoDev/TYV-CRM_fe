@@ -7,6 +7,8 @@ import { ConfirmDialog } from "@/components/UiCustom/DialogConfirm"
 import { DataTable } from "@/components/data-table/data-table"
 import { Button } from "@/components/ui/button"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import { DEFAULT_LIMIT } from "@/types/pagination"
 import { useDeletePrescriptionFormulaMutation } from "../hooks/use-prescription-formula-mutations"
 import { prescriptionFormulaListQueryOptions } from "../queries/prescription-formula-query"
@@ -17,6 +19,7 @@ import { FormulaFormDialog } from "./FormulaFormDialog"
 import { createFormulaTableColumns } from "./formula-table-columns"
 
 export function PrescriptionFormulasPage() {
+  const canEdit = useCan(PERMISSIONS.FORMULAS_WRITE)
   const [page, setPage] = useState(1)
   const [draftSearch, setDraftSearch] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
@@ -54,6 +57,7 @@ export function PrescriptionFormulasPage() {
     () =>
       createFormulaTableColumns({
         rowOffset,
+        canEdit,
         onView: (formula) => {
           setViewingFormula(formula)
           setDetailOpen(true)
@@ -65,7 +69,7 @@ export function PrescriptionFormulasPage() {
         },
         onDelete: (formula) => setFormulaToDelete(formula),
       }),
-    [rowOffset]
+    [rowOffset, canEdit]
   )
 
   const handleConfirmDelete = () => {
@@ -89,14 +93,16 @@ export function PrescriptionFormulasPage() {
           title="Công thức đơn thuốc"
           description="Quản lý công thức cá nhân — dùng lại khi kê đơn cho bệnh nhân"
           actions={
-            <Button
-              type="button"
-              onClick={openAddDialog}
-              className="max-md:mb-2"
-            >
-              <Plus className="h-4 w-4" />
-              Thêm công thức
-            </Button>
+            canEdit ? (
+              <Button
+                type="button"
+                onClick={openAddDialog}
+                className="max-md:mb-2"
+              >
+                <Plus className="h-4 w-4" />
+                Thêm công thức
+              </Button>
+            ) : undefined
           }
         />
 

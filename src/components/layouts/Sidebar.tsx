@@ -74,6 +74,7 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
     to: urlPaths.roomBoard,
     label: "Sơ đồ phòng",
     icon: <DoorOpen className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.ROOMS_READ],
   },
   {
     to: urlPaths.medicalRecordList,
@@ -85,6 +86,7 @@ const OPERATION_NAV_ITEMS: NavItem[] = [
     to: urlPaths.standardMedicalRecords,
     label: "Trợ lý khám bệnh",
     icon: <Briefcase className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.FOLLOWUPS_WRITE],
   },
   {
     to: urlPaths.consultantQueue,
