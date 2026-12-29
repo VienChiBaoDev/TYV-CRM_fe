@@ -7,6 +7,7 @@ import {
 } from "@/app/appointments/utils/calendar-hour-range"
 
 import { getWeekRange } from "@/app/appointments/utils/week-range"
+import { parseDisplayDatetimeToIsoDate, vnMinutesOfDay } from "@/lib/date-vi"
 import type { BulkFormValues } from "../schemas/staff-shift-form"
 import type { StaffShift } from "../services/staffShiftService"
 
@@ -39,10 +40,6 @@ interface TimedShift {
   columnSpan: number
 }
 
-function minutesSinceMidnight(date: Date): number {
-  return date.getHours() * 60 + date.getMinutes()
-}
-
 /** Khoảng ca sau khi cắt theo lưới 07:00–24:00. */
 function getClippedRange(
   startAt: string,
@@ -50,10 +47,11 @@ function getClippedRange(
   hourRange: CalendarHourRange = APPOINTMENT_CALENDAR_HOUR_RANGE
 ): { startMin: number; endMin: number } | null {
   const { startMin: gridStart, endMin: gridEnd } = gridMinutes(hourRange)
-  const startMin = minutesSinceMidnight(new Date(startAt))
-  const endMin = endAt
-    ? minutesSinceMidnight(new Date(endAt))
-    : startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
+  const startMin = vnMinutesOfDay(startAt)
+  if (startMin === undefined) return null
+  const endMin =
+    (endAt ? vnMinutesOfDay(endAt) : undefined) ??
+    startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
 
   const clippedStart = Math.max(startMin, gridStart)
   const clippedEnd = Math.min(endMin, gridEnd)
@@ -201,7 +199,7 @@ export function groupShiftsByDay(
   const map = new Map<string, StaffShift[]>()
 
   for (const shift of shifts) {
-    const key = format(new Date(shift.startAt), "yyyy-MM-dd")
+    const key = parseDisplayDatetimeToIsoDate(shift.startAt)
     const list = map.get(key) ?? []
     list.push(shift)
     map.set(key, list)

@@ -250,6 +250,14 @@ export function formatTimeVi(input: Date | string): string {
   return `${pad2(hours)}:${pad2(minutes)}`
 }
 
+/** Phút trong ngày theo giờ VN (không phụ thuộc TZ máy). */
+export function vnMinutesOfDay(input: Date | string): number | undefined {
+  const date = typeof input === "string" ? parseDisplayDatetime(input) : input
+  if (!date || !isValid(date)) return undefined
+  const { hours, minutes } = vnWallClock(date)
+  return hours * 60 + minutes
+}
+
 export function formatAppointmentTimeRangeVi(
   start: string,
   end: string
