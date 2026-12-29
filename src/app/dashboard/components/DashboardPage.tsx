@@ -60,14 +60,10 @@ export function DashboardPage() {
     clinicOptions.isSuccess && clinicOptions.data.length === 0
   const now = useNow()
   const [period, setPeriod] = useState<DashboardPeriod>("today")
-  const [shownPeriod, setShownPeriod] = useState(period)
 
   const me = useQuery(
     myDashboardQueryOptions({ clinicId: activeClinicId ?? "", period })
   )
-  if (me.data && !me.isPlaceholderData && shownPeriod !== period) {
-    setShownPeriod(period)
-  }
 
   const widgets = me.data?.widgets ?? []
   const clinic = useClinicDashboardData({ widgets, clinicId: activeClinicId })
@@ -76,13 +72,14 @@ export function DashboardPage() {
   const visible = DASHBOARD_WIDGET_KEYS.filter(
     (key) => widgets.includes(key) && WIDGET_VIEWS[key]
   )
+  // Placeholder là số kỳ trước — không vẽ, kẻo tab đã đổi mà số còn của hôm nay/tuần kia.
   const input: WidgetInput | null =
-    me.data && activeClinicId
+    me.data && activeClinicId && !me.isPlaceholderData
       ? {
           me: me.data,
           clinic,
           clinicId: activeClinicId,
-          period: shownPeriod,
+          period,
           widgets,
         }
       : null
@@ -134,8 +131,6 @@ export function DashboardPage() {
     : []
   // Lưới 6 cột từ `xl` (1280px): `full` 6, `wide` 4, `narrow` 2 (tỉ lệ 2:1); thân lẻ trong hàng thì giãn cho kín hàng.
   const spans = bodySpans(bodies.map((body) => body.size))
-  // Đang tải kỳ hoặc cơ sở mới: số đang hiện là của lần trước.
-  const dim = cn("transition-opacity", me.isPlaceholderData && "opacity-60")
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto">
@@ -153,7 +148,7 @@ export function DashboardPage() {
             Tài khoản chưa được gán cơ sở nào. Liên hệ quản trị viên để được gán
             cơ sở.
           </p>
-        ) : me.isError && !me.data ? (
+        ) : me.isError && (!me.data || me.isPlaceholderData) ? (
           <Alert className="min-h-14 content-center">
             <AlertTitle>Không tải được dashboard.</AlertTitle>
             <AlertAction className="top-1/2 -translate-y-1/2">
@@ -177,11 +172,8 @@ export function DashboardPage() {
           <>
             {tiles.length > 0 ? (
               <div
-                aria-busy={me.isPlaceholderData}
-                className={cn(
-                  "grid [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))] gap-4",
-                  dim
-                )}
+                aria-busy={me.isFetching}
+                className="grid [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))] gap-4"
               >
                 {tiles.map((tile) => (
                   <KpiTile key={tile.id} {...tile.props} />
@@ -191,11 +183,8 @@ export function DashboardPage() {
 
             {bodies.length > 0 ? (
               <div
-                aria-busy={me.isPlaceholderData}
-                className={cn(
-                  "grid grid-cols-1 items-stretch gap-4 xl:grid-cols-6",
-                  dim
-                )}
+                aria-busy={me.isFetching}
+                className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-6"
               >
                 {bodies.map(({ key, Body }, index) => (
                   <div
