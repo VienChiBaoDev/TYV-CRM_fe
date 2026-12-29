@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils"
 import { TimeSlotCell } from "@/app/appointments/components/TimeSlotCell"
 
 import { CALENDAR_APPOINTMENT_HOUR_ROW_CLASS } from "@/app/appointments/constants/calendar"
-import { calendarBlockStyle } from "@/app/appointments/utils/calendar-grid-style"
-import { APPOINTMENT_CALENDAR_HOUR_RANGE } from "@/app/appointments/utils/calendar-hour-range"
+import {
+  CALENDAR_COLUMN_BODY_MIN_HEIGHT,
+  calendarBlockStyle,
+} from "@/app/appointments/utils/calendar-grid-style"
 
 import type { TimeSlot } from "@/app/appointments/utils/time-slots"
 
@@ -50,6 +52,7 @@ export function DayShiftColumn({
         isToday && "bg-primary/[0.07]",
         className
       )}
+      style={{ minHeight: CALENDAR_COLUMN_BODY_MIN_HEIGHT }}
     >
       <div className="flex h-full min-h-0 flex-col">
         {slots.map((slot) => {
@@ -67,16 +70,14 @@ export function DayShiftColumn({
         })}
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-1 px-0.5">
+      <div className="pointer-events-none absolute inset-0 z-20 px-0.5">
         {layouts.map((layout) => (
           <div
             key={layout.shift.id}
             className="pointer-events-auto absolute overflow-hidden"
             style={calendarBlockStyle(
-              layout.startMin,
-              layout.endMin,
-              APPOINTMENT_CALENDAR_HOUR_RANGE.startHour,
-              APPOINTMENT_CALENDAR_HOUR_RANGE.endHour,
+              layout.topPercent,
+              layout.heightPercent,
               layout.leftPercent,
               layout.widthPercent,
               LANE_GAP_PX
