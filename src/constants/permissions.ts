@@ -38,6 +38,8 @@ export const PERMISSIONS = {
   SETTINGS_ROOMS: "settings:rooms",
   SETTINGS_PROCESSING_FEES: "settings:processing-fees",
   REVENUE_READ: "revenue:read",
+  /** Xem sơ đồ phòng (khác với quản lý phòng). */
+  ROOMS_READ: "rooms:read",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -53,85 +55,104 @@ export interface PermissionGroup {
   items: PermissionDef[]
 }
 
-/** Grouped for Settings checklist UI. */
+/** Grouped for Settings checklist UI. Nhãn khớp menu / tiêu đề trang. */
 export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: "patients",
-    label: "Khách hàng & bệnh án",
+    label: "Khách hàng",
     items: [
-      { code: PERMISSIONS.PATIENTS_READ, label: "Xem khách hàng / hồ sơ" },
-      { code: PERMISSIONS.PATIENTS_WRITE, label: "Tạo / sửa khách hàng" },
-      { code: PERMISSIONS.VISITS_WRITE, label: "Ghi lần khám / bệnh án" },
+      { code: PERMISSIONS.PATIENTS_READ, label: "Xem khách hàng" },
+      { code: PERMISSIONS.PATIENTS_WRITE, label: "Thêm / sửa khách hàng" },
       {
         code: PERMISSIONS.VISITS_INTAKE,
         label: "Thêm / sửa phiếu lâm sàng",
       },
       {
-        code: PERMISSIONS.VISITS_PRESCRIBE,
-        label: "Kê đơn / chẩn đoán lần khám (kèm AI)",
+        code: PERMISSIONS.VISITS_WRITE,
+        label: "Thêm / sửa lần khám, bệnh án và phiếu khám bệnh",
       },
-      { code: PERMISSIONS.TREATMENT_WRITE, label: "Buổi điều trị" },
-      { code: PERMISSIONS.FOLLOWUPS_WRITE, label: "Follow-up" },
+      {
+        code: PERMISSIONS.VISITS_PRESCRIBE,
+        label: "Kê đơn, chẩn đoán và AI",
+      },
+      { code: PERMISSIONS.TREATMENT_WRITE, label: "Thêm / sửa buổi điều trị" },
+      {
+        code: PERMISSIONS.FOLLOWUPS_WRITE,
+        label: "Xem và cập nhật trợ lý khám bệnh",
+      },
+      { code: PERMISSIONS.SERVICES_READ, label: "Xem dịch vụ khách hàng" },
+      {
+        code: PERMISSIONS.SERVICES_WRITE,
+        label: "Thêm / sửa / hủy dịch vụ khách hàng",
+      },
+      { code: PERMISSIONS.PAYMENTS_READ, label: "Xem thanh toán" },
+      { code: PERMISSIONS.PAYMENTS_WRITE, label: "Thu tiền / hoàn tiền" },
+      {
+        code: PERMISSIONS.REFERRERS_WRITE,
+        label: "Thêm / sửa người giới thiệu",
+      },
     ],
   },
   {
     id: "schedule",
-    label: "Lịch hẹn & lịch làm việc",
+    label: "Lịch hẹn & phòng",
     items: [
       { code: PERMISSIONS.APPOINTMENTS_READ, label: "Xem lịch hẹn" },
       {
         code: PERMISSIONS.APPOINTMENTS_WRITE,
-        label: "Tạo / sửa / check-in lịch hẹn",
+        label: "Thêm / sửa / check-in lịch hẹn",
       },
       { code: PERMISSIONS.SHIFTS_READ, label: "Xem lịch làm việc" },
-      { code: PERMISSIONS.SHIFTS_WRITE, label: "Sửa lịch làm việc" },
-    ],
-  },
-  {
-    id: "billing",
-    label: "Dịch vụ & thanh toán",
-    items: [
-      { code: PERMISSIONS.SERVICES_READ, label: "Xem dịch vụ khách hàng" },
-      { code: PERMISSIONS.SERVICES_WRITE, label: "Thêm / sửa / hủy dịch vụ" },
-      { code: PERMISSIONS.PAYMENTS_READ, label: "Xem thanh toán" },
-      { code: PERMISSIONS.PAYMENTS_WRITE, label: "Thu tiền / hoàn tiền" },
+      { code: PERMISSIONS.SHIFTS_WRITE, label: "Thêm / sửa lịch làm việc" },
+      { code: PERMISSIONS.ROOMS_READ, label: "Xem sơ đồ phòng" },
     ],
   },
   {
     id: "catalog",
     label: "Danh mục",
     items: [
-      { code: PERMISSIONS.CATALOG_READ, label: "Xem dịch vụ điều trị" },
-      { code: PERMISSIONS.CATALOG_WRITE, label: "Sửa dịch vụ điều trị" },
-      { code: PERMISSIONS.MEDICINES_READ, label: "Xem dược liệu & sản phẩm" },
-      { code: PERMISSIONS.MEDICINES_WRITE, label: "Sửa dược liệu & sản phẩm" },
-      { code: PERMISSIONS.FORMULAS_READ, label: "Xem công thức đơn" },
-      { code: PERMISSIONS.FORMULAS_WRITE, label: "Sửa công thức đơn" },
+      {
+        code: PERMISSIONS.CATALOG_READ,
+        label: "Xem dịch vụ điều trị và combo",
+      },
+      {
+        code: PERMISSIONS.CATALOG_WRITE,
+        label: "Thêm / sửa dịch vụ điều trị và combo",
+      },
+      { code: PERMISSIONS.MEDICINES_READ, label: "Xem danh mục vị thuốc" },
+      {
+        code: PERMISSIONS.MEDICINES_WRITE,
+        label: "Thêm / sửa danh mục vị thuốc",
+      },
+      { code: PERMISSIONS.FORMULAS_READ, label: "Xem bài thuốc mẫu" },
+      { code: PERMISSIONS.FORMULAS_WRITE, label: "Thêm / sửa bài thuốc mẫu" },
       { code: PERMISSIONS.CONSUMABLES_READ, label: "Xem vật tư tiêu hao" },
       {
         code: PERMISSIONS.CONSUMABLES_WRITE,
-        label: "Nhập / điều chỉnh kho VTTH",
+        label: "Thêm / sửa / nhập kho vật tư tiêu hao",
       },
-      { code: PERMISSIONS.REFERRERS_WRITE, label: "Quản lý người giới thiệu" },
     ],
   },
   {
     id: "pharmacy",
-    label: "Đơn thuốc & dược sĩ",
+    label: "Đơn thuốc & kho dược",
     items: [
-      { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn cho dược sĩ" },
-      { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói" },
-      { code: PERMISSIONS.PHARMACY_FULFILL, label: "Thực hiện các bước xử lý đơn" },
-      { code: PERMISSIONS.INVENTORY_READ, label: "Xem kho dược" },
+      { code: PERMISSIONS.PHARMACY_REPORT, label: "Báo đơn thuốc cho dược sĩ" },
+      { code: PERMISSIONS.PHARMACY_READ, label: "Xem phiếu đóng gói thuốc" },
+      {
+        code: PERMISSIONS.PHARMACY_FULFILL,
+        label: "Xử lý phiếu đóng gói thuốc",
+      },
+      { code: PERMISSIONS.INVENTORY_READ, label: "Xem quản lý kho dược" },
       {
         code: PERMISSIONS.INVENTORY_WRITE,
-        label: "Nhập kho dược / ghi nhiệt độ - độ ẩm",
+        label: "Nhập kho / kiểm kê / ghi nhiệt độ - độ ẩm",
       },
     ],
   },
   {
     id: "settings",
-    label: "Cài đặt hệ thống",
+    label: "Cài đặt",
     items: [
       { code: PERMISSIONS.SETTINGS_STAFF, label: "Quản lý tài khoản nhân sự" },
       { code: PERMISSIONS.SETTINGS_CLINICS, label: "Quản lý cơ sở" },
@@ -143,14 +164,14 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.SETTINGS_ROOMS, label: "Quản lý phòng" },
       {
         code: PERMISSIONS.SETTINGS_PROCESSING_FEES,
-        label: "Chi phí xử lý thuốc",
+        label: "Quản lý chi phí xử lý thuốc",
       },
     ],
   },
   {
     id: "reports",
     label: "Báo cáo",
-    items: [{ code: PERMISSIONS.REVENUE_READ, label: "Xem doanh thu" }],
+    items: [{ code: PERMISSIONS.REVENUE_READ, label: "Xem doanh thu & KPI" }],
   },
 ]
 
@@ -187,6 +208,7 @@ const OPS_READ_WRITE: PermissionCode[] = [
   PERMISSIONS.SHIFTS_READ,
   PERMISSIONS.PHARMACY_REPORT,
   PERMISSIONS.PHARMACY_READ,
+  PERMISSIONS.ROOMS_READ,
 ]
 
 /** Default snapshot when picking a role (before per-staff tweaks). */
@@ -220,6 +242,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
     PERMISSIONS.CONSUMABLES_WRITE,
     PERMISSIONS.SHIFTS_READ,
     PERMISSIONS.REFERRERS_WRITE,
+    PERMISSIONS.ROOMS_READ,
   ],
   MANAGER: [
     PERMISSIONS.APPOINTMENTS_READ,
@@ -231,6 +254,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
     PERMISSIONS.INVENTORY_READ,
     PERMISSIONS.SHIFTS_READ,
     PERMISSIONS.SHIFTS_WRITE,
+    PERMISSIONS.ROOMS_READ,
   ],
   ADVISOR: [
     ...OPS_READ_WRITE.filter(
@@ -246,8 +270,13 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<StaffRole, PermissionCode[]> = {
     PERMISSIONS.MEDICINES_READ,
     PERMISSIONS.FORMULAS_READ,
     PERMISSIONS.SHIFTS_READ,
+    PERMISSIONS.ROOMS_READ,
   ],
-  ACCOUNTANT: [PERMISSIONS.PHARMACY_READ, PERMISSIONS.SHIFTS_READ],
+  ACCOUNTANT: [
+    PERMISSIONS.PHARMACY_READ,
+    PERMISSIONS.SHIFTS_READ,
+    PERMISSIONS.ROOMS_READ,
+  ],
 }
 
 export function getRoleDefaultPermissions(role: StaffRole): PermissionCode[] {

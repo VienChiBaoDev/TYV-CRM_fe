@@ -17,6 +17,7 @@ interface ServiceListPanelProps {
   filters: ServiceFilters
   selectedGroupName: string | null
   loading?: boolean
+  canEdit?: boolean
   onFiltersChange: (filters: ServiceFilters) => void
   onApplyFilters: () => void
   onAddService: () => void
@@ -28,6 +29,7 @@ export function ServiceListPanel({
   filters,
   selectedGroupName,
   loading = false,
+  canEdit = false,
   onFiltersChange,
   onApplyFilters,
   onAddService,
@@ -38,12 +40,12 @@ export function ServiceListPanel({
     [onViewService]
   )
 
-  const headerActions = (
+  const headerActions = canEdit ? (
     <Button type="button" onClick={onAddService}>
       <Plus className="h-4 w-4" />
       Thêm mới
     </Button>
-  )
+  ) : undefined
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col p-4">

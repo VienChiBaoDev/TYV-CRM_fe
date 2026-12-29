@@ -10,7 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { PERMISSIONS } from "@/constants/permissions"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
+import { useCan } from "@/lib/permissions"
 import { useStaffPickerOptions } from "@/hooks/use-staff-picker-options"
 import {
   getWeekRange,
@@ -27,6 +29,7 @@ import {
 } from "./StaffShiftDialog"
 /**Trang lịch làm việc của nhân viên.*/
 export function StaffSchedulesPage() {
+  const canEdit = useCan(PERMISSIONS.SHIFTS_WRITE)
   const { activeClinicId, activeClinic } = useActiveClinic()
   const [anchorDate, setAnchorDate] = useState(() => new Date())
   const [staffId, setStaffId] = useState("")
@@ -125,30 +128,34 @@ export function StaffSchedulesPage() {
           </Select>
         </div>
 
-        <Button type="button" disabled={!staffId} onClick={() => openCreate()}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          Thêm ca
-        </Button>
+        {canEdit ? (
+          <>
+            <Button type="button" disabled={!staffId} onClick={() => openCreate()}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              Thêm ca
+            </Button>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!staffId}
-          onClick={markTodayOff}
-        >
-          <CalendarOff className="mr-1.5 h-4 w-4" />
-          Nghỉ hôm nay
-        </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!staffId}
+              onClick={markTodayOff}
+            >
+              <CalendarOff className="mr-1.5 h-4 w-4" />
+              Nghỉ hôm nay
+            </Button>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!staffId}
-          onClick={() => setBulkOpen(true)}
-        >
-          <CalendarRange className="mr-1.5 h-4 w-4" />
-          Áp dụng lịch tuần/tháng
-        </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!staffId}
+              onClick={() => setBulkOpen(true)}
+            >
+              <CalendarRange className="mr-1.5 h-4 w-4" />
+              Áp dụng lịch tuần/tháng
+            </Button>
+          </>
+        ) : null}
       </div>
       {!staffId ? (
         <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
@@ -159,8 +166,14 @@ export function StaffSchedulesPage() {
           anchorDate={anchorDate}
           shifts={shifts}
           loading={isLoading}
-          onSlotClick={(day, hour, minute) => openCreate(day, hour, minute)}
-          onShiftClick={openEdit}
+          onSlotClick={(day, hour, minute) => {
+            if (!canEdit) return
+            openCreate(day, hour, minute)
+          }}
+          onShiftClick={(shift) => {
+            if (!canEdit) return
+            openEdit(shift)
+          }}
         />
       )}
       <StaffShiftDialog

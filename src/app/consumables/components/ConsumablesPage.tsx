@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { MODAL_MODE, type ModalModeType } from "@/constants/common"
+import { PERMISSIONS } from "@/constants/permissions"
+import { useCan } from "@/lib/permissions"
 import {
   isoDateToApiDatetime,
   isoDateToApiDatetimeEndOfDay,
@@ -55,6 +57,7 @@ function buildUsageApiFilters(
 }
 
 export function ConsumablesPage() {
+  const canEdit = useCan(PERMISSIONS.CONSUMABLES_WRITE)
   const [search, setSearch] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -178,10 +181,12 @@ export function ConsumablesPage() {
                   Tìm
                 </Button>
               </div>
-              <Button type="button" onClick={openAddDialog}>
-                <Plus className="h-4 w-4" />
-                Thêm vật tư
-              </Button>
+              {canEdit ? (
+                <Button type="button" onClick={openAddDialog}>
+                  <Plus className="h-4 w-4" />
+                  Thêm vật tư
+                </Button>
+              ) : null}
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
@@ -247,24 +252,26 @@ export function ConsumablesPage() {
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setStockInTarget(row)}
-                              title="Nhập kho"
-                              className="rounded-md px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
-                            >
-                              Nhập kho
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openEditDialog(row)}
-                              title="Sửa"
-                              className="rounded-md p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </button>
-                          </div>
+                          {canEdit ? (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setStockInTarget(row)}
+                                title="Nhập kho"
+                                className="rounded-md px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                              >
+                                Nhập kho
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditDialog(row)}
+                                title="Sửa"
+                                className="rounded-md p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ) : null}
                         </td>
                       </tr>
                     ))
