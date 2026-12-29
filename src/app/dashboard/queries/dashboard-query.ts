@@ -37,7 +37,7 @@ export const dashboardKeys = {
     ] as const,
 }
 
-/** Giữ dữ liệu lúc đổi kỳ, trang hoặc từ khóa trong cùng cơ sở. */
+/** Giữ trang/từ khóa cũ lúc gõ tìm hoặc đổi trang, chỉ trong cùng cơ sở. */
 function keepSameClinic<T>(
   clinicId: string,
   data: T | undefined,
@@ -52,8 +52,10 @@ export function myDashboardQueryOptions(params: {
 }) {
   return queryOptions({
     queryKey: dashboardKeys.me(params.clinicId, params.period),
-    queryFn: () => fetchMyDashboard(params),
+    queryFn: ({ signal }) => fetchMyDashboard(params, signal),
     enabled: Boolean(params.clinicId),
+    staleTime: 30_000,
+    // Chỉ giữ layout (danh sách ô / tab kỳ). Trang không vẽ số từ placeholder.
     placeholderData: (data, previous) =>
       keepSameClinic(params.clinicId, data, previous?.queryKey),
   })

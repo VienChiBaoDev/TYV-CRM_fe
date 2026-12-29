@@ -9,13 +9,16 @@ import type {
   DashboardPeriod,
 } from "../types/dashboard"
 
-export async function fetchMyDashboard(params: {
-  clinicId: string
-  period: DashboardPeriod
-}): Promise<DashboardMeResponse> {
+export async function fetchMyDashboard(
+  params: {
+    clinicId: string
+    period: DashboardPeriod
+  },
+  signal?: AbortSignal
+): Promise<DashboardMeResponse> {
   const { data } = await httpService.get<DashboardMeResponse>(
     API_PATHS.dashboard.me,
-    { params }
+    { params, signal }
   )
   return data
 }
