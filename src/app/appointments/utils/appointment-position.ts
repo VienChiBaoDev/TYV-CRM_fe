@@ -1,6 +1,6 @@
-import { format } from "date-fns"
-
 import type { Appointment } from "@/app/appointments/services/appointmentService"
+
+import { parseDisplayDatetimeToIsoDate, vnMinutesOfDay } from "@/lib/date-vi"
 
 import { DEFAULT_APPOINTMENT_DURATION_MINUTES } from "../constants/calendar"
 import {
@@ -32,10 +32,6 @@ interface TimedAppointment {
   columnSpan: number
 }
 
-function minutesSinceMidnight(date: Date): number {
-  return date.getHours() * 60 + date.getMinutes()
-}
-
 function gridMinutes(range: CalendarHourRange) {
   const startMin = range.startHour * 60
   const endMin = range.endHour * 60
@@ -48,10 +44,11 @@ function getClippedRange(
   hourRange: CalendarHourRange
 ): { startMin: number; endMin: number } | null {
   const { startMin: gridStart, endMin: gridEnd } = gridMinutes(hourRange)
-  const startMin = minutesSinceMidnight(new Date(scheduledAt))
-  const endMin = endedAt
-    ? minutesSinceMidnight(new Date(endedAt))
-    : startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
+  const startMin = vnMinutesOfDay(scheduledAt)
+  if (startMin === undefined) return null
+  const endMin =
+    (endedAt ? vnMinutesOfDay(endedAt) : undefined) ??
+    startMin + DEFAULT_APPOINTMENT_DURATION_MINUTES
 
   const clippedStart = Math.max(startMin, gridStart)
   const clippedEnd = Math.min(endMin, gridEnd)
@@ -209,7 +206,7 @@ export function groupAppointmentsByDay(
   const map = new Map<string, Appointment[]>()
 
   for (const appointment of appointments) {
-    const key = format(new Date(appointment.scheduledAt), "yyyy-MM-dd")
+    const key = parseDisplayDatetimeToIsoDate(appointment.scheduledAt)
     const list = map.get(key) ?? []
     list.push(appointment)
     map.set(key, list)

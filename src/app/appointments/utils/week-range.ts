@@ -7,7 +7,12 @@ import {
   startOfWeek,
 } from "date-fns"
 
-import { viLocale, VI_WEEK_STARTS_ON } from "@/lib/date-vi"
+import {
+  isoDateToApiDatetime,
+  isoDateToApiDatetimeEndOfDay,
+  viLocale,
+  VI_WEEK_STARTS_ON,
+} from "@/lib/date-vi"
 
 const WEEK_OPTS = { weekStartsOn: VI_WEEK_STARTS_ON }
 
@@ -33,12 +38,12 @@ export function formatDayHeader(day: Date): string {
   return `${labels[weekdayIndex]}, ${format(day, "dd/MM", { locale: viLocale })}`
 }
 
+/** Ngày trên lưới hiểu là ngày VN (không theo TZ máy). */
 export function toApiRangeIso(start: Date, end: Date) {
-  const from = new Date(start)
-  from.setHours(0, 0, 0, 0)
-  const to = new Date(end)
-  to.setHours(23, 59, 59, 999)
-  return { from: from.toISOString(), to: to.toISOString() }
+  return {
+    from: isoDateToApiDatetime(format(start, "yyyy-MM-dd")),
+    to: isoDateToApiDatetimeEndOfDay(format(end, "yyyy-MM-dd")),
+  }
 }
 
 export function shiftWeek(anchorDate: Date, weeks: number): Date {

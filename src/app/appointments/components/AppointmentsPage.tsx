@@ -24,7 +24,9 @@ import type { Appointment } from "@/app/appointments/services/appointmentService
 
 import { weekAppointmentsQueryOptions } from "../queries/appointment-query"
 
-import { getWeekRange, isSameDay, toApiRangeIso } from "../utils/week-range"
+import { parseDisplayDatetimeToIsoDate, toIsoDate } from "@/lib/date-vi"
+
+import { getWeekRange, toApiRangeIso } from "../utils/week-range"
 
 import { WeekNavigator } from "./WeekNavigator"
 
@@ -95,10 +97,10 @@ export function AppointmentsPage() {
   )
 
   // Chế độ Hôm nay: dữ liệu tuần đã gồm hôm nay, chỉ lọc lại
-  const today = new Date()
+  const todayKey = toIsoDate(new Date())
   const visibleAppointments = todayView
-    ? appointments.filter((item) =>
-        isSameDay(new Date(item.scheduledAt), today)
+    ? appointments.filter(
+        (item) => parseDisplayDatetimeToIsoDate(item.scheduledAt) === todayKey
       )
     : appointments
 
