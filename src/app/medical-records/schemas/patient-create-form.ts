@@ -33,9 +33,6 @@ export interface PatientFormState {
   /** "" = không yêu cầu */
   preferredTherapistGender: Gender | ""
   needsNote: string
-  serviceName: string
-  /** HH:mm, "" = chưa hẹn giờ */
-  appointmentTime: string
   /** "" = chưa chọn */
   receptionistId: string
   assignedDoctorIds: string[]
@@ -66,8 +63,6 @@ export const emptyPatientForm: PatientFormState = {
   roomTemperature: "",
   preferredTherapistGender: "",
   needsNote: "",
-  serviceName: "",
-  appointmentTime: "",
   receptionistId: "",
   assignedDoctorIds: [],
   assignedAssistantIds: [],

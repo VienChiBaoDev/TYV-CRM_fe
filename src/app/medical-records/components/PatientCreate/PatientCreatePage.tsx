@@ -1,20 +1,14 @@
-import { useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
-import { appointmentKeys } from "@/app/appointments/queries/appointment-query"
-import { createTodayAppointment } from "@/app/appointments/utils/quick-check-in"
 import { useCreatePatientMutation } from "@/app/medical-records/hooks/use-patient-mutations"
-import { getApiErrorMessage } from "@/app/medical-records/mappers/map-visit-request"
-import { patientKeys } from "@/app/medical-records/queries/patient-query"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { urlPaths } from "@/constants/urlPaths"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import {
   filterStaffIdsForClinic,
-  staffNameById,
   useStaffPickerOptions,
 } from "@/hooks/use-staff-picker-options"
 import { composeAddress } from "@/app/medical-records/utils/address"
@@ -47,13 +41,9 @@ function prefillFromSearch(
 
 export default function PatientCreatePage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { activeClinicId } = useActiveClinic()
   const createPatientMutation = useCreatePatientMutation()
-  const { staffOptions, staffAtClinic } = useStaffPickerOptions(
-    true,
-    activeClinicId ?? undefined
-  )
+  const { staffOptions } = useStaffPickerOptions(true, activeClinicId ?? undefined)
   const prevClinicRef = useRef<string | null>(activeClinicId)
   const [searchParams] = useSearchParams()
   const [form, setForm] = useState<PatientFormState>(() => ({
@@ -95,8 +85,7 @@ export default function PatientCreatePage() {
     }))
   }, [activeClinicId, staffOptions])
 
-  /** book=true: tạo hồ sơ kèm lịch hẹn hôm nay (bắt buộc chọn giờ); false: chỉ lưu hồ sơ. */
-  const handleSubmit = async (book: boolean) => {
+  const handleSubmit = async () => {
     if (!form.fullName.trim()) {
       toast.error("Vui lòng nhập họ và tên")
       return
@@ -133,14 +122,6 @@ export default function PatientCreatePage() {
       toast.error(assignmentError)
       return
     }
-    // Dịch vụ được lưu theo lịch hẹn, thiếu giờ thì sẽ bị mất
-    if ((book || form.serviceName) && !form.appointmentTime) {
-      toast.error(
-        book ? "Vui lòng chọn giờ hẹn" : "Vui lòng chọn giờ hẹn cho dịch vụ"
-      )
-      return
-    }
-
     setSubmitting(true)
     try {
       const created = await createPatientMutation.mutateAsync({
@@ -173,38 +154,7 @@ export default function PatientCreatePage() {
         relativeRelationship: form.relativeRelationship || undefined,
       })
 
-      if (book || form.appointmentTime) {
-        try {
-          const doctorId = form.assignedDoctorIds[0]
-          const assistantId = form.assignedAssistantIds[0]
-          await createTodayAppointment({
-            patientId: created.id,
-            time: form.appointmentTime,
-            doctorId,
-            assistantId,
-            doctorName: staffNameById(staffAtClinic, doctorId),
-            assistantName: staffNameById(staffAtClinic, assistantId),
-            serviceName: form.serviceName || undefined,
-            clinicId: activeClinicId,
-          })
-          queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
-          queryClient.invalidateQueries({ queryKey: patientKeys.all })
-        } catch (error) {
-          queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
-          // Hồ sơ đã tạo rồi: rời form để bấm lại không sinh hồ sơ trùng
-          toast.error(
-            `Đã lưu hồ sơ ${created.patientCode} nhưng chưa tạo lịch hẹn được: ${getApiErrorMessage(error)}`
-          )
-          navigate(urlPaths.medicalRecordList)
-          return
-        }
-      }
-
-      toast.success(
-        form.appointmentTime
-          ? `Đã lưu hồ sơ ${created.patientCode} và lịch hẹn`
-          : `Đã lưu hồ sơ ${created.patientCode}`
-      )
+      toast.success(`Đã lưu hồ sơ ${created.patientCode}`)
       navigate(urlPaths.medicalRecordList)
     } catch {
       // Lỗi tạo hồ sơ đã được toast trong mutation.
@@ -231,20 +181,10 @@ export default function PatientCreatePage() {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              onClick={() => handleSubmit(true)}
+              onClick={() => void handleSubmit()}
               disabled={submitting}
               size="lg"
               className="bg-[#b08d57] px-4 font-semibold text-white hover:bg-[#9a7a49]"
-            >
-              Đặt lịch
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleSubmit(false)}
-              disabled={submitting}
-              size="lg"
-              className="border-[#1f4d3a] px-4 font-semibold text-[#1f4d3a]"
             >
               {submitting ? "Đang lưu..." : "Lưu"}
             </Button>
