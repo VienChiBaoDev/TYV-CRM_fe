@@ -146,7 +146,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: PERMISSIONS.INVENTORY_READ, label: "Xem quản lý kho dược" },
       {
         code: PERMISSIONS.INVENTORY_WRITE,
-        label: "Nhập kho / kiểm kê / ghi nhiệt độ - độ ẩm",
+        label: "Nhập kho / chuyển tủ / kiểm kê / ghi nhiệt độ - độ ẩm",
       },
     ],
   },

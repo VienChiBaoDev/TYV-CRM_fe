@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Users,
   Warehouse,
+  Boxes,
   X,
 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -152,6 +153,12 @@ const SALES_NAV_ITEMS: NavItem[] = [
     label: "Quản lý kho dược",
     icon: <Warehouse className="h-4.5 w-4.5" />,
     permissions: [PERMISSIONS.INVENTORY_READ],
+  },
+  {
+    to: urlPaths.cabinetStock,
+    label: "Tồn tủ",
+    icon: <Boxes className="h-4.5 w-4.5" />,
+    permissions: [PERMISSIONS.MEDICINES_READ],
   },
 ]
 

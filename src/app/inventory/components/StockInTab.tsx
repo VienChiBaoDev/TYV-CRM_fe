@@ -14,6 +14,7 @@ import { PERMISSIONS } from "@/constants/permissions"
 import { formatIsoDateToVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
 import { DEFAULT_LIMIT } from "@/types/pagination"
+import type { WarehouseLocationCode } from "../data/warehouse-locations"
 import { useDeleteStockLotMutation } from "../hooks/use-inventory-mutations"
 import { stockLotsQueryOptions } from "../queries/inventory-query"
 import type { StockLot } from "../services/inventory-api"
@@ -50,7 +51,18 @@ function createColumns(
       cell: ({ row }) =>
         `${row.original.quantity.toLocaleString("vi-VN")} ${row.original.unit}`,
     },
+    {
+      id: "remaining",
+      header: "Còn lại",
+      cell: ({ row }) =>
+        `${row.original.remainingQuantity.toLocaleString("vi-VN")} ${row.original.unit}`,
+    },
     { accessorKey: "lotNumber", header: "Số lô" },
+    {
+      id: "location",
+      header: "Vị trí",
+      cell: ({ row }) => row.original.locationName,
+    },
     {
       id: "manufacturedAt",
       header: "NSX",
@@ -117,11 +129,13 @@ export function StockInTab({
   kind,
   search,
   remaining,
+  locationCode,
 }: {
   clinicId: string
   kind?: MedicineKind
   search?: string
   remaining?: "IN_STOCK" | "OUT_OF_STOCK"
+  locationCode?: WarehouseLocationCode
 }) {
   const canWrite = useCan(PERMISSIONS.INVENTORY_WRITE)
   const [page, setPage] = useState(1)
@@ -133,6 +147,7 @@ export function StockInTab({
       kind,
       search,
       remaining,
+      locationCode,
       page,
       limit: DEFAULT_LIMIT,
     })
@@ -144,7 +159,14 @@ export function StockInTab({
 
   return (
     <div className="space-y-4">
-      {canWrite ? <StockInForm clinicId={clinicId} kind={kind} /> : null}
+      {canWrite ? (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-500">
+            Hàng về cất vào kho chính tầng 2. Chuyển sang tủ ở tab Chuyển tủ.
+          </p>
+          <StockInForm clinicId={clinicId} kind={kind} />
+        </div>
+      ) : null}
       {isError ? (
         <p className="text-sm text-red-600">Không tải được danh sách nhập.</p>
       ) : (

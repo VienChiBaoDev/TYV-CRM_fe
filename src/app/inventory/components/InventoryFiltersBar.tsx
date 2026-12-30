@@ -13,22 +13,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  WAREHOUSE_LOCATION_OPTIONS,
+  type WarehouseLocationCode,
+} from "../data/warehouse-locations"
 import type { StockStatus } from "../services/inventory-api"
 
 export type InventoryTab =
   | "stock-in"
   | "stock"
+  | "transfer"
   | "stocktake"
   | "trace"
   | "climate"
 export type RemainingFilter = "ALL" | "IN_STOCK" | "OUT_OF_STOCK"
 export type StockStatusFilter = "ALL" | StockStatus
+export type LocationFilter = "ALL" | WarehouseLocationCode
 
 export interface InventoryFilters {
   search: string
   kind: MedicineKind | ""
   remaining: RemainingFilter
   status: StockStatusFilter
+  locationCode: LocationFilter
 }
 
 const STOCK_STATUS_OPTIONS: { value: StockStatus; label: string }[] = [
@@ -41,6 +48,7 @@ const STOCK_STATUS_OPTIONS: { value: StockStatus; label: string }[] = [
 const SEARCH_PLACEHOLDER: Record<InventoryTab, string> = {
   "stock-in": "Tìm tên, số lô, nhà cung cấp, hoá đơn",
   stock: "Tìm tên hoặc số lô",
+  transfer: "",
   stocktake: "Tìm tên, số lô, lý do, người kiểm kê",
   trace: "",
   climate: "",
@@ -94,6 +102,29 @@ export function InventoryFiltersBar({
           ))}
         </SelectContent>
       </Select>
+      {tab === "stock-in" || tab === "stock" ? (
+        <Select
+          value={filters.locationCode}
+          onValueChange={(value) =>
+            onFiltersChange({
+              ...filters,
+              locationCode: value as LocationFilter,
+            })
+          }
+        >
+          <SelectTrigger className="h-8 w-[200px] bg-white text-sm">
+            <SelectValue placeholder="Vị trí kho" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">Tất cả vị trí</SelectItem>
+            {WAREHOUSE_LOCATION_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
       {tab === "stock-in" ? (
         <Select
           value={filters.remaining}
