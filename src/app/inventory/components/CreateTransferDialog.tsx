@@ -38,10 +38,14 @@ export function CreateTransferDialog({
   onOpenChange,
   onCreated,
 }: CreateTransferDialogProps) {
-  const { data: locations } = useQuery(warehouseLocationsQueryOptions(clinicId))
-  const { data: mainStock } = useQuery(
-    stockQueryOptions({ clinicId, locationCode: "MAIN" })
-  )
+  const { data: locations } = useQuery({
+    ...warehouseLocationsQueryOptions(clinicId),
+    enabled: open,
+  })
+  const { data: mainStock } = useQuery({
+    ...stockQueryOptions({ clinicId, locationCode: "MAIN" }),
+    enabled: open,
+  })
   const mutation = useCreateStockTransferMutation()
   const cabinets = (locations ?? []).filter((row) =>
     isCabinetLocation(row.code)
