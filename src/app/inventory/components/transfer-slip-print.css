@@ -1,0 +1,78 @@
+/* Bản in gắn vào <body>: không hiện trên màn hình */
+#transfer-slip-print {
+  display: none;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13pt;
+  line-height: 1.35;
+}
+
+#transfer-slip-print h1 {
+  margin: 0 0 8mm;
+  text-align: center;
+  font-size: 18pt;
+  font-weight: 700;
+}
+
+#transfer-slip-print table {
+  width: 100%;
+  margin-bottom: 8mm;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+#transfer-slip-print th,
+#transfer-slip-print td {
+  border: 1px solid #bbb;
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+#transfer-slip-print tr {
+  break-inside: avoid;
+}
+
+#transfer-slip-print .head {
+  background: #f0f0f0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#transfer-slip-print .label {
+  width: 18%;
+}
+
+#transfer-slip-print .no {
+  width: 7%;
+}
+
+#transfer-slip-print .col {
+  width: 19%;
+}
+
+#transfer-slip-print .sign {
+  break-inside: avoid;
+}
+
+#transfer-slip-print .sign td {
+  height: 32mm;
+}
+
+@media print {
+  body[data-printing="transfer-slip"] > *:not(#transfer-slip-print) {
+    display: none !important;
+  }
+
+  body[data-printing="transfer-slip"] > #transfer-slip-print {
+    display: block !important;
+  }
+
+  /* CSS in bệnh án ẩn `body *` toàn cục, phải bật lại */
+  #transfer-slip-print,
+  #transfer-slip-print * {
+    visibility: visible !important;
+  }
+}

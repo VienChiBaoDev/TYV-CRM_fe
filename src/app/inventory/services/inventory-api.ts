@@ -320,6 +320,7 @@ export interface StockTransferLine {
   id: string
   sourceLotId: string
   lotNumber: string
+  expiresAt: string | null
   medicineName: string
   unit: string
   quantity: number

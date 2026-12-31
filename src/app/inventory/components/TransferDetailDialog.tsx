@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { ImagePlus, Loader2, X } from "lucide-react"
+import { ImagePlus, Loader2, Printer, X } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { DialogCommon } from "@/components/UiCustom/DialogCommon"
@@ -11,7 +11,9 @@ import {
   useUploadTransferImagesMutation,
 } from "../hooks/use-inventory-mutations"
 import { stockTransferQueryOptions } from "../queries/inventory-query"
+import { printTransferSlip } from "./print-transfer-slip"
 import { StatusBadge } from "./StatusBadge"
+import { TransferSlipPrintSheet } from "./TransferSlip"
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 
@@ -64,6 +66,7 @@ export function TransferDetailDialog({
         <p className="text-sm text-slate-500">Đang tải phiếu...</p>
       ) : (
         <div className="space-y-4">
+          <TransferSlipPrintSheet transfer={data} />
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <StatusBadge tone={isDraft ? "warning" : "ok"}>
               {isDraft ? "Nháp" : "Đã xuất"}
@@ -142,34 +145,40 @@ export function TransferDetailDialog({
               </div>
             ) : null}
           </div>
-          {isDraft ? (
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-red-600"
-                disabled={deleteMutation.isPending}
-                onClick={() =>
-                  deleteMutation.mutate(data.id, {
-                    onSuccess: () => onOpenChange(false),
-                  })
-                }
-              >
-                <X className="h-4 w-4" />
-                Huỷ nháp
-              </Button>
-              <Button
-                type="button"
-                disabled={postMutation.isPending || data.images.length < 1}
-                onClick={() => postMutation.mutate(data.id)}
-              >
-                {postMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : null}
-                Xuất kho
-              </Button>
-            </div>
-          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={printTransferSlip}>
+              <Printer className="h-4 w-4" />
+              In phiếu
+            </Button>
+            {isDraft ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-red-600"
+                  disabled={deleteMutation.isPending}
+                  onClick={() =>
+                    deleteMutation.mutate(data.id, {
+                      onSuccess: () => onOpenChange(false),
+                    })
+                  }
+                >
+                  <X className="h-4 w-4" />
+                  Huỷ nháp
+                </Button>
+                <Button
+                  type="button"
+                  disabled={postMutation.isPending || data.images.length < 1}
+                  onClick={() => postMutation.mutate(data.id)}
+                >
+                  {postMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : null}
+                  Xuất kho
+                </Button>
+              </>
+            ) : null}
+          </div>
         </div>
       )}
     </DialogCommon>
