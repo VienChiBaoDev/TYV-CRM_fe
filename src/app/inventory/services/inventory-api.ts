@@ -1,3 +1,4 @@
+import type { WarehouseLocationCode } from "@/app/inventory/data/warehouse-locations"
 import type { MedicineKind } from "@/app/medicines/data/medicine-kinds"
 import API_PATHS from "@/constants/apiPaths"
 import httpService from "@/services/httpService"
@@ -10,6 +11,9 @@ export interface StockLot {
   kind: MedicineKind
   lotNumber: string
   quantity: number
+  remainingQuantity: number
+  locationCode: WarehouseLocationCode
+  locationName: string
   receivedAt: string
   manufacturedAt: string | null
   expiresAt: string | null
@@ -28,11 +32,14 @@ export interface StockRow {
   medicineId: string
   name: string
   unit: string
+  kind: MedicineKind
   lotNumber: string
   expiresAt: string | null
   availableQuantity: number
   totalQuantity: number
   minStock: number
+  locationCode: WarehouseLocationCode
+  locationName: string
   statuses: StockStatus[]
 }
 
@@ -61,6 +68,7 @@ export interface InventoryParams {
   search?: string
   remaining?: RemainingFilter
   status?: StockStatus
+  locationCode?: WarehouseLocationCode
   page?: number
   limit?: number
 }
@@ -94,6 +102,8 @@ export interface StocktakeLot {
   lotNumber: string
   remainingQuantity: number
   passedInspection: boolean
+  locationCode: WarehouseLocationCode
+  locationName: string
 }
 
 export interface Stocktake {
@@ -102,6 +112,7 @@ export interface Stocktake {
   name: string
   lotNumber: string
   unit: string
+  locationName: string
   theoretical: number
   actual: number
   difference: number
@@ -156,6 +167,7 @@ export interface DispensableLot {
   remainingQuantity: number
   expiresAt: string | null
   unit: string
+  locationName: string
 }
 
 /**
@@ -243,6 +255,15 @@ export interface LotTraceRecipient {
   orderStatus: LotTraceOrderStatus
 }
 
+export interface LotTraceTransfer {
+  id: string
+  postedAt: string
+  fromName: string
+  toName: string
+  quantity: number
+  direction: "IN" | "OUT"
+}
+
 export interface LotTrace {
   lotId: string
   lotNumber: string
@@ -254,8 +275,141 @@ export interface LotTrace {
   receivedAt: string
   expiresAt: string | null
   remainingQuantity: number
+  locationCode: WarehouseLocationCode
+  locationName: string
   statuses: StockStatus[]
   recipients: LotTraceRecipient[]
+  transfers: LotTraceTransfer[]
+}
+
+export interface WarehouseLocation {
+  id: string
+  code: WarehouseLocationCode
+  name: string
+}
+
+/** Lấy danh sách vị trí kho. */
+export async function fetchWarehouseLocations(clinicId: string) {
+  const { data } = await httpService.get<WarehouseLocation[]>(
+    API_PATHS.inventory.locations,
+    { params: { clinicId } }
+  )
+  return data
+}
+
+/** Lấy tồn kho của tủ. */
+export async function fetchCabinetStock(params: InventoryParams) {
+  const { data } = await httpService.get<StockRow[]>(
+    API_PATHS.inventory.cabinetStock,
+    { params }
+  )
+  return data
+}
+
+/** Trạng thái phiếu xuất kho. */
+export type StockTransferStatus = "DRAFT" | "POSTED"
+
+export interface StockTransferLocation {
+  id: string
+  code: WarehouseLocationCode
+  name: string
+}
+
+/** Dòng phiếu xuất kho. */
+export interface StockTransferLine {
+  id: string
+  sourceLotId: string
+  lotNumber: string
+  medicineName: string
+  unit: string
+  quantity: number
+  remainingAtSource: number
+}
+
+/** Ảnh ký / scan. */
+export interface StockTransferImage {
+  id: string
+  imageUrl: string
+  sortOrder: number
+}
+
+/** Phiếu xuất kho. */
+export interface StockTransfer {
+  id: string
+  clinicId: string
+  status: StockTransferStatus
+  note: string | null
+  fromLocation: StockTransferLocation
+  toLocation: StockTransferLocation
+  createdAt: string
+  createdByName: string
+  postedAt: string | null
+  postedByName: string | null
+  lines: StockTransferLine[]
+  images: StockTransferImage[]
+}
+
+/** Payload tạo phiếu xuất kho. */
+export interface CreateStockTransferPayload {
+  clinicId: string
+  toLocationId: string
+  note?: string
+  lines: { sourceLotId: string; quantity: number }[]
+}
+
+/** Lấy danh sách phiếu xuất kho. */
+export async function fetchStockTransfers(params: {
+  clinicId: string
+  status?: StockTransferStatus
+  page?: number
+  limit?: number
+}) {
+  const { data } = await httpService.get<PaginatedResponse<StockTransfer>>(
+    API_PATHS.inventory.transfers,
+    { params }
+  )
+  return data
+}
+
+/** Lấy chi tiết phiếu xuất kho. */
+export async function fetchStockTransfer(id: string) {
+  const { data } = await httpService.get<StockTransfer>(
+    API_PATHS.inventory.transfer(id)
+  )
+  return data
+}
+
+/** Tạo phiếu xuất kho. */
+export async function createStockTransfer(payload: CreateStockTransferPayload) {
+  const { data } = await httpService.post<StockTransfer>(
+    API_PATHS.inventory.transfers,
+    payload
+  )
+  return data
+}
+
+/** Tải ảnh ký / scan. */
+export async function uploadStockTransferImages(id: string, files: File[]) {
+  const form = new FormData()
+  files.forEach((file) => form.append("files", file))
+  const { data } = await httpService.post<StockTransfer>(
+    API_PATHS.inventory.transferImages(id),
+    form
+  )
+  return data
+}
+
+/** Xác nhận phiếu xuất kho. */
+export async function postStockTransfer(id: string) {
+  const { data } = await httpService.post<StockTransfer>(
+    API_PATHS.inventory.transferPost(id)
+  )
+  return data
+}
+
+/** Huỷ phiếu xuất kho. */
+export async function deleteStockTransfer(id: string) {
+  await httpService.delete(API_PATHS.inventory.transfer(id))
 }
 
 export async function fetchLotTrace(clinicId: string, lotNumber: string) {

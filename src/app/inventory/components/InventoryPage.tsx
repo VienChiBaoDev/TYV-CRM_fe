@@ -5,21 +5,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useActiveClinic } from "@/hooks/use-active-clinic"
 import { ClimateTab } from "./ClimateTab"
 import { InventoryAlerts } from "./InventoryAlerts"
-import { LotTraceTab } from "./LotTraceTab"
 import {
   InventoryFiltersBar,
   type InventoryFilters,
   type InventoryTab,
 } from "./InventoryFiltersBar"
+import { LotTraceTab } from "./LotTraceTab"
 import { StockInTab } from "./StockInTab"
 import { StockTab } from "./StockTab"
 import { StocktakeTab } from "./StocktakeTab"
+import { TransferTab } from "./TransferTab"
 
 const DEFAULT_FILTERS: InventoryFilters = {
   search: "",
   kind: "",
   remaining: "ALL",
   status: "ALL",
+  locationCode: "MAIN",
 }
 
 export function InventoryPage() {
@@ -40,6 +42,10 @@ export function InventoryPage() {
     appliedFilters.remaining === "ALL" ? undefined : appliedFilters.remaining
   const status =
     appliedFilters.status === "ALL" ? undefined : appliedFilters.status
+  const locationCode =
+    appliedFilters.locationCode === "ALL"
+      ? undefined
+      : appliedFilters.locationCode
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-auto px-4 py-4 md:px-6">
@@ -55,14 +61,15 @@ export function InventoryPage() {
         className="mt-4"
       >
         <div className="mb-2 space-y-2">
-          <TabsList>
+          <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="stock-in">Nhập kho</TabsTrigger>
             <TabsTrigger value="stock">Tồn kho</TabsTrigger>
+            <TabsTrigger value="transfer">Chuyển tủ</TabsTrigger>
             <TabsTrigger value="stocktake">Kiểm kê</TabsTrigger>
             <TabsTrigger value="trace">Truy xuất</TabsTrigger>
             <TabsTrigger value="climate">Nhiệt độ - độ ẩm</TabsTrigger>
           </TabsList>
-          {tab !== "climate" && tab !== "trace" ? (
+          {tab !== "climate" && tab !== "trace" && tab !== "transfer" ? (
             <InventoryFiltersBar
               tab={tab}
               filters={draftFilters}
@@ -74,11 +81,12 @@ export function InventoryPage() {
 
         <TabsContent value="stock-in">
           <StockInTab
-            key={`${activeClinicId}-${kind}-${search}-${remaining}`}
+            key={`${activeClinicId}-${kind}-${search}-${remaining}-${locationCode ?? "all"}`}
             clinicId={activeClinicId}
             kind={kind}
             search={search}
             remaining={remaining}
+            locationCode={locationCode}
           />
         </TabsContent>
         <TabsContent value="stock">
@@ -87,14 +95,19 @@ export function InventoryPage() {
             kind={kind}
             search={search}
             status={status}
+            locationCode={locationCode}
           />
+        </TabsContent>
+        <TabsContent value="transfer">
+          <TransferTab key={activeClinicId} clinicId={activeClinicId} />
         </TabsContent>
         <TabsContent value="stocktake">
           <StocktakeTab
-            key={`${activeClinicId}-${kind}-${search}`}
+            key={`${activeClinicId}-${kind}-${search}-${locationCode ?? "all"}`}
             clinicId={activeClinicId}
             kind={kind}
             search={search}
+            locationCode={locationCode}
           />
         </TabsContent>
         <TabsContent value="trace">

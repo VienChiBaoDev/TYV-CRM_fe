@@ -1,16 +1,21 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import {
+  fetchCabinetStock,
   fetchClimateLogs,
   fetchDispensableLots,
   fetchInventoryAlerts,
+  fetchLotTrace,
   fetchMedicineAvailability,
   fetchStock,
   fetchStockLots,
-  fetchLotTrace,
   fetchStocktakeLots,
   fetchStocktakes,
+  fetchStockTransfer,
+  fetchStockTransfers,
+  fetchWarehouseLocations,
   type InventoryParams,
+  type StockTransferStatus,
 } from "../services/inventory-api"
 
 export const inventoryKeys = {
@@ -87,7 +92,43 @@ export function stocktakesQueryOptions(params: InventoryParams) {
     queryFn: () => fetchStocktakes(params),
   })
 }
-
+/** Lấy danh sách vị trí kho. */
+export function warehouseLocationsQueryOptions(clinicId: string) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "locations", clinicId],
+    queryFn: () => fetchWarehouseLocations(clinicId),
+    enabled: Boolean(clinicId),
+    staleTime: 60_000,
+  })
+}
+/** Lấy tồn kho của tủ. */
+export function cabinetStockQueryOptions(params: InventoryParams) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "cabinet-stock", params],
+    queryFn: () => fetchCabinetStock(params),
+  })
+}
+/** Lấy danh sách phiếu xuất kho. */
+export function stockTransfersQueryOptions(params: {
+  clinicId: string
+  status?: StockTransferStatus
+  page?: number
+  limit?: number
+}) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "transfers", params],
+    queryFn: () => fetchStockTransfers(params),
+  })
+}
+/** Lấy chi tiết phiếu xuất kho. */
+export function stockTransferQueryOptions(id: string | null) {
+  return queryOptions({
+    queryKey: [...inventoryKeys.all, "transfer", id],
+    queryFn: () => fetchStockTransfer(id ?? ""),
+    enabled: Boolean(id),
+  })
+}
+/** Lấy lịch sử lô. */
 export function lotTraceQueryOptions(clinicId: string, lotNumber: string) {
   const q = lotNumber.trim()
   return queryOptions({

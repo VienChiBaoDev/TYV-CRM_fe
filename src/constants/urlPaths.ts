@@ -20,6 +20,7 @@ export const urlPaths = {
   consumables: "/consumables",
   pharmacyOrders: "/pharmacy-orders",
   inventory: "/inventory",
+  cabinetStock: "/cabinet-stock",
   consultantQueue: "/consultant-queue",
   roomBoard: "/rooms",
   roomManagement: "/room-management",

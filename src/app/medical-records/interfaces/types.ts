@@ -8,6 +8,7 @@ export interface HerbLot {
   remainingQuantity: number
   expiresAt: string | null
   unit: string
+  locationName?: string
 }
 
 export interface Herb {

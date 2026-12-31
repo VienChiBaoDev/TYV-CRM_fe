@@ -575,7 +575,7 @@ export function VisitPrescriptionBlock({
                       : lotsError
                         ? "Không tải được lô"
                         : lots.length === 0
-                          ? "Không có lô còn hạn"
+                          ? "Không có lô ở tủ"
                           : "Chọn lô"
                 }
                 lots={lots}

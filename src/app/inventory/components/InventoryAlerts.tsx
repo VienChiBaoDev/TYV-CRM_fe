@@ -7,8 +7,13 @@ import { useCan } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { inventoryAlertsQueryOptions } from "../queries/inventory-query"
 
+/** Cảnh báo kho theo từng vị trí kho.
+ * Hiển thị ở màn hình kho và màn hình phiếu xuất kho.
+ */
 export function InventoryAlerts({ clinicId }: { clinicId: string }) {
+  /** Lấy cảnh báo kho theo từng vị trí kho. */
   const { data, isError } = useQuery(inventoryAlertsQueryOptions(clinicId))
+  /** Kiểm tra xem có quyền đọc đơn hàng không. */
   const canReadOrders = useCan(PERMISSIONS.PHARMACY_READ)
 
   if (isError) {
@@ -25,8 +30,8 @@ export function InventoryAlerts({ clinicId }: { clinicId: string }) {
     },
     { label: "Lô sắp hết hạn", value: data?.expiringLots },
     { label: "Lô hết hạn", value: data?.expiredLots },
-    { label: "Mặt hàng sắp hết", value: data?.lowStockItems },
-    { label: "Mặt hàng hết hàng", value: data?.outOfStockItems },
+    { label: "Tủ sắp hết", value: data?.lowStockItems },
+    { label: "Tủ hết hàng", value: data?.outOfStockItems },
   ]
 
   return (
