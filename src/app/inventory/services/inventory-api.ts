@@ -102,6 +102,8 @@ export interface StocktakeLot {
   lotNumber: string
   remainingQuantity: number
   passedInspection: boolean
+  locationCode: WarehouseLocationCode
+  locationName: string
 }
 
 export interface Stocktake {
@@ -110,6 +112,7 @@ export interface Stocktake {
   name: string
   lotNumber: string
   unit: string
+  locationName: string
   theoretical: number
   actual: number
   difference: number
@@ -164,6 +167,7 @@ export interface DispensableLot {
   remainingQuantity: number
   expiresAt: string | null
   unit: string
+  locationName: string
 }
 
 /**
@@ -251,6 +255,15 @@ export interface LotTraceRecipient {
   orderStatus: LotTraceOrderStatus
 }
 
+export interface LotTraceTransfer {
+  id: string
+  postedAt: string
+  fromName: string
+  toName: string
+  quantity: number
+  direction: "IN" | "OUT"
+}
+
 export interface LotTrace {
   lotId: string
   lotNumber: string
@@ -262,8 +275,11 @@ export interface LotTrace {
   receivedAt: string
   expiresAt: string | null
   remainingQuantity: number
+  locationCode: WarehouseLocationCode
+  locationName: string
   statuses: StockStatus[]
   recipients: LotTraceRecipient[]
+  transfers: LotTraceTransfer[]
 }
 
 export interface WarehouseLocation {

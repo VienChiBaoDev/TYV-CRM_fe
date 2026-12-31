@@ -103,10 +103,11 @@ export function InventoryPage() {
         </TabsContent>
         <TabsContent value="stocktake">
           <StocktakeTab
-            key={`${activeClinicId}-${kind}-${search}`}
+            key={`${activeClinicId}-${kind}-${search}-${locationCode ?? "all"}`}
             clinicId={activeClinicId}
             kind={kind}
             search={search}
+            locationCode={locationCode}
           />
         </TabsContent>
         <TabsContent value="trace">

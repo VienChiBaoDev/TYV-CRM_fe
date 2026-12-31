@@ -17,6 +17,7 @@ import { formatDatetimeVi } from "@/lib/date-vi"
 import { useCan } from "@/lib/permissions"
 import { useAuthStore } from "@/stores/auth-store"
 import { DEFAULT_LIMIT } from "@/types/pagination"
+import type { WarehouseLocationCode } from "../data/warehouse-locations"
 import { useCreateStocktakeMutation } from "../hooks/use-inventory-mutations"
 import {
   stocktakeLotsQueryOptions,
@@ -39,6 +40,7 @@ const columns: ColumnDef<Stocktake>[] = [
   },
   { accessorKey: "name", header: "Tên" },
   { accessorKey: "lotNumber", header: "Số lô" },
+  { accessorKey: "locationName", header: "Vị trí" },
   {
     id: "theoretical",
     header: "Lý thuyết",
@@ -63,24 +65,27 @@ const columns: ColumnDef<Stocktake>[] = [
   { accessorKey: "reason", header: "Lý do" },
   { accessorKey: "performedByName", header: "Người kiểm kê" },
 ]
-
+/** Label lô. */
 function lotLabel(lot: StocktakeLot) {
   const inspection = lot.passedInspection ? "" : " · không đạt kiểm nghiệm"
-  return `${lot.name} · ${lot.lotNumber} · còn ${formatNumber(lot.remainingQuantity)} ${lot.unit}${inspection}`
+  return `${lot.name} · ${lot.lotNumber} · ${lot.locationName} · còn ${formatNumber(lot.remainingQuantity)} ${lot.unit}${inspection}`
 }
 
+/** Form kiểm kê. */
 function StocktakeForm({
   clinicId,
   kind,
+  locationCode,
 }: {
   clinicId: string
   kind?: MedicineKind
+  locationCode?: WarehouseLocationCode
 }) {
   const currentUserId = useAuthStore((state) => state.user?.id) ?? ""
   const { clinicStaffOptions } = useStaffPickerOptions(true, clinicId)
   const mutation = useCreateStocktakeMutation()
   const { data: lots = [] } = useQuery(
-    stocktakeLotsQueryOptions({ clinicId, kind })
+    stocktakeLotsQueryOptions({ clinicId, kind, locationCode })
   )
   const form = useForm<StocktakeFormInput, unknown, StocktakeFormValues>({
     resolver: zodResolver(stocktakeFormSchema),
@@ -184,14 +189,17 @@ function StocktakeForm({
   )
 }
 
+/** Kiểm kê tồn kho. */
 export function StocktakeTab({
   clinicId,
   kind,
   search,
+  locationCode,
 }: {
   clinicId: string
   kind?: MedicineKind
   search?: string
+  locationCode?: WarehouseLocationCode
 }) {
   const canWrite = useCan(PERMISSIONS.INVENTORY_WRITE)
   const [page, setPage] = useState(1)
@@ -200,6 +208,7 @@ export function StocktakeTab({
       clinicId,
       kind,
       search,
+      locationCode,
       page,
       limit: DEFAULT_LIMIT,
     })
@@ -207,7 +216,13 @@ export function StocktakeTab({
 
   return (
     <div className="space-y-4">
-      {canWrite ? <StocktakeForm clinicId={clinicId} kind={kind} /> : null}
+      {canWrite ? (
+        <StocktakeForm
+          clinicId={clinicId}
+          kind={kind}
+          locationCode={locationCode}
+        />
+      ) : null}
       {isError ? (
         <p className="text-sm text-red-600">Không tải được lịch sử kiểm kê.</p>
       ) : (

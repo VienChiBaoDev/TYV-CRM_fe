@@ -102,7 +102,7 @@ export function InventoryFiltersBar({
           ))}
         </SelectContent>
       </Select>
-      {tab === "stock-in" || tab === "stock" ? (
+      {tab === "stock-in" || tab === "stock" || tab === "stocktake" ? (
         <Select
           value={filters.locationCode}
           onValueChange={(value) =>

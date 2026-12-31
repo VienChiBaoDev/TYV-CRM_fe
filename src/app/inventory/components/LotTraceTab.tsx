@@ -12,6 +12,7 @@ import { lotTraceQueryOptions } from "../queries/inventory-query"
 import type {
   LotTrace,
   LotTraceRecipient,
+  LotTraceTransfer,
   StockStatus,
 } from "../services/inventory-api"
 import { StatusBadge } from "./StatusBadge"
@@ -19,13 +20,15 @@ import { StatusBadge } from "./StatusBadge"
 const formatNumber = (value: number) => value.toLocaleString("vi-VN")
 const dash = (value: string | null) => value?.trim() || "—"
 
-const STATUS: Record<StockStatus, { label: string; tone: "warning" | "danger" }> =
-  {
-    EXPIRED: { label: "Hết hạn", tone: "danger" },
-    EXPIRING: { label: "Sắp hết hạn", tone: "warning" },
-    OUT_OF_STOCK: { label: "Hết hàng", tone: "danger" },
-    LOW_STOCK: { label: "Sắp hết hàng", tone: "warning" },
-  }
+const STATUS: Record<
+  StockStatus,
+  { label: string; tone: "warning" | "danger" }
+> = {
+  EXPIRED: { label: "Hết hạn", tone: "danger" },
+  EXPIRING: { label: "Sắp hết hạn", tone: "warning" },
+  OUT_OF_STOCK: { label: "Hết hàng", tone: "danger" },
+  LOW_STOCK: { label: "Sắp hết hàng", tone: "warning" },
+}
 
 const columns: ColumnDef<LotTraceRecipient>[] = [
   { accessorKey: "patientCode", header: "Mã KH" },
@@ -55,6 +58,7 @@ function LotBlock({ lot }: { lot: LotTrace }) {
   const facts: { label: string; value: ReactNode }[] = [
     { label: "Số lô", value: lot.lotNumber },
     { label: "Tên", value: lot.name },
+    { label: "Vị trí", value: lot.locationName },
     { label: "Nhà cung cấp", value: dash(lot.supplier) },
     { label: "Xuất xứ", value: dash(lot.origin) },
     { label: "Số hoá đơn", value: dash(lot.invoiceNumber) },
@@ -95,6 +99,23 @@ function LotBlock({ lot }: { lot: LotTrace }) {
           </div>
         ))}
       </dl>
+      {/* Phiếu xuất kho. */}
+      {lot.transfers.length > 0 ? (
+        <ul className="space-y-1 text-sm text-slate-700">
+          {lot.transfers.map((row: LotTraceTransfer) => (
+            <li key={`${row.id}-${row.direction}`}>
+              {row.direction === "OUT" ? "Xuất" : "Nhận"}{" "}
+              {formatNumber(row.quantity)} {lot.unit}: {row.fromName} →{" "}
+              {row.toName}
+              {row.postedAt
+                ? ` · ${formatDatetimeVi(new Date(row.postedAt))}`
+                : ""}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-slate-500">Chưa có phiếu xuất kho 1.</p>
+      )}
       <p className="text-xs text-slate-500">
         {lot.recipients.length} khách đã bốc từ lô này
       </p>
@@ -110,7 +131,7 @@ function LotBlock({ lot }: { lot: LotTrace }) {
     </section>
   )
 }
-
+/** Tra cứu lô theo số lô. */
 export function LotTraceTab({ clinicId }: { clinicId: string }) {
   const [draft, setDraft] = useState("")
   const [lotNumber, setLotNumber] = useState("")

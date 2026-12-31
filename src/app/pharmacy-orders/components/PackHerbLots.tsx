@@ -71,7 +71,7 @@ export function PackHerbLots({
     : isError
       ? "Không tải được lô"
       : lots.length === 0
-        ? "Không có lô còn hạn"
+        ? "Không có lô ở tủ"
         : "Chọn lô"
 
   if (compact) {

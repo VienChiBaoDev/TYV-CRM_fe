@@ -77,9 +77,11 @@ export function TransferTab({ clinicId }: { clinicId: string }) {
   return (
     <div className="space-y-3">
       {canWrite ? (
-        <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
-          Tạo phiếu xuất kho
-        </Button>
+        <div className="flex justify-end">
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            Tạo phiếu xuất kho
+          </Button>
+        </div>
       ) : null}
       {isError ? (
         <p className="text-sm text-red-600">Không tải được phiếu xuất kho.</p>
